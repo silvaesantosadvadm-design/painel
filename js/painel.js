@@ -124,8 +124,8 @@
       fases: [
         ["analise", "An\xE1lise do caso"],
         ["contrato", "Contrato assinado"],
-        ["documentos", "Reunindo documentos"],
-        ["judicial", "Ajuizado"],
+        ["documentos", "Aguardando documentos"],
+        ["judicial", "A\xE7\xE3o na Justi\xE7a"],
         ["audiencia", "Audi\xEAncia"],
         ["sentenca", "Senten\xE7a"],
         ["recurso_judicial", "Recurso"],
@@ -139,7 +139,7 @@
       fases: [
         ["analise", "An\xE1lise do caso"],
         ["contrato", "Contrato assinado"],
-        ["documentos", "Reunindo documentos"],
+        ["documentos", "Aguardando documentos"],
         ["execucao_servico", "Em execu\xE7\xE3o"],
         ["entregue", "Entregue ao cliente"],
         ["encerrado", "Encerrado"]
@@ -547,6 +547,11 @@
   }
   var podeTrocarPasso = (caso2) => !caso2.proximo_passo || Object.values(PASSO_DA_FASE).some((p) => p[0] === caso2.proximo_passo);
   var dataCurta = (iso, hoje = hojeISO()) => !iso ? "" : iso.slice(0, 4) === hoje.slice(0, 4) ? dataBR(iso).slice(0, 5) : dataBR(iso);
+  function linkTelefone(txt) {
+    let d = String(txt || "").replace(/\D/g, "");
+    if (d.length > 11 && d.startsWith("55")) d = d.slice(2);
+    return "tel:+55" + d;
+  }
   function formatarTelefone(txt) {
     let n = String(txt || "").replace(/\D/g, "");
     if (n.length >= 12 && n.startsWith("55")) n = n.slice(2);
@@ -586,6 +591,10 @@
   var dataBR2 = (iso) => iso ? iso.slice(8, 10) + "/" + iso.slice(5, 7) + "/" + iso.slice(0, 4) : "";
   var lista = (v) => Array.isArray(v) ? v.filter((x) => x != null && x !== "") : [];
   var faixa = (v) => Array.isArray(v) && v.length === 2 ? [v[0] ?? 0, v[1] ?? 999] : null;
+  var mesmaArea = (a, b) => {
+    const x = norm(a), y = norm(b);
+    return !!x && !!y && (x === y || x.startsWith(y + " ") || y.startsWith(x + " "));
+  };
   function encaixe(item, cli, casos, hoje) {
     const c = item?.criterios || {};
     const motivos = [], falta = [];
@@ -594,7 +603,7 @@
     const areas = lista(c.areas);
     if (areas.length) {
       algum = true;
-      const k = ks.find((k2) => areas.some((a) => norm(k2.area) === norm(a)));
+      const k = ks.find((k2) => areas.some((a) => mesmaArea(k2.area, a)));
       if (k) motivos.push("tem caso de " + k.area);
       else nao = true;
     }
@@ -727,7 +736,7 @@
   ];
 
   // js/dados.js
-  var TABELAS = ["clientes", "casos", "prazos", "documentos", "honorarios", "andamentos", "publicacoes", "integracoes", "radar_itens", "radar_acoes"];
+  var TABELAS = ["clientes", "casos", "prazos", "documentos", "honorarios", "andamentos", "publicacoes", "integracoes", "radar_itens", "radar_acoes", "whatsapp_msgs", "whatsapp_saida"];
   var modo = SUPABASE_URL && SUPABASE_ANON_KEY ? "supabase" : "demo";
   var sb = null;
   if (modo === "supabase") {
@@ -738,7 +747,7 @@
     const m = String(e?.message || e || "");
     if (/Invalid login credentials/i.test(m)) return "E-mail ou senha incorretos.";
     if (/Email not confirmed/i.test(m)) return "Confirme o e-mail pelo link que chegou na sua caixa de entrada.";
-    if (/row-level security|permission denied/i.test(m)) return "Voc\xEA n\xE3o tem permiss\xE3o para isso. Fale com o administrador.";
+    if (/row-level security|permission denied/i.test(m)) return "Voc\xEA n\xE3o tem permiss\xE3o para isso. Pe\xE7a a outro s\xF3cio para conferir o seu acesso em Configura\xE7\xE3o.";
     if (/violates foreign key.*casos/i.test(m)) return "Este cliente tem casos. Encerre ou apague os casos antes.";
     if (/Failed to fetch|NetworkError/i.test(m)) return "Sem conex\xE3o com o servidor. Confira a internet e tente de novo.";
     return m || "Erro desconhecido.";
@@ -748,7 +757,7 @@
   };
   var CHAVE = "painel-ss-demo-v1";
   var MEMBROS_DEMO = [
-    { user_id: "m-admin", nome: "S\xF3cio A (admin)", email: "a@exemplo", papel: "admin", ativo: true },
+    { user_id: "m-admin", nome: "S\xF3cio A", email: "a@exemplo", papel: "admin", ativo: true },
     { user_id: "m-b", nome: "S\xF3cio B", email: "b@exemplo", papel: "socio", ativo: true },
     { user_id: "m-c", nome: "S\xF3cio C", email: "c@exemplo", papel: "socio", ativo: true },
     { user_id: "m-d", nome: "S\xF3cio D", email: "d@exemplo", papel: "socio", ativo: false }
@@ -785,6 +794,20 @@
     return { membros: MEMBROS_DEMO, clientes: cli, casos, prazos, documentos: docs, honorarios: hon, andamentos: and, publicacoes: [], config: {}, usuario: null };
   }
   var radarDemo = () => AMOSTRA_DEMO.map((x, i) => ({ ...x, id: novoId(), estado: "novo", origem: "amostra", criado_em: new Date(Date.now() - i * 6e4).toISOString() }));
+  function zapDemo(clis) {
+    const c = clis[0], c2 = clis[1], min = (m2) => new Date(Date.now() - m2 * 6e4).toISOString(), out = [];
+    const m = (cli, de_mim, tipo, texto, minAtras, extra = {}) => out.push({ id: novoId(), cliente_id: cli.id, wa_id: "demo-" + out.length, de_mim, tipo, texto, enviado_em: min(minAtras), criado_em: min(minAtras), transcrito: tipo === "audio", ...extra });
+    m(c, true, "texto", "Bom dia, Maria! Para dar entrada no BPC, preciso do laudo m\xE9dico atualizado e do Cad\xDAnico.", 60 * 26);
+    m(c, false, "audio", "Bom dia doutor, o laudo eu pego amanh\xE3 no posto, o Cad\xDAnico t\xE1 atualizado sim, fiz m\xEAs passado.", 60 * 25);
+    m(c, false, "documento", null, 95, { arquivo: "demo/laudo.pdf", arquivo_nome: "laudo-medico.pdf", mime: "application/pdf", tamanho: 182e3 });
+    m(c, false, "texto", "Pronto doutor, mandei o laudo. Falta mais alguma coisa?", 94);
+    m(c2, false, "imagem", "Foto da carta do INSS", 30, { arquivo: "demo/carta.jpg", arquivo_nome: "carta-inss.jpg", mime: "image/jpeg", tamanho: 24e4 });
+    return out;
+  }
+  var robosDemo = () => [
+    { nome: "radar", ultima_execucao: new Date((/* @__PURE__ */ new Date()).setHours(6, 2, 0, 0)).toISOString(), ok: true, detalhe: { lidas: 320, candidatos: 9, gravadas: 3, atualizacoes: 1 } },
+    { nome: "whatsapp", ultima_execucao: new Date(Date.now() - 6e4).toISOString(), ok: true, detalhe: { clientes: 2 } }
+  ];
   var lerDemo = () => {
     let db;
     try {
@@ -797,6 +820,11 @@
       db.radar_itens = radarDemo();
       db.radar_semeado = true;
     }
+    if (!db.zap_semeado && db.clientes?.length) {
+      db.whatsapp_msgs = zapDemo(db.clientes);
+      db.zap_semeado = true;
+    }
+    db.robos || (db.robos = robosDemo());
     return db;
   };
   var gravarDemo = (db) => localStorage.setItem(CHAVE, JSON.stringify(db));
@@ -869,16 +897,38 @@
       return { ...db, config: { ...CONFIG_PADRAO, ...db.config } };
     }
     const out = {};
-    const [mem, cfg, ...resto] = await Promise.all([
+    const [mem, cfg, rob, ...resto] = await Promise.all([
       sb.from("membros").select("*").order("nome"),
       sb.from("config").select("*"),
+      sb.from("robos_status").select("*"),
       ...TABELAS.map((t) => lerTudo(t))
     ]);
     for (const r of [mem, cfg]) if (r.error) falha(r.error);
+    out.robos = rob.error ? [] : rob.data;
     out.membros = mem.data;
     out.config = { ...CONFIG_PADRAO, ...Object.fromEntries(cfg.data.map((c) => [c.chave, c.valor])) };
     TABELAS.forEach((t, i) => out[t] = resto[i]);
     return out;
+  }
+  async function lerZap(desde) {
+    if (modo === "demo") {
+      const db = lerDemo();
+      return { todas: db.whatsapp_msgs, whatsapp_saida: db.whatsapp_saida, robos: db.robos };
+    }
+    const ja = desde || "1970-01-01T00:00:00Z";
+    const [m, s, r] = await Promise.all([
+      sb.from("whatsapp_msgs").select("*").gt("criado_em", ja).order("criado_em").limit(1e3),
+      sb.from("whatsapp_saida").select("*").in("status", ["pendente", "enviando", "erro", "incerto"]).order("criado_em"),
+      sb.from("robos_status").select("*")
+    ]);
+    for (const x of [m, s]) if (x.error) falha(x.error);
+    return { novas: m.data, whatsapp_saida: s.data, robos: r.error ? [] : r.data };
+  }
+  async function linkArquivo(caminho) {
+    if (modo === "demo") return null;
+    const { data, error } = await sb.storage.from("whatsapp").createSignedUrl(caminho, 600);
+    if (error) falha(error);
+    return data.signedUrl;
   }
   var LIMPA = (obj) => Object.fromEntries(Object.entries(obj).filter(([k]) => !["id", "criado_em", "criado_por", "atualizado_em", "autor"].includes(k)));
   async function inserir(tabela, obj) {
@@ -889,6 +939,10 @@
       if (tabela === "andamentos") {
         linha.autor = db.usuario;
         linha.data = linha.data || hojeISO();
+      }
+      if (tabela === "whatsapp_saida") {
+        linha.status = "pendente";
+        linha.criado_por = db.usuario;
       }
       db[tabela].push(linha);
       gravarDemo(db);
@@ -996,12 +1050,28 @@
     return el;
   }
   var raiz = () => document.getElementById("app");
-  function aviso(txt, ruim = false) {
+  function aviso(txt, ruim = false, acao = null) {
     document.querySelectorAll(".aviso").forEach((e) => e.remove());
-    const a = h("div", { class: "aviso" + (ruim ? " ruim" : ""), role: "status" }, txt);
+    const a = h(
+      "div",
+      { class: "aviso" + (ruim ? " ruim" : ""), role: ruim ? "alert" : "status", "data-em": Date.now() },
+      txt,
+      acao ? h("button", { class: "bt linha pq desfazer", type: "button", onclick: async () => {
+        a.remove();
+        await acao.fn();
+      } }, acao.rotulo) : null
+    );
     document.body.append(a);
-    setTimeout(() => a.remove(), ruim ? 6e3 : 3e3);
+    setTimeout(() => a.remove(), acao ? 8e3 : ruim ? 6e3 : 3e3);
   }
+  async function copiar(txt, ok) {
+    try {
+      await copiar(txt, ok);
+    } catch {
+      aviso("N\xE3o consegui copiar. Selecione o texto e copie \xE0 m\xE3o.", true);
+    }
+  }
+  var pl = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
   async function sairAgora(msg) {
     E.dados = null;
     document.querySelectorAll("dialog[open]").forEach((x) => x.close());
@@ -1019,6 +1089,7 @@
       return r;
     } catch (e) {
       aviso(e.message || String(e), true);
+      if (e && typeof e === "object") e.avisado = true;
       throw e;
     }
   }
@@ -1041,7 +1112,7 @@
       if (c.t === "textarea") inp = h("textarea", { id, name: c.k, required: c.req, maxlength: c.max || 5e3 }, v ?? "");
       else if (c.t === "select") inp = h("select", { id, name: c.k, required: c.req }, c.op.map(([ov, ol]) => h("option", { value: ov, selected: String(v ?? "") === String(ov) }, ol)));
       else if (c.t === "check") inp = h("input", { id, name: c.k, type: "checkbox", checked: !!v });
-      else inp = h("input", { id, name: c.k, required: c.req, type: c.t === "money" ? "text" : c.t || "text", inputmode: c.t === "money" ? "decimal" : null, value: c.t === "money" && v != null && v !== "" ? String(v).replace(".", ",") : v ?? "", min: c.min, max: c.t === "number" ? c.maxn : null, maxlength: ["text", "tel", "email", void 0].includes(c.t) ? c.max || 200 : null, placeholder: c.ph });
+      else inp = h("input", { id, name: c.k, required: c.req, type: c.t === "money" ? "text" : c.t || "text", inputmode: c.t === "money" ? "decimal" : null, value: c.t === "money" && v != null && v !== "" ? String(v).replace(".", ",") : v ?? "", min: c.min, max: c.t === "number" ? c.maxn ?? c.max : null, maxlength: ["text", "tel", "email", void 0].includes(c.t) ? c.max || 200 : null, placeholder: c.ph, autocomplete: c.ac, "data-lpignore": c.ac ? "true" : null });
       inputs[c.k] = inp;
       if (aoMudar) inp.addEventListener("input", () => aoMudar(ler(), inputs));
       if (aoMudar) inp.addEventListener("change", () => aoMudar(ler(), inputs));
@@ -1109,13 +1180,13 @@
     if (aoMudar) aoMudar(ler(), inputs);
     return { dlg, inputs };
   }
-  var confirma = (texto) => new Promise((ok) => {
+  var confirma = (texto, botao = "Confirmar") => new Promise((ok) => {
     const dlg = h("dialog", { "aria-label": "Confirmar" }, h(
       "form",
       { method: "dialog" },
       h("h2", {}, "Confirmar"),
       h("p", {}, texto),
-      h("div", { class: "rodape-form" }, h("button", { class: "bt linha", value: "n" }, "Cancelar"), h("button", { class: "bt perigo", value: "s" }, "Confirmar"))
+      h("div", { class: "rodape-form" }, h("button", { class: "bt linha", value: "n" }, "Cancelar"), h("button", { class: "bt perigo", value: "s" }, botao))
     ));
     document.body.append(dlg);
     dlg.addEventListener("close", () => {
@@ -1145,7 +1216,7 @@
     E.carregadoEm = Date.now();
     E.membro = E.dados.membros.find((m) => m.user_id === E.eu.id) || null;
   }
-  var MENU = [["#/painel", "Painel"], ["#/casos", "Casos"], ["#/clientes", "Clientes"], ["#/agenda", "Agenda"], ["#/radar", "Radar"], ["#/honorarios", "Honor\xE1rios"], ["#/publicacoes", "Publica\xE7\xF5es"], ["#/config", "Configura\xE7\xE3o"]];
+  var MENU = [["#/painel", "Painel"], ["#/casos", "Casos"], ["#/clientes", "Clientes"], ["#/conversas", "Conversas"], ["#/agenda", "Agenda"], ["#/radar", "Radar"], ["#/honorarios", "Honor\xE1rios"], ["#/publicacoes", "Publica\xE7\xF5es"], ["#/config", "Configura\xE7\xE3o"]];
   function moldura(rotaAtiva, ...conteudo) {
     const r = raiz();
     r.replaceChildren(...[
@@ -1154,7 +1225,10 @@
         "div",
         { class: "c" },
         h("a", { class: "logo", href: "#/painel", "aria-label": "Painel, in\xEDcio" }, h("img", { src: "img/logo-simbolo.webp", alt: "", width: 30, height: 43 }), h("span", {}, h("b", {}, "Silva & Santos"), h("small", {}, "Painel do escrit\xF3rio"))),
-        h("nav", { class: "menu", "aria-label": "Se\xE7\xF5es" }, MENU.map(([href, nome]) => h("a", { href, "aria-current": rotaAtiva === href ? "page" : null }, nome))),
+        h("nav", { class: "menu", "aria-label": "Se\xE7\xF5es" }, MENU.map(([href, nome]) => {
+          const n = contaMenu(href);
+          return h("a", { href, "aria-current": rotaAtiva === href ? "page" : null }, nome, n ? h("span", { class: "conta-menu", "aria-label": `${n} novas` }, String(n)) : null);
+        })),
         h(
           "div",
           { class: "quem" },
@@ -1169,7 +1243,7 @@
         "nav",
         { class: "baixo", "aria-label": "Navega\xE7\xE3o" },
         BAIXO.map(([href, nome, ic]) => h("a", { href, "aria-current": rotaAtiva === href ? "page" : null }, icone(ic), nome)),
-        h("button", { type: "button", onclick: menuMais, "aria-current": ["#/radar", "#/honorarios", "#/publicacoes", "#/config"].includes(rotaAtiva) ? "page" : null }, icone("mais"), "Mais")
+        h("button", { type: "button", onclick: menuMais, "aria-current": ["#/radar", "#/conversas", "#/honorarios", "#/publicacoes", "#/config"].includes(rotaAtiva) ? "page" : null }, icone("mais"), "Mais", contaMenu("#/radar") + contaMenu("#/conversas") ? h("span", { class: "conta-menu" }, String(contaMenu("#/radar") + contaMenu("#/conversas"))) : null)
       ),
       h("button", { class: "fab", type: "button", "aria-label": "A\xE7\xE3o r\xE1pida", title: "A\xE7\xE3o r\xE1pida: novo caso, prazo, cliente, honor\xE1rio", onclick: acaoRapida }, icone("somar"))
     ].filter(Boolean));
@@ -1234,7 +1308,7 @@
       if (o.s1.length < 10) throw new Error("Use pelo menos 10 caracteres.");
       if (o.s1 !== o.s2) throw new Error("As senhas n\xE3o s\xE3o iguais.");
       const r = await criarAcesso(o.nome, o.email, o.s1);
-      aviso(r.confirmar ? "Pronto. Abra o e-mail que o painel mandou e confirme. Depois o administrador libera o seu acesso." : "Login criado. Aguarde o administrador liberar o seu acesso.");
+      aviso(r.confirmar ? "Pronto. Abra o e-mail que o painel mandou e confirme. Depois um s\xF3cio libera o seu acesso." : "Login criado. Aguarde um s\xF3cio liberar o seu acesso.");
     }, { botao: "Criar login" });
   }
   function aguardando() {
@@ -1243,7 +1317,7 @@
       { class: "caixa" },
       h("img", { src: "img/logo-simbolo.webp", alt: "" }),
       h("h1", {}, "Acesso aguardando libera\xE7\xE3o"),
-      h("p", { class: "nota" }, "Seu cadastro foi criado. O administrador do escrit\xF3rio precisa liberar o seu acesso na tela de configura\xE7\xE3o."),
+      h("p", { class: "nota" }, "Seu cadastro foi criado. Um s\xF3cio do escrit\xF3rio precisa liberar o seu acesso em Configura\xE7\xE3o."),
       h("button", { class: "bt linha", type: "button", onclick: () => sairAgora() }, "Sair")
     )));
   }
@@ -1355,12 +1429,19 @@
     const hoje = hojeISO(), falta = diasEntre(hoje, p.vencimento);
     const k = caso(p.caso_id), cli = k ? cliente(k.cliente_id) : null;
     const selo = p.feito ? h("span", { class: "selo ok" }, "Feito") : falta < 0 ? h("span", { class: "selo urgente" }, "Vencido") : falta <= 2 ? h("span", { class: "selo urgente" }, falta === 0 ? "Hoje" : falta === 1 ? "Amanh\xE3" : "2 dias") : h("span", { class: "selo atencao" }, TIPO_PRAZO[p.tipo] || "Prazo");
-    const marcar = h("input", { type: "checkbox", checked: p.feito, "aria-label": "Marcar como feito: " + p.titulo, onchange: async (ev) => {
-      await tenta(() => alterar("prazos", p.id, { feito: ev.target.checked, feito_em: ev.target.checked ? hojeISO() : null }), ev.target.checked ? "Marcado como feito." : "Reaberto.");
-      if (ev.target.checked) await inserir("andamentos", { caso_id: p.caso_id, tipo: "prazo", texto: "Conclu\xEDdo: " + p.titulo }).catch(() => {
-      });
+    const marcar = h("input", { type: "checkbox", checked: p.feito, title: p.feito ? "Reabrir" : "Marcar como feito", "aria-label": (p.feito ? "Reabrir: " : "Marcar como feito: ") + p.titulo, onchange: async (ev) => {
+      const feito = ev.target.checked;
+      await tenta(() => alterar("prazos", p.id, { feito, feito_em: feito ? hojeISO() : null }));
+      const and = feito ? await inserir("andamentos", { caso_id: p.caso_id, tipo: "prazo", texto: "Conclu\xEDdo: " + p.titulo }).catch(() => null) : null;
       await recarregar();
       rotear();
+      aviso(feito ? `"${p.titulo}" marcado como feito.` : "Prazo reaberto.", false, feito ? { rotulo: "Desfazer", fn: async () => {
+        await tenta(() => alterar("prazos", p.id, { feito: false, feito_em: null }), "Prazo reaberto.");
+        if (and?.id) await apagar("andamentos", and.id).catch(() => {
+        });
+        await recarregar();
+        rotear();
+      } } : null);
     } });
     return h(
       "li",
@@ -1391,7 +1472,7 @@
       await recarregar();
       aviso("Prazo atualizado.");
       rotear();
-    }, { apagar: ehAdmin() ? { pergunta: `Apagar o prazo "${p.titulo}"? N\xE3o tem volta.`, fn: () => apagar("prazos", p.id), ok: "Prazo apagado." } : null });
+    }, { apagar: ehAdmin() ? { pergunta: `Apagar o prazo "${p.titulo}"? N\xE3o d\xE1 para desfazer.`, fn: () => apagar("prazos", p.id), ok: "Prazo apagado." } : null });
   }
   var F = { busca: "", fase: "", resp: "", status: "", area: "", carteira: "", esfera: "", ordem: "escritorio", meus: false, vista: (() => {
     try {
@@ -1432,7 +1513,7 @@
             h("td", {}, [k.tipo || k.area, k.numero_processo || k.protocolo_inss, k.der ? "DER " + dataBR(k.der) : null].filter(Boolean).join(" \xB7 ")),
             h("td", {}, seloFase(k)),
             h("td", { class: "some" }, nomeMembro(k.responsavel) || h("span", { class: "selo atencao" }, "Sem respons\xE1vel")),
-            h("td", {}, k.proximo_passo ? [k.proximo_passo_data ? h("b", {}, dataCurta(k.proximo_passo_data) + " ") : null, k.proximo_passo] : h("span", { class: "s" }, "\u2014")),
+            h("td", {}, k.proximo_passo ? [k.proximo_passo_data ? h("b", {}, dataCurta(k.proximo_passo_data) + " ") : null, k.proximo_passo] : h("span", { class: "s" }, "Sem pr\xF3ximo passo")),
             h("td", { class: "some" }, n ? h("span", { class: "selo urgente" }, String(n)) : h("span", { class: "selo ok" }, "0"))
           );
         }) : h("tr", {}, h("td", { colspan: 6, class: "vazio" }, "Nenhum caso com esses filtros.")))
@@ -1585,7 +1666,7 @@
             "div",
             { class: "meta" },
             h("span", {}, "Conduz: ", h("b", {}, nomeMembro(k.responsavel) || "ningu\xE9m")),
-            h("span", {}, "Trouxe: ", h("b", {}, nomeMembro(k.captado_por) || "\u2014")),
+            h("span", {}, "Trouxe: ", h("b", {}, nomeMembro(k.captado_por) || "n\xE3o informado")),
             k.numero_processo ? h("span", {}, "Processo: ", h("b", {}, k.numero_processo)) : null,
             k.protocolo_inss ? h("span", {}, "Protocolo: ", h("b", {}, k.protocolo_inss)) : null,
             k.der ? h("span", {}, "DER: ", h("b", {}, dataBR(k.der))) : null,
@@ -1616,8 +1697,7 @@
             { class: "acoes" },
             btZap,
             h("button", { class: "bt linha", type: "button", onclick: async () => {
-              await navigator.clipboard.writeText(caixa.value);
-              aviso("Copiado.");
+              await copiar(caixa.value, "Copiado.");
             } }, "Copiar"),
             cli.email ? h("a", { class: "bt linha", target: "_blank", rel: "noopener noreferrer", href: "#", onclick: (e) => {
               e.currentTarget.href = linkGmailEscrever(cli.email, "Atualiza\xE7\xE3o do seu caso", caixa.value) || "#";
@@ -1697,7 +1777,7 @@
         )
       ),
       ehAdmin() ? h("p", { class: "bloco" }, h("button", { class: "bt perigo pq", type: "button", onclick: async () => {
-        if (await confirma("Apagar este caso com prazos, documentos, honor\xE1rios e andamentos? N\xE3o d\xE1 para desfazer.")) {
+        if (await confirma("Apagar este caso com prazos, documentos, honor\xE1rios e andamentos? N\xE3o d\xE1 para desfazer.", "Apagar")) {
           await tenta(() => apagar("casos", id), "Caso apagado.");
           await recarregar();
           ir("#/casos");
@@ -1790,7 +1870,7 @@
     return h(
       "li",
       {},
-      h("span", { class: "data" }, x.vencimento ? dataCurta(x.vencimento) : "\u2014"),
+      h("span", { class: "data" }, x.vencimento ? dataCurta(x.vencimento) : "sem data"),
       h("div", { class: "cresce" }, comCliente ? h("a", { class: "t", href: "#/caso/" + x.caso_id }, cli?.nome || "") : h("span", { class: "t" }, x.descricao), h("div", { class: "s" }, [comCliente ? x.descricao : null, x.forma, x.obs].filter(Boolean).join(" \xB7 "))),
       h("b", { class: "n" }, Number(x.valor) ? moeda(x.valor) : "a definir"),
       selo,
@@ -1807,7 +1887,7 @@
         await recarregar();
         rotear();
         aviso("Honor\xE1rio salvo.");
-      }, { apagar: ehAdmin() ? { pergunta: `Apagar o lan\xE7amento "${x.descricao}" (${Number(x.valor) ? moeda(x.valor) : "sem valor"})? N\xE3o tem volta.`, fn: () => apagar("honorarios", x.id), ok: "Lan\xE7amento apagado." } : null }) }, x.pago_em ? "Ver" : "Recebi")
+      }, { apagar: ehAdmin() ? { pergunta: `Apagar o lan\xE7amento "${x.descricao}" (${Number(x.valor) ? moeda(x.valor) : "sem valor"})? N\xE3o d\xE1 para desfazer.`, fn: () => apagar("honorarios", x.id), ok: "Lan\xE7amento apagado." } : null }) }, x.pago_em ? "Ver" : "Recebi")
     );
   }
   function novoHonorario(casoId) {
@@ -1885,8 +1965,8 @@
     const existentes = new Set(E.dados.clientes.map((c) => c.nome.trim().toLowerCase()));
     const novos = linhas.filter((c) => !existentes.has(c.nome.trim().toLowerCase()));
     if (!novos.length) return aviso('Nenhum cliente novo na planilha (\xE9 preciso uma coluna "nome").', true);
-    if (!await confirma(`Importar ${novos.length} cliente(s) novo(s)? ${linhas.length - novos.length} j\xE1 existiam e ser\xE3o pulados.`)) return;
-    await tenta(() => inserirVarios("clientes", novos.map((c) => ({ ...c, telefone: c.telefone || null, email: c.email || null, cpf: c.cpf || null, cidade: c.cidade || null, obs: c.obs || null }))), `${novos.length} clientes importados.`);
+    if (!await confirma(`Importar ${pl(novos.length, "cliente novo", "clientes novos")}? ${pl(linhas.length - novos.length, "j\xE1 existia e ser\xE1 pulado", "j\xE1 existiam e ser\xE3o pulados")}.`)) return;
+    await tenta(() => inserirVarios("clientes", novos.map((c) => ({ ...c, telefone: c.telefone ? formatarTelefone(c.telefone) : null, email: c.email || null, cpf: c.cpf || null, cidade: c.cidade || null, obs: c.obs || null }))), `${novos.length} clientes importados.`);
     await recarregar();
     pClientes();
   }
@@ -1896,7 +1976,7 @@
       { k: "telefone", l: "WhatsApp", t: "tel", ph: "(75) 99999-9999" },
       { k: "email", l: "E-mail", t: "email" },
       { k: "cpf", l: "CPF" },
-      { k: "senha_gov", l: "Senha gov.br", t: "password", ajuda: "Fica escondida; s\xF3 aparece no bot\xE3o mostrar." },
+      { k: "senha_gov", l: "Senha gov.br", t: "password", ac: "new-password", ajuda: "Fica escondida; s\xF3 aparece no bot\xE3o mostrar." },
       { k: "nascimento", l: "Nascimento", t: "date" },
       { k: "pasta_drive", l: "Pasta no Drive (link)", t: "url", largo: true, ph: "https://drive.google.com/..." },
       { k: "cidade", l: "Cidade" },
@@ -1928,7 +2008,7 @@
     if (!c) return pNaoAchei();
     const ks = d.casos.filter((k) => k.cliente_id === id);
     let cpfVisivel = false;
-    const cpf = h("dd", {}, mascararCPF(c.cpf) || "\u2014");
+    const cpf = h("dd", {}, mascararCPF(c.cpf) || "N\xE3o informado");
     let senhaVisivel = false;
     const senha = h("span", {}, mascararSenha(c.senha_gov));
     moldura(
@@ -1953,35 +2033,34 @@
             "dl",
             { class: "dl" },
             h("dt", {}, "WhatsApp"),
-            c.telefone ? h("dd", {}, c.telefone, " ", h("a", { class: "bt zap pq", href: linkWhatsApp(c.telefone, ""), target: "_blank", rel: "noopener noreferrer" }, "WhatsApp"), " ", h("a", { class: "bt linha pq", href: "tel:+55" + c.telefone.replace(/\D/g, "") }, "Ligar")) : h("dd", {}, "\u2014", " ", h("button", { class: "bt linha pq", type: "button", onclick: () => editarCliente(c) }, "Adicionar")),
+            c.telefone ? h("dd", {}, formatarTelefone(c.telefone), " ", h("a", { class: "bt zap pq", href: linkWhatsApp(c.telefone, ""), target: "_blank", rel: "noopener noreferrer" }, "WhatsApp"), " ", h("a", { class: "bt linha pq", href: linkTelefone(c.telefone), "aria-label": "Ligar para " + c.nome }, "Ligar")) : h("dd", {}, "N\xE3o informado", " ", h("button", { class: "bt linha pq", type: "button", onclick: () => editarCliente(c) }, "Adicionar")),
             h("dt", {}, "E-mail"),
-            h("dd", {}, c.email || "\u2014"),
+            h("dd", {}, c.email || "N\xE3o informado"),
             h("dt", {}, "CPF"),
             c.cpf ? h("dd", {}, cpf, " ", h("button", { class: "bt linha pq", type: "button", onclick: () => {
               cpfVisivel = !cpfVisivel;
               cpf.textContent = cpfVisivel ? c.cpf : mascararCPF(c.cpf);
-            } }, "mostrar")) : h("dd", {}, "\u2014"),
+            } }, "mostrar")) : h("dd", {}, "N\xE3o informado"),
             h("dt", {}, "Nascimento"),
-            h("dd", {}, dataBR(c.nascimento) || "\u2014"),
+            h("dd", {}, dataBR(c.nascimento) || "N\xE3o informado"),
             h("dt", {}, "Cidade"),
-            h("dd", {}, c.cidade || "\u2014"),
+            h("dd", {}, c.cidade || "N\xE3o informado"),
             h("dt", {}, "Como chegou"),
-            h("dd", {}, c.origem || "\u2014"),
+            h("dd", {}, c.origem || "N\xE3o informado"),
             h("dt", {}, "Senha gov.br"),
             c.senha_gov ? h("dd", {}, senha, " ", h("button", { class: "bt linha pq", type: "button", onclick: () => {
               senhaVisivel = !senhaVisivel;
               senha.textContent = senhaVisivel ? c.senha_gov : mascararSenha(c.senha_gov);
             } }, "mostrar"), " ", h("button", { class: "bt linha pq", type: "button", onclick: async () => {
-              await navigator.clipboard.writeText(c.senha_gov);
-              aviso("Senha copiada.");
-            } }, "copiar")) : h("dd", {}, "\u2014"),
+              await copiar(c.senha_gov, "Senha copiada.");
+            } }, "copiar")) : h("dd", {}, "N\xE3o informado"),
             h("dt", {}, "Respons\xE1vel"),
-            h("dd", {}, nomeMembro(c.responsavel) || "\u2014"),
+            h("dd", {}, nomeMembro(c.responsavel) || "N\xE3o informado"),
             h("dt", {}, "Observa\xE7\xF5es"),
-            h("dd", { class: "pre-wrap" }, c.obs || "\u2014")
+            h("dd", { class: "pre-wrap" }, c.obs || "N\xE3o informado")
           ),
           ehAdmin() && !ks.length ? h("p", { class: "bloco" }, h("button", { class: "bt perigo pq", type: "button", onclick: async () => {
-            if (await confirma("Apagar este cliente?")) {
+            if (await confirma(`Apagar o cliente "${c.nome}"? N\xE3o d\xE1 para desfazer.`, "Apagar")) {
               await tenta(() => apagar("clientes", id), "Cliente apagado.");
               await recarregar();
               ir("#/clientes");
@@ -2000,8 +2079,238 @@
           ))) : h("p", { class: "vazio" }, "Nenhum caso.")
         )
       ),
+      zapDoCliente(c),
       radarDoCliente(c)
     );
+  }
+  var zapMsgs = (cid) => (E.dados.whatsapp_msgs || []).filter((m) => m.cliente_id === cid).sort((a, b) => String(a.enviado_em).localeCompare(String(b.enviado_em)));
+  var zapFila = (cid) => (E.dados.whatsapp_saida || []).filter((s) => s.cliente_id === cid && ["pendente", "enviando", "erro", "incerto"].includes(s.status)).sort((a, b) => String(a.criado_em).localeCompare(String(b.criado_em)));
+  function novasDoCliente(cid) {
+    const v = lerVisto("zap-" + cid) || new Date(Date.now() - 2 * 864e5).toISOString();
+    return zapMsgs(cid).filter((m) => !m.de_mim && String(m.criado_em || m.enviado_em) > v).length;
+  }
+  function clientesComNova() {
+    if (!E.dados?.whatsapp_msgs?.length) return [];
+    const ids = [...new Set(E.dados.whatsapp_msgs.filter((m) => !m.de_mim).map((m) => m.cliente_id))];
+    return ids.filter((id) => novasDoCliente(id) > 0);
+  }
+  function statusPonte() {
+    const r = robo("whatsapp");
+    if (!r) return { ligada: false, txt: "A ponte do WhatsApp ainda n\xE3o rodou. As mensagens aparecem aqui quando ela for ligada." };
+    const min = Math.round((Date.now() - new Date(r.ultima_execucao).getTime()) / 6e4);
+    if (min <= 6 && r.ok) return { ligada: true, txt: `Ponte ligada: sincronizou ${min <= 1 ? "agora h\xE1 pouco" : "h\xE1 " + min + " min"}. Mensagens que voc\xEA mandar saem em at\xE9 2 minutos.` };
+    return { ligada: false, txt: `Ponte desligada desde ${quandoBR(r.ultima_execucao)}${r.detalhe?.erro ? " (" + r.detalhe.erro + ")" : ""}: o PC onde a ponte roda est\xE1 desligado ou o WhatsApp est\xE1 fechado. O que voc\xEA mandar fica na fila e sai quando ligar.` };
+  }
+  var TIPO_ZAP = { audio: "\xC1udio", imagem: "Foto", video: "V\xEDdeo", documento: "Documento", outro: "Mensagem" };
+  var tamanhoBR = (n) => !n ? "" : n > 1048576 ? (n / 1048576).toFixed(1).replace(".", ",") + " MB" : Math.max(1, Math.round(n / 1024)) + " KB";
+  async function abrirArquivo(m) {
+    if (modo === "demo") return aviso("Na demonstra\xE7\xE3o os arquivos s\xE3o fict\xEDcios.");
+    const janela = window.open("", "_blank");
+    try {
+      const url = await linkArquivo(m.arquivo);
+      if (janela) {
+        janela.opener = null;
+        janela.location.href = url;
+      } else location.href = url;
+    } catch (e) {
+      janela?.close();
+      aviso("N\xE3o consegui abrir o arquivo: " + (e.message || e), true);
+    }
+  }
+  function resumoZap(m) {
+    return m.tipo === "texto" ? m.texto : `${TIPO_ZAP[m.tipo] || "Mensagem"}${m.arquivo_nome ? ": " + m.arquivo_nome : ""}${m.texto ? " \xB7 " + m.texto : ""}`;
+  }
+  var textoZap = (t) => String(t || "").split(/(\*[^*\n]+\*)/).map((x) => /^\*[^*\n]+\*$/.test(x) ? h("b", {}, x.slice(1, -1)) : x);
+  function bolha(m, nova) {
+    const quando = new Date(m.enviado_em).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+    return h(
+      "li",
+      { class: "bolha " + (m.de_mim ? "minha" : "dele") + (nova ? " nova" : "") },
+      m.tipo !== "texto" ? h("span", { class: "tipo-zap" }, TIPO_ZAP[m.tipo] || "Mensagem", m.tipo === "audio" && m.transcrito ? " (transcrito)" : "") : null,
+      m.texto ? h("p", {}, textoZap(m.texto)) : null,
+      m.arquivo ? h("button", { class: "bt linha pq", type: "button", onclick: () => abrirArquivo(m) }, m.tipo === "audio" ? "Ouvir" : m.tipo === "imagem" ? "Ver foto" : m.tipo === "video" ? "Ver v\xEDdeo" : "Abrir " + (m.arquivo_nome || "arquivo"), m.tamanho ? " \xB7 " + tamanhoBR(m.tamanho) : "") : null,
+      h("span", { class: "hora" }, [m.de_mim && m.enviado_por ? "por " + m.enviado_por : null, quando].filter(Boolean).join(" \xB7 "))
+    );
+  }
+  function zapDoCliente(c) {
+    const msgs = zapMsgs(c.id), n = novasDoCliente(c.id);
+    return h(
+      "section",
+      { class: "cartao bloco", id: "zap-cliente" },
+      h(
+        "header",
+        {},
+        h("h2", {}, "WhatsApp", n ? h("span", { class: "selo novo" }, `${n} nova${n > 1 ? "s" : ""}`) : null),
+        c.telefone ? h("a", { class: "bt ouro pq", href: "#/conversa/" + c.id }, msgs.length ? "Abrir conversa" : "Mandar mensagem") : null
+      ),
+      !c.telefone ? h("p", { class: "vazio" }, "Cadastre o WhatsApp do cliente (em Editar) para a conversa aparecer aqui.") : msgs.length ? h("ul", { class: "zap-fio curto" }, msgs.slice(-3).map((m) => bolha(m, false))) : h("p", { class: "vazio" }, "Nenhuma mensagem sincronizada ainda com " + c.telefone + ".")
+    );
+  }
+  function pConversas() {
+    const d = E.dados, st = statusPonte();
+    const linhas = d.clientes.filter((c) => c.telefone).map((c) => {
+      const ms = zapMsgs(c.id);
+      return { c, ult: ms[ms.length - 1], n: novasDoCliente(c.id), fila: zapFila(c.id).length };
+    }).sort((a, b) => (b.n > 0) - (a.n > 0) || String(b.ult?.enviado_em || "").localeCompare(String(a.ult?.enviado_em || "")) || a.c.nome.localeCompare(b.c.nome));
+    const sem2 = d.clientes.filter((c) => !c.telefone).length;
+    moldura(
+      "#/conversas",
+      cabecalho("Conversas", "WhatsApp dos clientes", "Mensagens, \xE1udios transcritos e documentos que os clientes mandam, e resposta direto daqui."),
+      h("p", { class: "ponte " + (st.ligada ? "ligada" : "desligada"), role: "status" }, st.txt),
+      h("section", { class: "cartao" }, linhas.length ? h("ul", { class: "lista" }, linhas.map((x) => h(
+        "li",
+        { class: x.n ? "tem-nova" : "" },
+        h("div", { class: "cresce" }, h("a", { class: "t", href: "#/conversa/" + x.c.id }, x.c.nome), h("div", { class: "s" }, x.ult ? (x.ult.de_mim ? "Voc\xEA: " : "") + String(resumoZap(x.ult) || "").slice(0, 110) : "Sem mensagens sincronizadas")),
+        x.fila ? h("span", { class: "selo atencao" }, `${x.fila} na fila`) : null,
+        x.n ? h("span", { class: "selo novo" }, `${x.n} nova${x.n > 1 ? "s" : ""}`) : null,
+        h("span", { class: "data" }, x.ult ? dataCurta(new Date(x.ult.enviado_em).toLocaleDateString("sv-SE")) : "")
+      ))) : h("p", { class: "vazio" }, "Nenhum cliente com WhatsApp cadastrado.")),
+      sem2 ? h("p", { class: "s bloco" }, `${sem2} cliente${sem2 > 1 ? "s" : ""} sem WhatsApp no cadastro n\xE3o aparece${sem2 > 1 ? "m" : ""} aqui.`) : null,
+      h("p", { class: "s bloco" }, "S\xF3 entram as conversas de n\xFAmeros cadastrados como cliente. As outras conversas desse WhatsApp nunca saem do PC.")
+    );
+  }
+  function pConversa(id) {
+    const c = cliente(id);
+    if (!c) return pNaoAchei();
+    const visto = lerVisto("zap-" + id) || new Date(Date.now() - 2 * 864e5).toISOString();
+    gravarVisto("zap-" + id, (/* @__PURE__ */ new Date()).toISOString());
+    const fio = h("ul", { class: "zap-fio", "aria-live": "polite" });
+    const status = h("p", { class: "ponte", role: "status" });
+    const sou = E.membro?.nome || "";
+    const chaveRasc = "painel-rascunho-zap-" + id;
+    const texto = h("textarea", { "aria-label": "Mensagem para " + c.nome, rows: 3, maxlength: 3800, placeholder: "Escreva a mensagem para " + c.nome.split(" ")[0] + "...", oninput: (e) => {
+      try {
+        sessionStorage.setItem(chaveRasc, e.target.value);
+      } catch {
+      }
+    } });
+    try {
+      texto.value = sessionStorage.getItem(chaveRasc) || "";
+    } catch {
+    }
+    const assinar = h("input", { type: "checkbox", id: "zap-assinar", checked: !/brunno/i.test(sou) });
+    function desenhar() {
+      const st = statusPonte();
+      status.className = "ponte " + (st.ligada ? "ligada" : "desligada");
+      status.textContent = st.txt;
+      const ms = zapMsgs(id), fila = zapFila(id);
+      gravarVisto("zap-" + id, (/* @__PURE__ */ new Date()).toISOString());
+      fio.replaceChildren(
+        ...ms.length ? ms.slice(-150).map((m) => bolha(m, !m.de_mim && String(m.criado_em || m.enviado_em) > visto)) : [h("li", { class: "vazio" }, "Nenhuma mensagem sincronizada ainda.")],
+        ...fila.map((s) => h(
+          "li",
+          { class: "bolha minha fila" + (s.status === "erro" || s.status === "incerto" ? " erro" : "") },
+          h("p", {}, textoZap(s.texto)),
+          h("span", { class: "hora" }, { erro: "N\xE3o saiu: " + (s.erro || "erro"), incerto: s.erro || "Pode ter sa\xEDdo. Confira no WhatsApp antes de mandar de novo.", enviando: "Enviando agora..." }[s.status] || "Na fila, sai em at\xE9 2 minutos"),
+          s.status === "enviando" ? null : h("button", { class: "bt linha pq", type: "button", onclick: async () => {
+            if (s.status === "pendente" && !await confirma("Tirar esta mensagem da fila? Ela n\xE3o ser\xE1 enviada.", "Tirar da fila")) return;
+            await tenta(() => alterar("whatsapp_saida", s.id, { status: "cancelado" }), s.status === "pendente" ? "Mensagem tirada da fila." : "Aviso descartado.");
+            await atualizarZap();
+          } }, s.status === "pendente" ? "Cancelar" : "Descartar aviso")
+        ))
+      );
+    }
+    async function enviar(ev) {
+      ev.preventDefault();
+      const txt = texto.value.trim();
+      if (!txt) {
+        aviso("Escreva a mensagem antes de enviar.", true);
+        texto.focus();
+        return;
+      }
+      const final = assinar.checked && sou ? `*${sou}:*
+${txt}` : txt;
+      await tenta(() => inserir("whatsapp_saida", { cliente_id: id, texto: final }), "Mensagem na fila. Sai pelo WhatsApp do escrit\xF3rio em at\xE9 2 minutos.");
+      texto.value = "";
+      try {
+        sessionStorage.removeItem(chaveRasc);
+      } catch {
+      }
+      await atualizarZap();
+    }
+    E.zapDesenhar = desenhar;
+    moldura(
+      "#/conversas",
+      cabecalho("Conversa", c.nome, c.telefone || "", h("a", { class: "bt linha", href: "#/cliente/" + id }, "Ficha do cliente"), c.telefone ? h("a", { class: "bt zap", href: linkWhatsApp(c.telefone, ""), ...LINK_EXT }, "Abrir no WhatsApp") : null),
+      status,
+      h(
+        "section",
+        { class: "cartao conversa" },
+        fio,
+        h(
+          "form",
+          { class: "zap-compor", onsubmit: enviar },
+          texto,
+          h("div", { class: "linha-compor" }, h("label", { class: "check", for: "zap-assinar" }, assinar, " Assinar com meu nome"), h("button", { class: "bt ouro", type: "submit" }, "Enviar pelo WhatsApp")),
+          h("p", { class: "s" }, "Sai do n\xFAmero do Dr. Brunno, o mesmo que o cliente j\xE1 conhece. Confira antes: mensagem enviada n\xE3o volta.")
+        )
+      )
+    );
+    desenhar();
+    fio.lastElementChild?.scrollIntoView?.({ block: "end" });
+  }
+  async function atualizarZap() {
+    try {
+      const msgs = E.dados.whatsapp_msgs || [];
+      const ult = msgs.reduce((mx, m) => String(m.criado_em) > mx ? String(m.criado_em) : mx, "");
+      const r = await lerZap(ult || null);
+      if (r.todas) E.dados.whatsapp_msgs = r.todas;
+      else if (r.novas?.length) {
+        const vistos = new Set(msgs.map((m) => m.id));
+        E.dados.whatsapp_msgs = msgs.concat(r.novas.filter((m) => !vistos.has(m.id)));
+      }
+      E.dados.whatsapp_saida = r.whatsapp_saida;
+      E.dados.robos = r.robos;
+    } catch {
+      return;
+    }
+    if (/^#\/conversa\//.test(location.hash) && E.zapDesenhar) E.zapDesenhar();
+    else if (location.hash === "#/conversas" && !document.querySelector("dialog[open]")) pConversas();
+  }
+  setInterval(() => {
+    if (E.dados && document.visibilityState === "visible" && /^#\/conversas?/.test(location.hash)) atualizarZap();
+  }, 2e4);
+  var chaveVisto = (o) => `painel-visto-${o}-${E.eu?.id || "x"}`;
+  var lerVisto = (o) => {
+    try {
+      return localStorage.getItem(chaveVisto(o)) || "";
+    } catch {
+      return "";
+    }
+  };
+  var gravarVisto = (o, quando) => {
+    try {
+      localStorage.setItem(chaveVisto(o), quando);
+    } catch {
+    }
+  };
+  var ehNovoRadar = (i) => {
+    const v = E.radarVisto ?? lerVisto("radar");
+    return !!v && String(i.criado_em) > v;
+  };
+  function contaMenu(href) {
+    if (!E.dados) return 0;
+    if (href === "#/radar") {
+      const v = lerVisto("radar");
+      return v ? (E.dados.radar_itens || []).filter((i) => i.estado === "novo" && String(i.criado_em) > v).length : 0;
+    }
+    if (href === "#/conversas") return clientesComNova().length;
+    return 0;
+  }
+  var robo = (nome) => (E.dados.robos || []).find((r) => r.nome === nome);
+  function quandoBR(iso) {
+    if (!iso) return "";
+    const d = new Date(iso), hoje = hojeISO(), dia = d.toLocaleDateString("sv-SE"), hora = d.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+    return dia === hoje ? "hoje \xE0s " + hora : dia === somarDias(hoje, -1) ? "ontem \xE0s " + hora : dataCurta(dia) + " \xE0s " + hora;
+  }
+  function textoColeta() {
+    const r = robo("radar");
+    if (!r) {
+      const todos = E.dados.radar_itens || [];
+      return todos.length ? " \xDAltima novidade: " + dataBR(todos.map((i) => String(i.criado_em).slice(0, 10)).sort().pop()) + "." : "";
+    }
+    const x = r.detalhe || {};
+    return ` \xDAltima coleta: ${quandoBR(r.ultima_execucao)}` + (x.lidas != null ? `, ${x.lidas} not\xEDcias lidas, ${x.gravadas || 0} nova${x.gravadas === 1 ? "" : "s"}` : "") + (x.atualizacoes ? `, ${x.atualizacoes} atualizando outra` : "") + (r.ok ? "." : ". A \xFAltima coleta teve falha; ela roda de novo amanh\xE3 cedo.");
   }
   var FR = { aba: "novidades", area: "", situacao: "", alto: false };
   var radarItens = () => (E.dados.radar_itens || []).slice().sort(ordemRadar);
@@ -2019,7 +2328,7 @@
       "section",
       { class: "cartao bloco radar-cartao" },
       h("header", {}, h("h2", {}, "Radar jur\xEDdico"), h("a", { class: "bt linha pq", href: "#/radar" }, "Abrir o radar")),
-      h("p", { class: "s" }, `${recentes.length} novidade${recentes.length === 1 ? "" : "s"} nos \xFAltimos 7 dias \xB7 ${comEncaixe.length} com cliente que se encaixa e ainda n\xE3o foi avisado`),
+      h("p", { class: "s" }, [contaMenu("#/radar") ? `${contaMenu("#/radar")} nova${contaMenu("#/radar") > 1 ? "s" : ""} desde a sua \xFAltima visita` : null, `${recentes.length} nos \xFAltimos 7 dias`, `${comEncaixe.length} com cliente que se encaixa e ainda n\xE3o foi avisado`].filter(Boolean).join(" \xB7 ") + "." + textoColeta()),
       destaque.length ? h("ul", { class: "lista" }, destaque.map((i) => h("li", {}, h("span", { class: "selo fase" }, i.area), h("a", { class: "t cresce", href: "#/radar/" + i.id }, i.titulo), seloSituacao(i)))) : h("p", { class: "vazio" }, "Sem novidades de impacto alto por enquanto.")
     );
   }
@@ -2073,10 +2382,12 @@
         h("span", { class: "selo " + (i.impacto === "alto" ? "urgente" : i.impacto === "medio" ? "atencao" : "cinza") }, IMPACTOS[i.impacto]),
         h("span", { class: "selo " + (i.confianca === "oficial" ? "ok" : "atencao") }, i.confianca === "oficial" ? "Fonte oficial" : "Fonte secund\xE1ria"),
         i.estado === "salvo" ? h("span", { class: "selo ok" }, "Na biblioteca") : null,
+        ehNovoRadar(i) ? h("span", { class: "selo novo" }, "Novo") : null,
         h("span", { class: "s data-item" }, [i.fonte, dataBR(i.publicado_em)].filter(Boolean).join(" \xB7 "))
       ),
       h("h3", {}, h("a", { href: "#/radar/" + i.id }, i.titulo)),
       i.identificacao ? h("p", { class: "s" }, i.identificacao) : null,
+      ...ligacoesRadar(i),
       i.conflito ? h("p", { class: "alerta-radar", role: "note" }, h("b", {}, "Aten\xE7\xE3o: "), i.conflito) : null,
       h("div", { class: "partes" }, parte("O que mudou", i.conhecimento), parte("Capta\xE7\xE3o", i.captacao), parte("Com os clientes", i.carteira)),
       enc.length ? h(
@@ -2101,15 +2412,27 @@
         { class: "acoes" },
         h("a", { class: "bt linha pq", href: i.url, ...LINK_EXT }, i.confianca === "oficial" ? "Abrir fonte oficial" : "Abrir fonte"),
         i.conteudo ? h("button", { class: "bt linha pq", type: "button", onclick: async () => {
-          await navigator.clipboard.writeText(i.conteudo);
-          aviso("Ideia de post copiada.");
+          await copiar(i.conteudo, "Ideia de post copiada.");
         } }, "Copiar ideia de post") : null,
         i.estado === "salvo" ? h("button", { class: "bt linha pq", type: "button", onclick: () => marcarItem(i, "novo") }, "Tirar da biblioteca") : h("button", { class: "bt ouro pq", type: "button", onclick: () => marcarItem(i, "salvo") }, "Salvar na biblioteca"),
         i.estado === "descartado" ? h("button", { class: "bt linha pq", type: "button", onclick: () => marcarItem(i, "novo") }, "Restaurar") : h("button", { class: "bt linha pq", type: "button", onclick: () => marcarItem(i, "descartado") }, "Descartar")
       )
     );
   }
+  function ligacoesRadar(i) {
+    const todos = E.dados.radar_itens || [], out = [];
+    const anterior = i.substitui ? todos.find((x) => x.id === i.substitui) : null;
+    if (anterior) out.push(h("p", { class: "liga-radar" }, "Atualiza a novidade de ", dataBR(String(anterior.criado_em).slice(0, 10)), ": ", h("a", { href: "#/radar/" + anterior.id }, anterior.titulo)));
+    const nova = todos.filter((x) => x.substitui === i.id).sort((a, b) => String(b.criado_em).localeCompare(String(a.criado_em)))[0];
+    if (nova) out.push(h("p", { class: "liga-radar superada", role: "note" }, h("b", {}, "Atualizada em " + dataBR(String(nova.criado_em).slice(0, 10)) + ": "), h("a", { href: "#/radar/" + nova.id }, nova.titulo), ". Use a mais recente."));
+    return out;
+  }
   function pRadar(id) {
+    if (!E.radarNaVisita) {
+      E.radarVisto = lerVisto("radar") || (/* @__PURE__ */ new Date()).toISOString();
+      gravarVisto("radar", (/* @__PURE__ */ new Date()).toISOString());
+      E.radarNaVisita = true;
+    }
     const d = E.dados, todos = radarItens();
     if (id) {
       const i = todos.find((x) => x.id === id);
@@ -2119,14 +2442,14 @@
     const conta = { novidades: todos.filter((i) => i.estado !== "descartado" && i.estado !== "salvo").length, biblioteca: todos.filter((i) => i.estado === "salvo").length, descartadas: todos.filter((i) => i.estado === "descartado").length };
     const daAba = (i) => FR.aba === "biblioteca" ? i.estado === "salvo" : FR.aba === "descartadas" ? i.estado === "descartado" : i.estado !== "descartado" && i.estado !== "salvo";
     const rows = todos.filter((i) => daAba(i) && (!FR.area || i.area === FR.area) && (!FR.situacao || i.situacao === FR.situacao) && (!FR.alto || i.impacto === "alto"));
-    const ultima = todos.length ? dataBR(todos.map((i) => String(i.criado_em).slice(0, 10)).sort().pop()) : null;
+    const novos = todos.filter((i) => daAba(i) && ehNovoRadar(i)).length;
     const selR = (k, op, rot) => h("select", { "aria-label": rot, onchange: (e) => {
       FR[k] = e.target.value;
       pRadar();
     } }, op.map(([v, l]) => h("option", { value: v, selected: FR[k] === v }, l)));
     moldura(
       "#/radar",
-      cabecalho("Radar jur\xEDdico", "Novidades que viram oportunidade", `Fontes oficiais (STJ, STF, TST, Receita, INSS, Planalto e outras) com o que mudou, como captar e quais clientes se encaixam.${ultima ? " \xDAltima coleta: " + ultima + "." : ""}`),
+      cabecalho("Radar jur\xEDdico", "Novidades que viram oportunidade", `Fontes oficiais (STJ, STF, TST, Receita, INSS, Planalto e outras) com o que mudou, como captar e quais clientes se encaixam.${textoColeta()}${novos ? ` ${novos} nova${novos > 1 ? "s" : ""} desde a sua \xFAltima visita.` : ""}`),
       h(
         "div",
         { class: "filtros vista" },
@@ -2210,7 +2533,8 @@
             mesHon = e.target.value;
             pHonorarios();
           }
-        } })
+        } }),
+        h("button", { class: "bt ouro", type: "button", onclick: () => escolherCaso("Honor\xE1rio de qual caso?", (id) => novoHonorario(id)) }, "Lan\xE7ar honor\xE1rio")
       ),
       h(
         "div",
@@ -2242,7 +2566,7 @@
             h("tr", {}, h("td", {}, "Caixa do escrit\xF3rio" + (div.semDono ? ` (inclui ${moeda(div.semDono)} de casos sem dono)` : "")), h("td", { class: "n" }, moeda(div.caixa))),
             h("tr", {}, h("td", {}, h("b", {}, "Total recebido")), h("td", { class: "n" }, h("b", {}, moeda(div.total))))
           )),
-          h("p", { class: "s" }, "Muda a regra em Configura\xE7\xE3o (s\xF3 o administrador).")
+          h("p", { class: "s" }, "Muda a regra em Configura\xE7\xE3o.")
         )
       )
     );
@@ -2273,7 +2597,7 @@
           h("dt", {}, "Assuntos"),
           h("dd", {}, r.temas.length ? r.temas.join(", ") : "Nenhum assunto reconhecido"),
           h("dt", {}, "Processo"),
-          h("dd", {}, r.processo ? r.processo + (k ? " \xB7 " + (cliente(k.cliente_id)?.nome || "") : " \xB7 caso n\xE3o encontrado") : "N\xE3o encontrado no texto"),
+          h("dd", {}, r.processo ? r.processo + (k ? " \xB7 " + (cliente(k.cliente_id)?.nome || "") : " \xB7 caso n\xE3o encontrado: escolha o caso acima para criar o prazo") : "N\xE3o encontrado no texto"),
           h("dt", {}, "Prazos"),
           h("dd", {}, r.sugestoes.length ? r.sugestoes.map((s) => `${s.dias} dias ${s.contagem === "uteis" ? "\xFAteis" : "corridos"}`).join(", ") : "Nenhum prazo em dias encontrado")
         ),
@@ -2282,8 +2606,7 @@
           { class: "acoes bloco" },
           r.sugestoes.map((s) => h("button", { class: "bt ouro", type: "button", disabled: !k, onclick: () => novoPrazo(k.id, { titulo: r.temas[0] ? "Responder: " + r.temas[0] : "Prazo da publica\xE7\xE3o", dias: s.dias, contagem: s.contagem, inicio: dataInt.value, calendario: "jf" }, () => aviso("Prazo criado. Agora guarde a publica\xE7\xE3o no caso.")) }, `Criar prazo de ${s.dias} dias`)),
           h("button", { class: "bt linha", type: "button", onclick: async () => {
-            await navigator.clipboard.writeText(perguntaParaClaude(texto.value, k, k ? cliente(k.cliente_id) : null));
-            aviso("Pergunta copiada. Cole no Claude para receber a explica\xE7\xE3o simples.");
+            await copiar(perguntaParaClaude(texto.value, k, k ? cliente(k.cliente_id) : null), "Pergunta copiada. Cole no Claude para receber a explica\xE7\xE3o simples.");
           } }, "Copiar pergunta para o Claude")
         ),
         h("p", { class: "s" }, "A pergunta vai sem CPF. A explica\xE7\xE3o vem do Claude da sua conta, sem custo extra."),
@@ -2328,7 +2651,7 @@
     const d = E.dados, cfg = d.config, adm = ehAdmin();
     moldura(
       "#/config",
-      cabecalho("Configura\xE7\xE3o", "Configura\xE7\xE3o", adm ? "Voc\xEA \xE9 administrador." : "Algumas op\xE7\xF5es s\xE3o s\xF3 do administrador."),
+      cabecalho("Configura\xE7\xE3o", "Configura\xE7\xE3o", adm ? "Voc\xEA tem acesso total." : "Seu acesso ainda n\xE3o foi liberado."),
       h(
         "div",
         { class: "grade g2" },
@@ -2339,16 +2662,24 @@
           h("ul", { class: "lista" }, d.membros.map((m) => h(
             "li",
             {},
-            h("div", { class: "cresce" }, h("span", { class: "t" }, m.nome), h("div", { class: "s" }, [m.email, m.papel === "admin" ? "administrador" : "s\xF3cio"].filter(Boolean).join(" \xB7 "))),
+            h("div", { class: "cresce" }, h("span", { class: "t" }, m.nome), h("div", { class: "s" }, [m.email, m.ativo ? "acesso liberado" : "aguardando libera\xE7\xE3o"].filter(Boolean).join(" \xB7 "))),
             h("span", { class: "selo " + (m.ativo ? "ok" : "atencao") }, m.ativo ? "Ativo" : "Aguardando"),
-            adm && m.user_id !== E.eu.id ? h("button", { class: "bt linha pq", type: "button", onclick: () => formulario("Acesso de " + m.nome, [{ k: "nome", l: "Nome", req: true }, { k: "papel", l: "Papel", t: "select", op: [["socio", "S\xF3cio"], ["admin", "Administrador"]] }, { k: "ativo", l: "Acesso liberado", t: "check" }], m, async (o) => {
-              await alterarMembro(m.user_id, o);
+            adm && !m.ativo ? h("button", { class: "bt ouro pq", type: "button", onclick: async () => {
+              if (await confirma(`Liberar ${m.nome} (${m.email || "sem e-mail"}) com acesso total ao painel? Confira se \xE9 mesmo um dos s\xF3cios.`)) {
+                await tenta(() => alterarMembro(m.user_id, { ativo: true, papel: "admin" }), m.nome + " liberado.");
+                await recarregar();
+                pConfig();
+              }
+            } }, "Liberar") : null,
+            adm && m.user_id !== E.eu.id ? h("button", { class: "bt linha pq", type: "button", onclick: () => formulario("Acesso de " + m.nome, [{ k: "nome", l: "Nome", req: true }, { k: "ativo", l: "Acesso liberado (acesso total)", t: "check" }], m, async (o) => {
+              if (m.ativo && !o.ativo && !await confirma(`Tirar o acesso de ${m.nome}? A pessoa deixa de ver o painel na hora.`, "Tirar acesso")) return;
+              await alterarMembro(m.user_id, { nome: o.nome, ativo: o.ativo });
               await recarregar();
               pConfig();
               aviso("Acesso atualizado.");
-            }) }, "Mudar") : null
+            }), "aria-label": "Mudar acesso de " + m.nome }, "Mudar") : null
           ))),
-          h("p", { class: "s" }, adm ? 'S\xF3cio novo: ele abre o link, toca em "Primeiro acesso: criar meu login" e aparece aqui como Aguardando. Toque em Mudar e marque Acesso liberado.' : "")
+          h("p", { class: "s" }, 'S\xF3cio novo: ele abre o link, toca em "Primeiro acesso: criar meu login" e aparece aqui como Aguardando. Toque em Liberar. Todo s\xF3cio liberado tem acesso total (pode criar, mudar e apagar).')
         ),
         h(
           "section",
@@ -2437,7 +2768,7 @@
       if (!f) throw new Error("Escolha o arquivo CSV da aba (Google Planilhas: Arquivo > Fazer download > CSV).");
       if (f.size > 3e6) throw new Error("Arquivo grande demais.");
       const r = await importarLinhas(lerCSV(await f.text()), o.aba, o.carteira);
-      aviso(`Importado: ${r.clientes} cliente(s) novo(s), ${r.casos} caso(s) novo(s), ${r.iguais} j\xE1 existiam.`);
+      aviso(`Importado: ${pl(r.clientes, "cliente novo", "clientes novos")}, ${pl(r.casos, "caso novo", "casos novos")}, ${pl(r.iguais, "j\xE1 existia", "j\xE1 existiam")}.`);
       await recarregar();
       ir("#/casos");
       pCasos();
@@ -2496,7 +2827,8 @@
   var SW_OK = "serviceWorker" in navigator && /^https?:$/.test(location.protocol);
   var tinhaVersao = SW_OK && !!navigator.serviceWorker.controller;
   var versaoNova = false;
-  var podeRecarregar = () => !document.querySelector("dialog[open]") && !/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName || "");
+  var temTextoDigitado = () => [...document.querySelectorAll("textarea, dialog[open] input")].some((x) => x.value && x.value.trim());
+  var podeRecarregar = () => !document.querySelector("dialog[open]") && !/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName || "") && !temTextoDigitado();
   if (SW_OK) {
     window.addEventListener("load", async () => {
       try {
@@ -2561,11 +2893,11 @@
         { class: "lista" },
         item("WhatsApp", "ativo", "Mensagem pronta ao cliente em cada caso, aberta no WhatsApp de quem est\xE1 usando."),
         item("Gmail", "ativo", "No caso: mandar a not\xEDcia por e-mail. No cliente: ver todos os e-mails dele no Gmail. Usa a conta Google aberta no navegador."),
-        item("Google Drive", links.length ? "ativo" : "pronto", links.length ? `${links.length} pasta(s) do escrit\xF3rio ligadas abaixo; cada cliente pode ter o link da pr\xF3pria pasta.` : "Cadastre as pastas do escrit\xF3rio (Clientes, Clientes Parceria, Modelos) para abrir com um clique."),
+        item("Google Drive", links.length ? "ativo" : "pronto", links.length ? `${pl(links.length, "pasta do escrit\xF3rio ligada", "pastas do escrit\xF3rio ligadas")} abaixo; cada cliente pode ter o link da pr\xF3pria pasta.` : "Cadastre as pastas do escrit\xF3rio (Clientes, Clientes Parceria, Modelos) para abrir com um clique."),
         item("Google Agenda", "ativo", "Agenda > Baixar para o Google Agenda (prazos, per\xEDcias e audi\xEAncias)."),
         item("Planilhas (Google e Excel)", "ativo", "Importa a planilha do escrit\xF3rio (Casos > Importar planilha) e exporta tudo de volta.", h("button", { class: "bt linha pq", type: "button", onclick: exportarTudo }, "Exportar tudo"), " ", h("button", { class: "bt linha pq", type: "button", onclick: copiaCompleta, title: "Arquivo \xFAnico com tudo, para guardar" }, "C\xF3pia de seguran\xE7a")),
-        item("Sistema de controle jur\xEDdico", integ.length ? "ativo" : "pronto", "Pronto para ligar: cadastre o endere\xE7o dele (webhook) em Conex\xF5es, logo abaixo. O sistema recebe cada mudan\xE7a na hora."),
-        item("Automa\xE7\xE3o (n8n, Make, Zapier)", integ.length ? "ativo" : "pronto", "Mesmo caminho: cole o endere\xE7o do fluxo em Conex\xF5es. Serve para lembrete por e-mail, planilha espelho, aviso no WhatsApp e o que voc\xEAs montarem."),
+        item("Sistema de controle jur\xEDdico", integ.some((x) => x.ativo) ? "ativo" : "pronto", "Pronto para ligar: cadastre o endere\xE7o dele (webhook) em Conex\xF5es, logo abaixo. O sistema recebe cada mudan\xE7a na hora."),
+        item("Automa\xE7\xE3o (n8n, Make, Zapier)", integ.some((x) => x.ativo) ? "ativo" : "pronto", "Mesmo caminho: cole o endere\xE7o do fluxo em Conex\xF5es. Serve para lembrete por e-mail, planilha espelho, aviso no WhatsApp e o que voc\xEAs montarem."),
         item("Andamento dos processos (CNJ)", "pronto", "Pr\xF3xima vers\xE3o: buscar os andamentos sozinho pela base p\xFAblica do CNJ (DataJud), pelo n\xFAmero do processo.")
       ),
       links.length ? h("div", { class: "acoes bloco" }, links.filter((l) => /^https:\/\//.test(l.url)).map((l) => h("a", { class: "bt linha", href: l.url, target: "_blank", rel: "noopener noreferrer" }, l.nome))) : null,
@@ -2600,7 +2932,8 @@
     sair: "M15 4h4v16h-4M10 8l-4 4 4 4M6 12h11",
     instalar: "M12 3v12M7 10l5 5 5-5M5 21h14",
     cliente: "M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-4 4-6 8-6s8 2 8 6",
-    conectar: "M9 15l6-6M10 6l1-1a4 4 0 0 1 6 6l-1 1M14 18l-1 1a4 4 0 0 1-6-6l1-1"
+    conectar: "M9 15l6-6M10 6l1-1a4 4 0 0 1 6 6l-1 1M14 18l-1 1a4 4 0 0 1-6-6l1-1",
+    conversa: "M4 5h16v11H9l-5 4zM8 9h8M8 12h5"
   };
   function icone(nome) {
     const NS = "http://www.w3.org/2000/svg", s = document.createElementNS(NS, "svg"), p = document.createElementNS(NS, "path");
@@ -2635,7 +2968,8 @@
   }
   function menuMais() {
     folha("Mais", [
-      { ic: "radar", t: "Radar jur\xEDdico", s: "Novidades, capta\xE7\xE3o e clientes que se encaixam", href: "#/radar" },
+      { ic: "conversa", t: "Conversas" + (contaMenu("#/conversas") ? ` (${contaMenu("#/conversas")} novas)` : ""), s: "WhatsApp dos clientes: ler, ver documentos e responder", href: "#/conversas" },
+      { ic: "radar", t: "Radar jur\xEDdico" + (contaMenu("#/radar") ? ` (${contaMenu("#/radar")} novas)` : ""), s: "Novidades, capta\xE7\xE3o e clientes que se encaixam", href: "#/radar" },
       { ic: "dinheiro", t: "Honor\xE1rios", s: "Recebido, a receber e divis\xE3o entre os s\xF3cios", href: "#/honorarios" },
       { ic: "papel", t: "Publica\xE7\xF5es", s: "Cole a intima\xE7\xE3o e o prazo sai pronto", href: "#/publicacoes" },
       { ic: "engrenagem", t: "Configura\xE7\xE3o", s: "S\xF3cios, regras e integra\xE7\xF5es", href: "#/config" },
@@ -2823,7 +3157,7 @@
       "div",
       { class: "bloco", id: "conexoes" },
       h("h3", { class: "bloco-tit" }, "Conex\xF5es"),
-      h("p", { class: "s" }, "Cole o endere\xE7o do n8n, Make, Zapier ou do sistema jur\xEDdico. A cada mudan\xE7a, o painel avisa esse sistema na hora, sem CPF e sem senha. Para um sistema mandar dados PARA o painel, crie um login pr\xF3prio para ele (Primeiro acesso) e libere aqui como s\xF3cio."),
+      h("p", { class: "s" }, "Cole o endere\xE7o do n8n, Make, Zapier ou do sistema jur\xEDdico. A cada mudan\xE7a, o painel avisa esse sistema na hora, sem CPF e sem senha. Sistema externo n\xE3o ganha login no painel, porque todo login liberado tem acesso total. Para um sistema mandar dados para o painel, \xE9 preciso uma integra\xE7\xE3o com chave pr\xF3pria."),
       integ.length ? h("ul", { class: "lista" }, integ.map((x) => h(
         "li",
         {},
@@ -2868,6 +3202,10 @@
         return pAgenda();
       case "radar":
         return pRadar(p[1]);
+      case "conversas":
+        return pConversas();
+      case "conversa":
+        return pConversa(p[1]);
       case "honorarios":
         return pHonorarios();
       case "publicacoes":
@@ -2891,11 +3229,15 @@
   }
   window.addEventListener("hashchange", () => {
     document.querySelectorAll("dialog[open]").forEach((x) => x.close());
+    document.querySelectorAll(".aviso").forEach((x) => {
+      if (Date.now() - Number(x.dataset.em || 0) > 1500) x.remove();
+    });
+    if (!/^#\/radar/.test(location.hash)) E.radarNaVisita = false;
     rotear();
   });
   async function atualizarSeParado(minMs) {
     if (!E.dados || document.visibilityState !== "visible" || Date.now() - (E.carregadoEm || 0) < minMs) return;
-    if (document.querySelector("dialog[open]") || /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName || "") || /^#\/publicacoes/.test(location.hash)) return;
+    if (document.querySelector("dialog[open]") || /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName || "") || /^#\/(publicacoes|conversa\/)/.test(location.hash) || [...document.querySelectorAll("textarea")].some((x) => x.value.trim())) return;
     const y = scrollY;
     try {
       await recarregar();
@@ -2928,4 +3270,10 @@
     if (E.eu) iniciarSessao();
     else entrada();
   })();
+  window.addEventListener("unhandledrejection", (ev) => {
+    if (ev.reason && ev.reason.avisado) {
+      ev.preventDefault();
+      if (E.dados && !document.querySelector("dialog[open]")) rotear();
+    }
+  });
 })();
