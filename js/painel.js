@@ -874,7 +874,7 @@
   var MENU = [["#/painel", "Painel"], ["#/casos", "Casos"], ["#/clientes", "Clientes"], ["#/agenda", "Agenda"], ["#/honorarios", "Honor\xE1rios"], ["#/publicacoes", "Publica\xE7\xF5es"], ["#/config", "Configura\xE7\xE3o"]];
   function moldura(rotaAtiva, ...conteudo) {
     const r = raiz();
-    r.replaceChildren(
+    r.replaceChildren(...[
       modo === "demo" ? h("div", { class: "demo" }, "Modo demonstra\xE7\xE3o: dados fict\xEDcios, guardados s\xF3 neste navegador.") : null,
       h("header", { class: "topo" }, h(
         "div",
@@ -887,7 +887,7 @@
         } }, "Sair"))
       )),
       h("main", { class: "c", id: "conteudo" }, conteudo)
-    );
+    ].filter(Boolean));
     window.scrollTo(0, 0);
   }
   var cabecalho = (pre, titulo, sub, ...acoes) => h("div", { class: "cab" }, h("div", {}, h("p", { class: "pre" }, pre), h("h1", {}, titulo), sub ? h("p", {}, sub) : null), acoes.length ? h("div", { class: "acoes" }, acoes) : null);
