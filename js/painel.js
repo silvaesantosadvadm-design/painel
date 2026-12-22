@@ -1100,7 +1100,7 @@
           "div",
           { class: "quem" },
           h("button", { type: "button", class: "bt-busca", onclick: buscaGlobal, "aria-label": "Buscar em tudo", title: "Buscar em tudo (Ctrl+K)" }, icone("busca"), h("kbd", {}, "Ctrl K")),
-          h("button", { type: "button", class: "bt-instalar", hidden: !pedidoInstalar, onclick: instalar }, "Instalar app"),
+          h("button", { type: "button", class: "bt-instalar", hidden: !pedidoInstalar, onclick: instalar, title: "Instalar o painel como app" }, "Instalar"),
           h("span", { class: "nome-eu" }, E.membro?.nome || E.eu?.email || ""),
           h("button", { type: "button", class: "sair-topo", onclick: async () => {
             await sair();
