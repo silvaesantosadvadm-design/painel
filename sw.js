@@ -1,5 +1,5 @@
 // Service worker do Painel: guarda as telas para abrir rápido e sem internet. Dados (Supabase) nunca ficam no cache.
-const VERSAO = "painel-2026-12-22-10";
+const VERSAO = "painel-2026-12-22-11";
 const TELAS = ["./", "index.html", "css/app.css", "css/fontes.css", "js/painel.js", "js/vendor/supabase-2.121.0.js", "img/logo-simbolo.webp", "img/favicon.png", "img/icone-192.png", "manifest.webmanifest", "honorarios.html", "css/honorarios.css", "js/honorarios-pacote.js"];
 self.addEventListener("install", (e) => { e.waitUntil(caches.open(VERSAO).then((c) => c.addAll(TELAS)).then(() => self.skipWaiting())); });
 self.addEventListener("activate", (e) => { e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== VERSAO).map((k) => caches.delete(k)))).then(() => self.clients.claim())); });

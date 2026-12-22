@@ -2382,7 +2382,7 @@ ${xref}
     E.carregadoEm = Date.now();
     E.membro = E.dados.membros.find((m) => m.user_id === E.eu.id) || null;
   }
-  var MENU = [["#/painel", "Painel"], ["#/casos", "Casos"], ["#/clientes", "Clientes"], ["#/conversas", "Conversas"], ["#/agenda", "Agenda"], ["#/radar", "Radar"], ["#/publicacoes", "Publica\xE7\xF5es"], ["#/config", "Configura\xE7\xE3o"]];
+  var MENU = [["#/painel", "Painel"], ["#/casos", "Casos"], ["#/clientes", "Clientes"], ["#/agenda", "Agenda"], ["#/radar", "Radar"], ["#/publicacoes", "Publica\xE7\xF5es"], ["#/config", "Configura\xE7\xE3o"]];
   function moldura(rotaAtiva, ...conteudo) {
     const r = raiz();
     r.replaceChildren(...[
@@ -2408,8 +2408,11 @@ ${xref}
       h(
         "nav",
         { class: "baixo", "aria-label": "Navega\xE7\xE3o" },
-        BAIXO.map(([href, nome, ic]) => h("a", { href, "aria-current": rotaAtiva === href ? "page" : null }, icone(ic), nome)),
-        h("button", { type: "button", onclick: menuMais, "aria-current": ["#/radar", "#/conversas", "#/honorarios", "#/publicacoes", "#/config"].includes(rotaAtiva) ? "page" : null }, icone("mais"), "Mais", contaMenu("#/radar") + contaMenu("#/conversas") ? h("span", { class: "conta-menu" }, String(contaMenu("#/radar") + contaMenu("#/conversas"))) : null)
+        BAIXO.map(([href, nome, ic]) => {
+          const n = contaMenu(href);
+          return h("a", { href, "aria-current": rotaAtiva === href ? "page" : null }, icone(ic), nome, n ? h("span", { class: "conta-menu", "aria-label": `${n} com mensagem nova` }, String(n)) : null);
+        }),
+        h("button", { type: "button", onclick: menuMais, "aria-current": ["#/radar", "#/modelos", "#/publicacoes", "#/config"].includes(rotaAtiva) ? "page" : null }, icone("mais"), "Mais", contaMenu("#/radar") ? h("span", { class: "conta-menu" }, String(contaMenu("#/radar"))) : null)
       ),
       h("button", { class: "fab", type: "button", "aria-label": "A\xE7\xE3o r\xE1pida", title: "A\xE7\xE3o r\xE1pida: novo caso, prazo ou cliente", onclick: acaoRapida }, icone("somar"))
     ].filter(Boolean));
@@ -2923,6 +2926,7 @@ ${xref}
         )
       ),
       TA.secaoCaso(k),
+      cli.id ? zapResumo(cli) : null,
       h(
         "div",
         { class: "grade g2 bloco" },
@@ -3037,7 +3041,7 @@ ${xref}
         return h(
           "tr",
           { class: "clica", tabindex: 0, onclick: () => ir("#/cliente/" + c.id), onkeydown: (e) => e.key === "Enter" && ir("#/cliente/" + c.id) },
-          h("td", {}, h("b", {}, c.nome)),
+          h("td", {}, h("b", {}, c.nome), novasDoCliente(c.id) ? h("span", { class: "selo novo" }, pl(novasDoCliente(c.id), "mensagem nova", "mensagens novas")) : null),
           h("td", {}, c.telefone ? h("a", { class: "zap-link", href: linkWhatsApp(c.telefone, ""), target: "_blank", rel: "noopener noreferrer", title: "Abrir no WhatsApp", onclick: (e) => e.stopPropagation() }, c.telefone) : ""),
           h("td", { class: "some" }, c.cidade || ""),
           h("td", { class: "n" }, String(ks.length)),
@@ -3112,6 +3116,7 @@ ${xref}
   }
   function pCliente(id, foco) {
     const d = E.dados, c = cliente(id);
+    E.zapDesenhar = null;
     if (!c) return pNaoAchei();
     const ks = d.casos.filter((k) => k.cliente_id === id);
     let cpfVisivel = false;
@@ -3186,12 +3191,14 @@ ${xref}
           ))) : h("p", { class: "vazio" }, "Nenhum caso.")
         )
       ),
+      conversaDoCliente(c),
       TA.secaoDados(c, editarCliente),
       TA.secaoCliente(c),
-      zapDoCliente(c),
       radarDoCliente(c)
     );
+    E.zapRolar?.();
     if (foco === "documentos") document.getElementById("documentos-cliente")?.scrollIntoView({ block: "start" });
+    if (foco === "conversa") document.getElementById("zap-cliente")?.scrollIntoView({ block: "start" });
   }
   var zapMsgs = (cid) => (E.dados.whatsapp_msgs || []).filter((m) => m.cliente_id === cid).sort((a, b) => String(a.enviado_em).localeCompare(String(b.enviado_em)));
   var zapFila = (cid) => (E.dados.whatsapp_saida || []).filter((s) => s.cliente_id === cid && ["pendente", "enviando", "erro", "incerto"].includes(s.status)).sort((a, b) => String(a.criado_em).localeCompare(String(b.criado_em)));
@@ -3227,9 +3234,6 @@ ${xref}
       aviso("N\xE3o consegui abrir o arquivo: " + (e.message || e), true);
     }
   }
-  function resumoZap(m) {
-    return m.tipo === "texto" ? m.texto : `${TIPO_ZAP[m.tipo] || "Mensagem"}${m.arquivo_nome ? ": " + m.arquivo_nome : ""}${m.texto ? " \xB7 " + m.texto : ""}`;
-  }
   var textoZap = (t) => String(t || "").split(/(\*[^*\n]+\*)/).map((x) => /^\*[^*\n]+\*$/.test(x) ? h("b", {}, x.slice(1, -1)) : x);
   function bolha(m, nova) {
     const quando = new Date(m.enviado_em).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
@@ -3243,49 +3247,34 @@ ${xref}
       h("span", { class: "hora" }, [m.linha === "brunno" ? "no WhatsApp do Dr. Brunno" : null, m.de_mim && m.enviado_por ? "por " + m.enviado_por : null, quando].filter(Boolean).join(" \xB7 "))
     );
   }
-  function zapDoCliente(c) {
+  function zapResumo(c) {
     const msgs = zapMsgs(c.id), n = novasDoCliente(c.id);
     return h(
       "section",
-      { class: "cartao bloco", id: "zap-cliente" },
+      { class: "cartao bloco" },
       h(
         "header",
         {},
-        h("h2", {}, "WhatsApp", n ? h("span", { class: "selo novo" }, `${n} nova${n > 1 ? "s" : ""}`) : null),
-        c.telefone ? h("a", { class: "bt ouro pq", href: "#/conversa/" + c.id }, msgs.length ? "Abrir conversa" : "Mandar mensagem") : null
+        h("h2", {}, "WhatsApp do cliente", n ? h("span", { class: "selo novo" }, pl(n, "nova", "novas")) : null),
+        c.telefone ? h("a", { class: "bt ouro pq", href: "#/cliente/" + c.id + "/conversa" }, msgs.length ? "Abrir conversa" : "Mandar mensagem") : null
       ),
-      !c.telefone ? h("p", { class: "vazio" }, "Cadastre o WhatsApp do cliente (em Editar) para a conversa aparecer aqui.") : msgs.length ? h("ul", { class: "zap-fio curto" }, msgs.slice(-3).map((m) => bolha(m, false))) : h("p", { class: "vazio" }, "Nenhuma mensagem sincronizada ainda com " + c.telefone + ".")
+      !c.telefone ? h("p", { class: "vazio" }, "Cadastre o WhatsApp do cliente na ficha dele para a conversa aparecer aqui.") : msgs.length ? h("ul", { class: "zap-fio curto" }, msgs.slice(-3).map((m) => bolha(m, false))) : h("p", { class: "vazio" }, "Nenhuma mensagem sincronizada ainda.")
     );
   }
-  function pConversas() {
-    const d = E.dados, st = statusPonte();
-    const linhas = d.clientes.filter((c) => c.telefone).map((c) => {
-      const ms = zapMsgs(c.id);
-      return { c, ult: ms[ms.length - 1], n: novasDoCliente(c.id), fila: zapFila(c.id).length };
-    }).sort((a, b) => (b.n > 0) - (a.n > 0) || String(b.ult?.enviado_em || "").localeCompare(String(a.ult?.enviado_em || "")) || a.c.nome.localeCompare(b.c.nome));
-    const sem2 = d.clientes.filter((c) => !c.telefone).length;
-    moldura(
-      "#/conversas",
-      cabecalho("Conversas", "WhatsApp dos clientes", "Mensagens, \xE1udios transcritos e documentos que os clientes mandam, e resposta direto daqui."),
-      h("p", { class: "ponte " + (st.ligada ? "ligada" : "desligada"), role: "status" }, st.txt),
-      h("section", { class: "cartao" }, linhas.length ? h("ul", { class: "lista" }, linhas.map((x) => h(
-        "li",
-        { class: x.n ? "tem-nova" : "" },
-        h("div", { class: "cresce" }, h("a", { class: "t", href: "#/conversa/" + x.c.id }, x.c.nome), h("div", { class: "s" }, x.ult ? (x.ult.de_mim ? "Voc\xEA: " : "") + String(resumoZap(x.ult) || "").slice(0, 110) : "Sem mensagens sincronizadas")),
-        x.fila ? h("span", { class: "selo atencao" }, `${x.fila} na fila`) : null,
-        x.n ? h("span", { class: "selo novo" }, `${x.n} nova${x.n > 1 ? "s" : ""}`) : null,
-        h("span", { class: "data" }, x.ult ? dataCurta(new Date(x.ult.enviado_em).toLocaleDateString("sv-SE")) : "")
-      ))) : h("p", { class: "vazio" }, "Nenhum cliente com WhatsApp cadastrado.")),
-      sem2 ? h("p", { class: "s bloco" }, `${sem2} cliente${sem2 > 1 ? "s" : ""} sem WhatsApp no cadastro n\xE3o aparece${sem2 > 1 ? "m" : ""} aqui.`) : null,
-      h("p", { class: "s bloco" }, "S\xF3 entram as conversas de n\xFAmeros cadastrados como cliente. Entram as conversas do WhatsApp do escrit\xF3rio e as do Dr. Brunno com clientes; as outras nunca saem do PC.")
+  function conversaDoCliente(c) {
+    const id = c.id;
+    E.zapRolar = null;
+    if (!c.telefone) return h(
+      "section",
+      { class: "cartao bloco", id: "zap-cliente" },
+      h("header", {}, h("h2", {}, "Conversa no WhatsApp")),
+      h("p", { class: "vazio" }, "Cadastre o WhatsApp do cliente (em Editar). A partir da\xED a conversa do WhatsApp do escrit\xF3rio aparece aqui sozinha, em at\xE9 2 minutos."),
+      h("button", { class: "bt linha pq", type: "button", onclick: () => editarCliente(c) }, "Adicionar WhatsApp")
     );
-  }
-  function pConversa(id) {
-    const c = cliente(id);
-    if (!c) return pNaoAchei();
     const visto = lerVisto("zap-" + id) || new Date(Date.now() - 2 * 864e5).toISOString();
+    const nNovas = novasDoCliente(id);
     gravarVisto("zap-" + id, (/* @__PURE__ */ new Date()).toISOString());
-    const fio = h("ul", { class: "zap-fio", "aria-live": "polite" });
+    const fio = h("ul", { class: "zap-fio", "aria-live": "polite", "aria-label": "Mensagens com " + c.nome });
     const status = h("p", { class: "ponte", role: "status" });
     const sou = E.membro?.nome || "";
     const chaveRasc = "painel-rascunho-zap-" + id;
@@ -3305,9 +3294,10 @@ ${xref}
       status.className = "ponte " + (st.ligada ? "ligada" : "desligada");
       status.textContent = st.txt;
       const ms = zapMsgs(id), fila = zapFila(id);
+      const noFim = fio.scrollHeight - fio.scrollTop - fio.clientHeight < 40;
       gravarVisto("zap-" + id, (/* @__PURE__ */ new Date()).toISOString());
       fio.replaceChildren(
-        ...ms.length ? ms.slice(-150).map((m) => bolha(m, !m.de_mim && String(m.criado_em || m.enviado_em) > visto)) : [h("li", { class: "vazio" }, "Nenhuma mensagem sincronizada ainda.")],
+        ...ms.length ? ms.slice(-150).map((m) => bolha(m, !m.de_mim && String(m.criado_em || m.enviado_em) > visto)) : [h("li", { class: "vazio" }, "Nenhuma mensagem sincronizada ainda. Assim que o cliente falar com o WhatsApp do escrit\xF3rio, a conversa aparece aqui.")],
         ...fila.map((s) => h(
           "li",
           { class: "bolha minha fila" + (s.status === "erro" || s.status === "incerto" ? " erro" : "") },
@@ -3320,6 +3310,7 @@ ${xref}
           } }, s.status === "pendente" ? "Cancelar" : "Descartar aviso")
         ))
       );
+      if (noFim) fio.scrollTop = fio.scrollHeight;
     }
     async function enviar(ev) {
       ev.preventDefault();
@@ -3338,27 +3329,33 @@ ${txt}` : txt;
       } catch {
       }
       await atualizarZap();
+      fio.scrollTop = fio.scrollHeight;
     }
     E.zapDesenhar = desenhar;
-    moldura(
-      "#/conversas",
-      cabecalho("Conversa", c.nome, c.telefone || "", h("a", { class: "bt linha", href: "#/cliente/" + id }, "Ficha do cliente"), c.telefone ? h("a", { class: "bt zap", href: linkWhatsApp(c.telefone, ""), ...LINK_EXT }, "Abrir no WhatsApp") : null),
-      status,
+    E.zapRolar = () => {
+      fio.scrollTop = fio.scrollHeight;
+    };
+    const sec = h(
+      "section",
+      { class: "cartao bloco conversa", id: "zap-cliente" },
       h(
-        "section",
-        { class: "cartao conversa" },
-        fio,
-        h(
-          "form",
-          { class: "zap-compor", onsubmit: enviar },
-          texto,
-          h("div", { class: "linha-compor" }, h("label", { class: "check", for: "zap-assinar" }, assinar, " Assinar com meu nome"), h("button", { class: "bt ouro", type: "submit" }, "Enviar pelo WhatsApp")),
-          h("p", { class: "s" }, "Sai pelo WhatsApp do escrit\xF3rio (75 9912-9670). Confira antes: mensagem enviada n\xE3o volta.")
-        )
+        "header",
+        {},
+        h("h2", {}, "Conversa no WhatsApp", nNovas ? h("span", { class: "selo novo" }, pl(nNovas, "nova", "novas")) : null),
+        h("a", { class: "bt zap pq", href: linkWhatsApp(c.telefone, ""), ...LINK_EXT }, "Abrir no WhatsApp")
+      ),
+      status,
+      fio,
+      h(
+        "form",
+        { class: "zap-compor", onsubmit: enviar },
+        texto,
+        h("div", { class: "linha-compor" }, h("label", { class: "check", for: "zap-assinar" }, assinar, " Assinar com meu nome"), h("button", { class: "bt ouro", type: "submit" }, "Enviar pelo WhatsApp")),
+        h("p", { class: "s" }, "Sai pelo WhatsApp do escrit\xF3rio (75 9912-9670). Confira antes: mensagem enviada n\xE3o volta.")
       )
     );
     desenhar();
-    fio.lastElementChild?.scrollIntoView?.({ block: "end" });
+    return sec;
   }
   async function atualizarZap() {
     try {
@@ -3375,11 +3372,11 @@ ${txt}` : txt;
     } catch {
       return;
     }
-    if (/^#\/conversa\//.test(location.hash) && E.zapDesenhar) E.zapDesenhar();
-    else if (location.hash === "#/conversas" && !document.querySelector("dialog[open]")) pConversas();
+    if (/^#\/cliente\//.test(location.hash) && E.zapDesenhar) E.zapDesenhar();
+    else if (location.hash === "#/clientes" && !document.querySelector("dialog[open]") && document.activeElement?.tagName !== "INPUT") pClientes();
   }
   setInterval(() => {
-    if (E.dados && document.visibilityState === "visible" && /^#\/conversas?/.test(location.hash)) atualizarZap();
+    if (E.dados && document.visibilityState === "visible" && /^#\/clientes?(\/|$)/.test(location.hash)) atualizarZap();
   }, 2e4);
   var chaveVisto = (o) => `painel-visto-${o}-${E.eu?.id || "x"}`;
   var lerVisto = (o) => {
@@ -3405,7 +3402,7 @@ ${txt}` : txt;
       const v = lerVisto("radar");
       return v ? (E.dados.radar_itens || []).filter((i) => i.estado === "novo" && String(i.criado_em) > v).length : 0;
     }
-    if (href === "#/conversas") return clientesComNova().length;
+    if (href === "#/clientes") return clientesComNova().length;
     return 0;
   }
   var robo = (nome) => (E.dados.robos || []).find((r) => r.nome === nome);
@@ -4017,7 +4014,6 @@ ${txt}` : txt;
   }
   function menuMais() {
     folha("Mais", [
-      { ic: "conversa", t: "Conversas" + (contaMenu("#/conversas") ? ` (${contaMenu("#/conversas")} novas)` : ""), s: "WhatsApp dos clientes: ler, ver documentos e responder", href: "#/conversas" },
       { ic: "radar", t: "Radar jur\xEDdico" + (contaMenu("#/radar") ? ` (${contaMenu("#/radar")} novas)` : ""), s: "Novidades, capta\xE7\xE3o e clientes que se encaixam", href: "#/radar" },
       { ic: "papel", t: TM.rotuloMais(), s: "Pe\xE7as do Drive e ajustes sugeridos pelo radar", href: "#/modelos" },
       { ic: "papel", t: "Publica\xE7\xF5es", s: "Cole a intima\xE7\xE3o e o prazo sai pronto", href: "#/publicacoes" },
@@ -4256,9 +4252,12 @@ ${txt}` : txt;
       case "modelos":
         return TM.pModelos();
       case "conversas":
-        return pConversas();
+        location.replace("#/clientes");
+        return;
+      // a conversa fica na ficha de cada cliente
       case "conversa":
-        return pConversa(p[1]);
+        location.replace("#/cliente/" + p[1] + "/conversa");
+        return;
       case "honorarios":
         location.href = "honorarios.html";
         return;
@@ -4292,7 +4291,7 @@ ${txt}` : txt;
   });
   async function atualizarSeParado(minMs) {
     if (!E.dados || document.visibilityState !== "visible" || Date.now() - (E.carregadoEm || 0) < minMs) return;
-    if (document.querySelector("dialog[open]") || /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName || "") || /^#\/(publicacoes|conversa\/)/.test(location.hash) || [...document.querySelectorAll("textarea")].some((x) => x.value.trim())) return;
+    if (document.querySelector("dialog[open]") || /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName || "") || /^#\/(publicacoes|cliente\/)/.test(location.hash) || [...document.querySelectorAll("textarea")].some((x) => x.value.trim())) return;
     const y = scrollY;
     try {
       await recarregar();
