@@ -203,3 +203,32 @@ main.hon{padding-top:24px}
 /* janelas: centralizadas (o reset * {margin:0} do app.css tira o margin:auto do dialog) e campo escondido some de verdade */
 .hon-corpo dialog{margin:auto;max-height:calc(100dvh - 24px);overflow:auto}
 .hon-corpo .campo[hidden]{display:none}
+
+/* ===== proteção e recibo (22/12/2026) ===== */
+.kpi .d .comp{display:block;margin-top:4px;color:var(--tinta2)}
+.tab-hon td .s.repasse{color:var(--atencao)}
+.aviso-legal{font-size:.74rem;color:var(--cinza);line-height:1.45;max-width:760px}
+footer.aviso-legal{margin:28px auto 36px;text-align:center}
+.portaria + .aviso-legal,.caixa .aviso-legal{margin-top:18px;text-align:center}
+.marca-impressao{display:none}
+.recibo{display:none}
+@media print{
+  .marca-impressao{display:block;position:fixed;left:0;right:0;bottom:0;font-size:8.5px;color:#555D6E;text-align:center;border-top:1px solid #DDD4C3;padding-top:3px;background:#fff}
+  footer.aviso-legal{display:none}
+  main.c{padding-bottom:28px}
+  body.imprimindo-recibo > :not(.recibo){display:none!important}
+  body.imprimindo-recibo .recibo{display:block;max-width:640px;margin:0 auto;color:#18223A;font-size:13px;line-height:1.6}
+  .recibo-topo{display:flex;align-items:center;gap:12px;border-bottom:2px solid #C9A265;padding-bottom:10px;margin-bottom:22px}
+  .recibo-topo img{width:38px}
+  .recibo-topo b{display:block;font-family:var(--marca);letter-spacing:.12em;font-size:1.15rem}
+  .recibo-topo span{display:block;color:#555D6E;font-size:.85rem}
+  .recibo h2{font-family:var(--titulo,serif);font-size:1.7rem;margin-bottom:6px}
+  .recibo h2 small{font-size:.9rem;color:#555D6E}
+  .recibo-valor{font-size:1.5rem;font-weight:800;margin-bottom:18px}
+  .recibo p{margin-bottom:12px}
+  .recibo-data{margin-top:22px}
+  .recibo-assina{margin:70px auto 0;width:300px;border-top:1px solid #18223A;padding-top:6px;text-align:center}
+  .recibo-assina span,.recibo-assina small{display:block}
+  .recibo-assina small{color:#555D6E}
+  .recibo-pe{margin-top:48px;font-size:9px;color:#555D6E;text-align:center}
+}

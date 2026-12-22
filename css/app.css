@@ -436,3 +436,12 @@ dialog progress[hidden]{display:none}
 @media (max-width:760px){.lista.arquivos .acoes-arq{width:100%}.lista.arquivos .acoes-arq .bt,.item-arq .bt,.conflito .bt{min-height:44px}.dl.pessoais{grid-template-columns:1fr;gap:2px}.dl.pessoais dd{margin-bottom:8px}.escolhidos select{flex:1}}
 @media (hover:none),(max-width:760px){.dica-soltar{display:none}}
 #documentos-cliente h2 .selo{margin-left:8px;vertical-align:middle}
+
+/* ===== proteção (22/12/2026): aviso legal e alerta de acesso ===== */
+.aviso-legal{font-size:.74rem;color:var(--cinza);line-height:1.45}
+main > footer.aviso-legal{margin:32px 0 8px;text-align:center}
+.entrada .nota.aviso-legal{color:#8F99AC;font-size:.7rem;margin-top:10px}
+.alerta-acesso{background:var(--urgente-bg);color:var(--urgente);border:1px solid currentColor;border-radius:var(--raio);padding:12px 14px;margin:12px 0 4px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.alerta-acesso p{margin:0;font-weight:600;flex:1 1 280px}
+.alerta-acesso .acoes{display:flex;gap:8px;flex-wrap:wrap}
+@media print{main > footer.aviso-legal{display:none}}
