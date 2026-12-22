@@ -183,3 +183,98 @@ dialog h2{margin-bottom:16px}
 .lista>li input[type=checkbox]{width:18px;height:18px;margin-top:2px;accent-color:var(--azul);flex:none}
 .tab tr.apagada td{opacity:.55}
 .quem .bt-instalar{background:linear-gradient(135deg,var(--ouro2),var(--ouro));color:var(--noite);border:0}
+
+/* ===== versão 2 (22/12/2026): logo ao fundo, ícones, navegação no celular, ação rápida, busca, quadro e gráfico ===== */
+body::before{content:"";position:fixed;right:-7vw;bottom:-8vh;width:min(58vw,600px);aspect-ratio:3/4.3;background:url(../img/logo-simbolo.webp) center/contain no-repeat;opacity:.055;pointer-events:none;z-index:0}
+#app{position:relative;z-index:1}
+.cartao{background:rgba(255,255,255,.94)}
+main.c.entra{animation:entra .28s ease-out}
+@keyframes entra{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.cartao.num{transition:transform .15s,box-shadow .15s}
+.cartao.num:hover{transform:translateY(-2px);box-shadow:0 10px 28px rgba(24,34,58,.12)}
+.entrada{position:relative;overflow:hidden}
+.entrada::before{content:"";position:absolute;right:-12%;bottom:-14%;width:min(95vw,780px);aspect-ratio:3/4.3;background:url(../img/logo-simbolo.webp) center/contain no-repeat;opacity:.07;pointer-events:none}
+.entrada .caixa{position:relative}
+.ico{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.quem .bt-busca{display:inline-flex;align-items:center;gap:8px;padding:6px 10px}
+.quem .bt-busca kbd{font:inherit;font-size:.68rem;border:1px solid var(--linha);border-radius:3px;padding:0 5px;color:#AEB6C6}
+.av{width:26px;height:26px;border-radius:50%;background:var(--azul);color:var(--ouro2);font-size:.66rem;font-weight:800;display:inline-grid;place-items:center;flex:none}
+.av.vazio{background:#E9E2D4;color:var(--cinza)}
+/* navegação de baixo (celular) */
+.baixo{display:none}
+/* botão de ação rápida */
+.fab{position:fixed;right:20px;bottom:22px;z-index:61;width:58px;height:58px;border-radius:50%;border:0;background:linear-gradient(135deg,var(--ouro2),var(--ouro) 55%,var(--ouro3));color:var(--noite);box-shadow:0 10px 26px rgba(17,24,41,.35);display:grid;place-items:center;cursor:pointer;transition:transform .15s}
+.fab:hover{transform:scale(1.06)}
+.fab .ico{width:28px;height:28px;stroke-width:2.2}
+/* folha de opções */
+dialog.folha{margin:auto auto 0;width:min(520px,100%);border-radius:16px 16px 0 0}
+.folha .opcoes{display:grid;gap:8px;padding:20px}
+.folha h2{margin-bottom:4px}
+.folha .opcao{display:flex;align-items:center;gap:14px;padding:13px 14px;border:1px solid #E7DECD;border-radius:10px;background:#fff;text-align:left;cursor:pointer;text-decoration:none;color:var(--tinta);width:100%}
+.folha .opcao:hover,.folha .opcao:focus-visible{border-color:var(--ouro);background:#FDFAF4}
+.folha .opcao .ico{width:24px;height:24px;color:var(--ouro4)}
+.folha .opcao b{display:block;font-size:.95rem}
+.folha .opcao .s{display:block}
+/* busca em tudo */
+dialog.busca{margin:9vh auto auto;width:min(640px,100% - 24px)}
+.busca .campo-busca{display:flex;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid #EFE8DB;color:var(--ouro4)}
+.busca input{flex:1;border:0;outline:0;font-size:1.05rem;background:transparent;color:var(--tinta)}
+.busca .res{max-height:62vh;overflow:auto;padding:8px}
+.busca .res a{display:flex;gap:12px;align-items:center;padding:10px 12px;border-radius:8px;text-decoration:none;color:var(--tinta)}
+.busca .res a:hover,.busca .res a:focus-visible{background:#FBF5EA}
+.busca .tipo{font-size:.66rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--ouro4);min-width:52px}
+.busca .vazio{padding:12px}
+/* alternar lista e quadro */
+.seg{display:inline-flex;border:1px solid #D9CFBD;border-radius:6px;overflow:hidden;background:#fff}
+.seg button{border:0;background:none;padding:8px 16px;font-weight:700;font-size:.85rem;cursor:pointer;color:var(--tinta2)}
+.seg button[aria-pressed=true]{background:var(--azul);color:var(--ouro2)}
+.chip{border:1px solid #D9CFBD;border-radius:99px;padding:7px 14px;background:#fff;font-weight:700;font-size:.84rem;cursor:pointer;color:var(--tinta2)}
+.chip[aria-pressed=true]{background:var(--ouro);border-color:var(--ouro);color:var(--noite)}
+.filtros.vista{align-items:center}
+/* quadro (kanban) */
+.quadro{display:flex;gap:14px;overflow-x:auto;padding:4px 2px 18px;scroll-snap-type:x proximity}
+.coluna{flex:0 0 276px;background:rgba(239,232,219,.8);border:1px solid #E7DECD;border-radius:12px;display:flex;flex-direction:column;max-height:74vh;scroll-snap-align:start;transition:background .15s}
+.coluna>header{display:flex;justify-content:space-between;align-items:center;padding:12px 14px 9px;font-weight:800;color:var(--tinta);font-size:.84rem;letter-spacing:.01em}
+.coluna>header .q{background:#fff;border-radius:99px;padding:1px 9px;font-size:.74rem;color:var(--tinta2)}
+.coluna .cards{padding:0 10px 12px;overflow-y:auto;display:flex;flex-direction:column;gap:9px;min-height:64px}
+.coluna.alvo{background:#F5EAD3;outline:2px dashed var(--ouro);outline-offset:-5px}
+.coluna .vazio{font-size:.8rem;text-align:center;padding:14px 0}
+.card{background:#fff;border:1px solid #E7DECD;border-left:3px solid var(--azul);border-radius:9px;padding:11px 12px;cursor:pointer;box-shadow:0 1px 2px rgba(24,34,58,.05);transition:transform .12s,box-shadow .12s}
+.card:hover{transform:translateY(-1px);box-shadow:0 6px 16px rgba(24,34,58,.1)}
+.card.urg{border-left-color:var(--urgente)}
+.card.ok{border-left-color:var(--ok)}
+.card.apagada{opacity:.6}
+.card.arrastando{opacity:.35}
+.card .t{font-weight:700;color:var(--tinta);display:block;line-height:1.3}
+.card .s{display:block;margin-top:3px;line-height:1.35}
+.card .pe{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px}
+.card .pe .acoes{gap:6px;flex-wrap:nowrap}
+/* gráfico de casos por fase: uma cor, quantidade escrita ao lado */
+.barras{list-style:none;display:flex;flex-direction:column;gap:10px}
+.barras a{display:grid;grid-template-columns:minmax(120px,170px) 1fr 30px;align-items:center;gap:12px;text-decoration:none;color:var(--tinta);font-size:.86rem;font-weight:600}
+.barras .trilho{height:10px;background:#F1EADC;border-radius:5px;overflow:hidden}
+.barras .barra{display:block;height:100%;background:var(--azul);border-radius:0 5px 5px 0;transition:width .5s ease-out}
+.barras .q{text-align:right;font-variant-numeric:tabular-nums;font-weight:800}
+.barras a:hover .barra{background:var(--ouro4)}
+@media (max-width:760px){
+  .menu{display:none}
+  .topo .c{flex-wrap:nowrap;height:58px;padding:0;gap:12px}
+  .quem .nome-eu,.quem .bt-busca kbd,.quem .sair-topo{display:none}
+  .baixo{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;z-index:60;background:rgba(17,24,41,.98);border-top:1px solid var(--linha);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+  .baixo a,.baixo button{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:.66rem;font-weight:700;color:#AEB6C6;text-decoration:none;background:none;border:0;padding:4px 0;cursor:pointer}
+  .baixo [aria-current=page]{color:var(--ouro2)}
+  main.c{padding-bottom:130px}
+  .fab{bottom:calc(76px + env(safe-area-inset-bottom));right:16px;width:54px;height:54px}
+  .aviso{bottom:calc(140px + env(safe-area-inset-bottom))}
+  .barras a{grid-template-columns:112px 1fr 24px;gap:8px}
+  .coluna{flex-basis:250px}
+}
+@media (min-width:761px){dialog.folha{margin:auto;border-radius:12px}}
+@media (prefers-reduced-motion:reduce){main.c,.cartao.num,.card,.fab,.barras .barra{animation:none;transition:none}}
+@media print{.fab,.baixo{display:none!important}body::before{display:none}}
+.card .barras.mini{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:8px;margin-top:8px}
+.card .barras.mini .s{margin:0;font-size:.74rem}
+.card .barras.mini .trilho{height:6px;background:#F1EADC;border-radius:3px;overflow:hidden}
+.card .barras.mini .barra{display:block;height:100%;background:var(--ok);border-radius:0 3px 3px 0}
+.lista>li>.ico{color:var(--ouro4);margin-top:2px}
+@media (max-width:760px){dialog.folha{max-width:100%;width:100%}}

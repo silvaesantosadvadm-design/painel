@@ -524,9 +524,36 @@
     return casos.slice().sort((a, b) => pesoOrdem(a) - pesoOrdem(b) || String(nomeDe(a)).localeCompare(String(nomeDe(b)), "pt-BR"));
   }
   var mascararSenha = (s) => s ? "\u2022\u2022\u2022\u2022\u2022\u2022" : "";
+  var PASSO_DA_FASE = {
+    contrato: ["Colher a assinatura do contrato e da procura\xE7\xE3o", 3],
+    documentos: ["Cobrar os documentos que faltam", 5],
+    pronto: ["Protocolar o pedido no INSS", 2],
+    protocolado: ["Conferir o andamento no Meu INSS", 30],
+    exigencia: ["Cumprir a exig\xEAncia do INSS", 20],
+    pericia: ["Confirmar a data da per\xEDcia e orientar o cliente", 3],
+    decisao: ["Decidir com o cliente: recurso ou a\xE7\xE3o judicial", 7],
+    deferido: ["Conferir a implanta\xE7\xE3o e cobrar os honor\xE1rios", 15],
+    recurso: ["Acompanhar o recurso", 30],
+    judicial: ["Acompanhar o processo", 30],
+    pericia_judicial: ["Preparar o cliente para a per\xEDcia judicial", 5],
+    sentenca: ["Avaliar recurso ou cumprimento da senten\xE7a", 10],
+    implantado: ["Conferir o pagamento e cobrar os honor\xE1rios", 15],
+    pagamento: ["Cobrar os honor\xE1rios do RPV ou alvar\xE1", 10]
+  };
+  function passoDaFase(fase, hoje) {
+    const p = PASSO_DA_FASE[fase];
+    return p ? { proximo_passo: p[0], proximo_passo_data: somarDias(hoje, p[1]) } : null;
+  }
+  var iniciais = (nome) => String(nome || "").trim().split(/\s+/).filter((x) => x.length > 2 || /^[A-ZÁ-Ú]/.test(x)).slice(0, 2).map((x) => x[0].toUpperCase()).join("") || "?";
+  function combina(termo, ...campos) {
+    const t = semAcento(termo);
+    const dig = String(termo || "").replace(/\D/g, "");
+    if (!t) return false;
+    return campos.some((c) => semAcento(c).includes(t) || dig.length >= 3 && String(c || "").replace(/\D/g, "").includes(dig));
+  }
 
   // js/dados.js
-  var TABELAS = ["clientes", "casos", "prazos", "documentos", "honorarios", "andamentos", "publicacoes"];
+  var TABELAS = ["clientes", "casos", "prazos", "documentos", "honorarios", "andamentos", "publicacoes", "integracoes"];
   var modo = SUPABASE_URL && SUPABASE_ANON_KEY ? "supabase" : "demo";
   var sb = null;
   if (modo === "supabase") {
@@ -584,11 +611,14 @@
     return { membros: MEMBROS_DEMO, clientes: cli, casos, prazos, documentos: docs, honorarios: hon, andamentos: and, publicacoes: [], config: {}, usuario: null };
   }
   var lerDemo = () => {
+    let db;
     try {
-      return JSON.parse(localStorage.getItem(CHAVE)) || semente();
+      db = JSON.parse(localStorage.getItem(CHAVE)) || semente();
     } catch {
-      return semente();
+      db = semente();
     }
+    for (const t of [...TABELAS, "eventos"]) db[t] || (db[t] = []);
+    return db;
   };
   var gravarDemo = (db) => localStorage.setItem(CHAVE, JSON.stringify(db));
   function zerarDemo() {
@@ -719,6 +749,22 @@
     const { data, error } = await sb.from(tabela).delete().eq("id", id).select();
     if (error) falha(error);
     if (!data || !data.length) throw new Error(traduz("row-level security"));
+  }
+  async function listarEventos(limite = 30) {
+    if (modo === "demo") return lerDemo().eventos.slice(-limite).reverse();
+    const { data, error } = await sb.from("eventos").select("id, em, tabela, acao, registro").order("id", { ascending: false }).limit(limite);
+    if (error) falha(error);
+    return data;
+  }
+  async function testarIntegracao(id) {
+    if (modo === "demo") {
+      const db = lerDemo();
+      db.eventos.push({ id: db.eventos.length + 1, em: (/* @__PURE__ */ new Date()).toISOString(), tabela: "teste", acao: "TESTE", registro: id });
+      gravarDemo(db);
+      return;
+    }
+    const { error } = await sb.rpc("testar_integracao", { alvo: id });
+    if (error) falha(error);
   }
   async function salvarConfig(chave, valor) {
     if (modo === "demo") {
@@ -881,14 +927,29 @@
         { class: "c" },
         h("a", { class: "logo", href: "#/painel", "aria-label": "Painel, in\xEDcio" }, h("img", { src: "img/logo-simbolo.webp", alt: "", width: 30, height: 43 }), h("span", {}, h("b", {}, "Silva & Santos"), h("small", {}, "Painel do escrit\xF3rio"))),
         h("nav", { class: "menu", "aria-label": "Se\xE7\xF5es" }, MENU.map(([href, nome]) => h("a", { href, "aria-current": rotaAtiva === href ? "page" : null }, nome))),
-        h("div", { class: "quem" }, h("button", { type: "button", class: "bt-instalar", hidden: !pedidoInstalar, onclick: instalar }, "Instalar app"), h("span", {}, E.membro?.nome || E.eu?.email || ""), h("button", { type: "button", onclick: async () => {
-          await sair();
-          entrada();
-        } }, "Sair"))
+        h(
+          "div",
+          { class: "quem" },
+          h("button", { type: "button", class: "bt-busca", onclick: buscaGlobal, "aria-label": "Buscar em tudo", title: "Buscar em tudo (Ctrl+K)" }, icone("busca"), h("kbd", {}, "Ctrl K")),
+          h("button", { type: "button", class: "bt-instalar", hidden: !pedidoInstalar, onclick: instalar }, "Instalar app"),
+          h("span", { class: "nome-eu" }, E.membro?.nome || E.eu?.email || ""),
+          h("button", { type: "button", class: "sair-topo", onclick: async () => {
+            await sair();
+            entrada();
+          } }, "Sair")
+        )
       )),
-      h("main", { class: "c", id: "conteudo" }, conteudo)
+      h("main", { class: "c" + (rotaAtiva !== E.ultimaRota ? " entra" : ""), id: "conteudo" }, conteudo),
+      h(
+        "nav",
+        { class: "baixo", "aria-label": "Navega\xE7\xE3o" },
+        BAIXO.map(([href, nome, ic]) => h("a", { href, "aria-current": rotaAtiva === href ? "page" : null }, icone(ic), nome)),
+        h("button", { type: "button", onclick: menuMais, "aria-current": ["#/honorarios", "#/publicacoes", "#/config"].includes(rotaAtiva) ? "page" : null }, icone("mais"), "Mais")
+      ),
+      h("button", { class: "fab", type: "button", "aria-label": "A\xE7\xE3o r\xE1pida", title: "A\xE7\xE3o r\xE1pida: novo caso, prazo, cliente, honor\xE1rio", onclick: acaoRapida }, icone("somar"))
     ].filter(Boolean));
-    window.scrollTo(0, 0);
+    if (rotaAtiva !== E.ultimaRota) window.scrollTo(0, 0);
+    E.ultimaRota = rotaAtiva;
   }
   var cabecalho = (pre, titulo, sub, ...acoes) => h("div", { class: "cab" }, h("div", {}, h("p", { class: "pre" }, pre), h("h1", {}, titulo), sub ? h("p", {}, sub) : null), acoes.length ? h("div", { class: "acoes" }, acoes) : null);
   function entrada(msg) {
@@ -983,6 +1044,25 @@
     const hora = (/* @__PURE__ */ new Date()).getHours();
     const saud = hora < 12 ? "Bom dia" : hora < 18 ? "Boa tarde" : "Boa noite";
     const primeiro2 = modo === "demo" ? "" : (E.membro?.nome || "").split(" ")[0];
+    const contagem = [...new Map(Object.values(TRILHAS).flatMap((t) => t.fases)).entries()].map(([v, l]) => [v, l, ativos.filter((k) => k.fase === v).length]).filter((x) => x[2] > 0);
+    const maior = Math.max(1, ...contagem.map((x) => x[2]));
+    const cardFases = h(
+      "section",
+      { class: "cartao" },
+      h("header", {}, h("h2", {}, "Casos por fase"), h("a", { class: "bt linha pq", href: "#/casos", onclick: () => {
+        F.vista = "quadro";
+        F.fase = "";
+      } }, "Ver no quadro")),
+      contagem.length ? h("ul", { class: "barras" }, contagem.map(([v, l, n]) => {
+        const barra = h("span", { class: "barra" });
+        barra.style.width = Math.max(4, Math.round(n / maior * 100)) + "%";
+        return h("li", {}, h("a", { href: "#/casos", title: `${n} caso${n > 1 ? "s" : ""} em ${l}`, onclick: () => {
+          F.fase = v;
+          F.vista = "lista";
+          F.status = "";
+        } }, h("span", {}, l), h("span", { class: "trilho" }, barra), h("span", { class: "q" }, String(n))));
+      })) : h("p", { class: "vazio" }, "Nenhum caso ativo.")
+    );
     moldura(
       "#/painel",
       cabecalho(
@@ -1021,7 +1101,7 @@
           prox.length ? h("ul", { class: "lista" }, prox.map((p) => itemPrazo(p, true))) : h("p", { class: "vazio" }, "Sem prazos nem compromissos nos pr\xF3ximos 14 dias.")
         )
       ),
-      h(
+      h("div", { class: "grade g2" }, cardFases, h(
         "section",
         { class: "cartao" },
         h("header", {}, h("h2", {}, "Clientes esperando not\xEDcia"), h("span", { class: "s" }, `h\xE1 ${d.config.dias_sem_noticia} dias ou mais`)),
@@ -1035,7 +1115,7 @@
             k ? h("a", { class: "bt zap pq", href: "#/caso/" + k.id + "/mensagem" }, "Mandar not\xEDcia") : null
           );
         })) : h("p", { class: "vazio" }, "Todos os clientes com caso ativo receberam not\xEDcia recentemente.")
-      )
+      ))
     );
     document.querySelectorAll("#conteudo>.grade").forEach((g) => g.classList.add("bloco"));
   }
@@ -1071,7 +1151,13 @@
       selo
     );
   }
-  var F = { busca: "", fase: "", resp: "", status: "", area: "", carteira: "", esfera: "", ordem: "escritorio" };
+  var F = { busca: "", fase: "", resp: "", status: "", area: "", carteira: "", esfera: "", ordem: "escritorio", meus: false, vista: (() => {
+    try {
+      return localStorage.getItem("painel-vista") || "lista";
+    } catch {
+      return "lista";
+    }
+  })() };
   var FASES_JUDICIAIS = /* @__PURE__ */ new Set(["judicial", "pericia_judicial", "sentenca", "audiencia", "recurso_judicial", "execucao"]);
   var esferaDe = (k) => k.trilha === "judicial" || FASES_JUDICIAIS.has(k.fase) || k.numero_processo ? "judicial" : "administrativo";
   var seloFase = (k) => h("span", { class: "selo " + (pesoOrdem(k) === 0 ? "ok" : k.fase === "desistencia" ? "cinza" : "fase") }, nomeFase(k.trilha, k.fase));
@@ -1086,7 +1172,13 @@
         return [c?.nome, k.tipo, k.numero_processo, k.protocolo_inss, c?.telefone, c?.cpf].some((x) => String(x || "").toLowerCase().includes(termo));
       });
       rows = F.ordem === "escritorio" ? ordemEscritorio(rows, (k) => cliente(k.cliente_id)?.nome || "") : rows.sort((a, b2) => (a.proximo_passo_data || "9999").localeCompare(b2.proximo_passo_data || "9999"));
+      if (F.meus) rows = rows.filter((k) => k.responsavel === E.eu.id);
       const falhas = acharFalhas(d, b);
+      if (F.vista === "quadro") {
+        area.replaceChildren(quadro(rows, falhas));
+        return;
+      }
+      area.replaceChildren(cartaoTabela);
       tabela.replaceChildren(
         h("thead", {}, h("tr", {}, ["Cliente", "Caso", "Fase", "Respons\xE1vel", "Pr\xF3ximo passo", "Alertas"].map((t, i) => h("th", { class: i === 3 || i === 5 ? "some" : null }, t)))),
         h("tbody", {}, rows.length ? rows.map((k) => {
@@ -1105,6 +1197,19 @@
       );
     };
     const tabela = h("table", { class: "tab" });
+    const cartaoTabela = h("div", { class: "cartao rolagem" }, tabela), area = h("div", {});
+    const seg = h("div", { class: "seg", role: "group", "aria-label": "Ver como" }, [["lista", "Lista"], ["quadro", "Quadro"]].map(([v, l]) => h("button", { type: "button", "aria-pressed": String(F.vista === v), onclick: () => {
+      F.vista = v;
+      try {
+        localStorage.setItem("painel-vista", v);
+      } catch {
+      }
+      pCasos();
+    } }, l)));
+    const chipMeus = h("button", { type: "button", class: "chip", "aria-pressed": String(F.meus), onclick: () => {
+      F.meus = !F.meus;
+      pCasos();
+    } }, "S\xF3 os meus casos");
     const fases = [...new Map(Object.values(TRILHAS).flatMap((t) => t.fases)).entries()];
     const sel = (k, op, rot) => h("select", { "aria-label": rot, onchange: (e) => {
       F[k] = e.target.value;
@@ -1134,7 +1239,8 @@
         sel("area", [["", "Todas as \xE1reas"], ...AREAS.map((a) => [a, a])], "\xC1rea"),
         sel("resp", [["", "Todos os respons\xE1veis"], ...opcoesMembros().slice(1)], "Respons\xE1vel")
       ),
-      h("div", { class: "cartao rolagem" }, tabela)
+      h("div", { class: "filtros vista" }, seg, chipMeus, F.vista === "quadro" ? h("span", { class: "s" }, matchMedia("(pointer: coarse)").matches ? "Toque no cart\xE3o para abrir o caso e mudar a fase." : "Arraste o cart\xE3o para outra coluna para mudar a fase.") : null),
+      area
     );
     lista();
   }
@@ -1200,11 +1306,8 @@
     const fases = TRILHAS[k.trilha]?.fases || [];
     const idxFase = fases.findIndex((f) => f[0] === k.fase);
     const selFase = h("select", { "aria-label": "Mudar a fase", onchange: async (e) => {
-      const nova = e.target.value, antes = k.fase;
-      await tenta(async () => {
-        await alterar("casos", id, { fase: nova, fase_desde: hoje, status: nova === "encerrado" ? "encerrado" : k.status });
-        await inserir("andamentos", { caso_id: id, tipo: "fase", texto: `Fase: ${nomeFase(k.trilha, antes)} \u2192 ${nomeFase(k.trilha, nova)}.` });
-      }, "Fase atualizada. Confira a mensagem ao cliente.");
+      const feitos = await tenta(() => mudarFase(k, e.target.value));
+      aviso("Fase atualizada" + (feitos && feitos.length ? ": " + feitos.join(" \xB7 ") : ". Confira a mensagem ao cliente."));
       await recarregar();
       pCaso(id, "mensagem");
     } }, fases.map(([v, l]) => h("option", { value: v, selected: v === k.fase }, l)));
@@ -1990,6 +2093,7 @@
   }
   function secaoIntegracoes() {
     const links = Array.isArray(E.dados.config.links) ? E.dados.config.links : [];
+    const integ = E.dados.integracoes || [];
     const ehIOS = /iphone|ipad/i.test(navigator.userAgent);
     const item = (nome, estado, texto, ...acoes) => h("li", {}, h("div", { class: "cresce" }, h("span", { class: "t" }, nome), h("div", { class: "s" }, texto)), h("span", { class: "selo " + (estado === "ativo" ? "ok" : "atencao") }, estado === "ativo" ? "Ativo" : "Pronto para ligar"), acoes);
     return h(
@@ -2004,7 +2108,8 @@
         item("Google Drive", links.length ? "ativo" : "pronto", links.length ? `${links.length} pasta(s) do escrit\xF3rio ligadas abaixo; cada cliente pode ter o link da pr\xF3pria pasta.` : "Cadastre as pastas do escrit\xF3rio (Clientes, Clientes Parceria, Modelos) para abrir com um clique."),
         item("Google Agenda", "ativo", "Agenda > Baixar para o Google Agenda (prazos, per\xEDcias e audi\xEAncias)."),
         item("Planilhas (Google e Excel)", "ativo", "Importa a planilha do escrit\xF3rio (Casos > Importar planilha) e exporta tudo de volta.", h("button", { class: "bt linha pq", type: "button", onclick: exportarTudo }, "Exportar tudo")),
-        item("Sistema de controle jur\xEDdico", "pronto", "Quando escolherem um, ligo pela API dele (o banco j\xE1 aceita liga\xE7\xE3o por API e por automa\xE7\xE3o, como n8n ou Make)."),
+        item("Sistema de controle jur\xEDdico", integ.length ? "ativo" : "pronto", "Pronto para ligar: cadastre o endere\xE7o dele (webhook) em Conex\xF5es, logo abaixo. O sistema recebe cada mudan\xE7a na hora."),
+        item("Automa\xE7\xE3o (n8n, Make, Zapier)", integ.length ? "ativo" : "pronto", "Mesmo caminho: cole o endere\xE7o do fluxo em Conex\xF5es. Serve para lembrete por e-mail, planilha espelho, aviso no WhatsApp e o que voc\xEAs montarem."),
         item("Andamento dos processos (CNJ)", "pronto", "Pr\xF3xima vers\xE3o: buscar os andamentos sozinho pela base p\xFAblica do CNJ (DataJud), pelo n\xFAmero do processo.")
       ),
       links.length ? h("div", { class: "acoes bloco" }, links.filter((l) => /^https:\/\//.test(l.url)).map((l) => h("a", { class: "bt linha", href: l.url, target: "_blank", rel: "noopener noreferrer" }, l.nome))) : null,
@@ -2017,9 +2122,275 @@
         pConfig();
         aviso("Links salvos.");
       }) }, "Editar pastas e links")) : null,
+      ehAdmin() ? secaoConexoes(integ) : null,
       h("h3", { class: "bloco-tit" }, "Instalar no celular"),
       h("p", { class: "s" }, ehIOS ? 'iPhone: abra o link no Safari, toque em Compartilhar e depois em "Adicionar \xE0 Tela de In\xEDcio".' : 'Android: abra o link no Chrome e toque em "Instalar app" (ou no menu \u22EE > Instalar app). Pelo WhatsApp: toque no link, abra no Chrome e instale.'),
       pedidoInstalar ? h("button", { class: "bt ouro", type: "button", onclick: instalar }, "Instalar agora") : null
+    );
+  }
+  var ICONES = {
+    painel: "M3 11l9-7 9 7M5 10v10h14V10",
+    casos: "M3 7h6l2 2h10v10H3z",
+    agenda: "M4 6h16v14H4zM4 10h16M9 3v5M15 3v5",
+    clientes: "M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM3 20c0-3 3-5 6-5s6 2 6 5M16 5a3 3 0 0 1 0 6M21 20c0-2.5-1.5-4.2-4-4.8",
+    mais: "M4 7h16M4 12h16M4 17h16",
+    busca: "M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM21 21l-5-5",
+    somar: "M12 5v14M5 12h14",
+    prazo: "M12 7v5l3 2M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z",
+    dinheiro: "M3 7h18v10H3zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z",
+    papel: "M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6",
+    engrenagem: "M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19 12h2M3 12h2M12 3v2M12 19v2M17 7l1.5-1.5M5.5 18.5L7 17M17 17l1.5 1.5M5.5 5.5L7 7",
+    sair: "M15 4h4v16h-4M10 8l-4 4 4 4M6 12h11",
+    instalar: "M12 3v12M7 10l5 5 5-5M5 21h14",
+    cliente: "M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-4 4-6 8-6s8 2 8 6",
+    conectar: "M9 15l6-6M10 6l1-1a4 4 0 0 1 6 6l-1 1M14 18l-1 1a4 4 0 0 1-6-6l1-1"
+  };
+  function icone(nome) {
+    const NS = "http://www.w3.org/2000/svg", s = document.createElementNS(NS, "svg"), p = document.createElementNS(NS, "path");
+    s.setAttribute("viewBox", "0 0 24 24");
+    s.setAttribute("class", "ico");
+    s.setAttribute("aria-hidden", "true");
+    p.setAttribute("d", ICONES[nome] || "");
+    s.append(p);
+    return s;
+  }
+  var BAIXO = [["#/painel", "Painel", "painel"], ["#/casos", "Casos", "casos"], ["#/agenda", "Agenda", "agenda"], ["#/clientes", "Clientes", "clientes"]];
+  function folha(titulo, opcoes) {
+    const dlg = h("dialog", { class: "folha", "aria-label": titulo });
+    const fechar = () => dlg.close();
+    const linha = (o) => [icone(o.ic), h("div", {}, h("b", {}, o.t), o.s ? h("span", { class: "s" }, o.s) : null)];
+    dlg.append(h(
+      "div",
+      { class: "opcoes" },
+      h("h2", {}, titulo),
+      opcoes.filter(Boolean).map((o) => o.href ? h("a", { class: "opcao", href: o.href, onclick: fechar }, linha(o)) : h("button", { class: "opcao", type: "button", onclick: () => {
+        fechar();
+        o.fn();
+      } }, linha(o))),
+      h("button", { class: "bt linha", type: "button", onclick: fechar }, "Fechar")
+    ));
+    dlg.addEventListener("click", (e) => {
+      if (e.target === dlg) fechar();
+    });
+    dlg.addEventListener("close", () => dlg.remove());
+    document.body.append(dlg);
+    dlg.showModal();
+  }
+  function menuMais() {
+    folha("Mais", [
+      { ic: "dinheiro", t: "Honor\xE1rios", s: "Recebido, a receber e divis\xE3o entre os s\xF3cios", href: "#/honorarios" },
+      { ic: "papel", t: "Publica\xE7\xF5es", s: "Cole a intima\xE7\xE3o e o prazo sai pronto", href: "#/publicacoes" },
+      { ic: "engrenagem", t: "Configura\xE7\xE3o", s: "S\xF3cios, regras e integra\xE7\xF5es", href: "#/config" },
+      pedidoInstalar ? { ic: "instalar", t: "Instalar app", fn: instalar } : null,
+      { ic: "sair", t: "Sair", fn: async () => {
+        await sair();
+        entrada();
+      } }
+    ]);
+  }
+  function escolherCaso(titulo, depois) {
+    const ativos = E.dados.casos.filter((k) => k.status === "ativo");
+    if (!ativos.length) return aviso("Cadastre um caso primeiro.", true);
+    formulario(
+      titulo,
+      [{ k: "caso", l: "Caso", t: "select", req: true, largo: true, op: ordemEscritorio(ativos, (k) => cliente(k.cliente_id)?.nome || "").map((k) => [k.id, `${cliente(k.cliente_id)?.nome || ""} \xB7 ${k.tipo || k.area}`]) }],
+      {},
+      async (o) => {
+        setTimeout(() => depois(o.caso), 0);
+      },
+      { botao: "Continuar" }
+    );
+  }
+  function acaoRapida() {
+    folha("O que voc\xEA quer fazer?", [
+      { ic: "casos", t: "Novo caso", s: "Cliente novo ou que j\xE1 existe", fn: () => novoCaso() },
+      { ic: "cliente", t: "Novo cliente", fn: () => editarCliente() },
+      { ic: "prazo", t: "Novo prazo ou per\xEDcia", s: "Conta os dias \xFAteis sozinho", fn: () => escolherCaso("Prazo de qual caso?", (id) => novoPrazo(id)) },
+      { ic: "dinheiro", t: "Lan\xE7ar honor\xE1rio", s: "\xC0 vista ou parcelado", fn: () => escolherCaso("Honor\xE1rio de qual caso?", (id) => novoHonorario(id)) },
+      { ic: "papel", t: "Ler publica\xE7\xE3o", s: "Cole o texto da intima\xE7\xE3o", href: "#/publicacoes" },
+      { ic: "busca", t: "Buscar", s: "Cliente, CPF, processo ou telefone", fn: buscaGlobal }
+    ]);
+  }
+  function buscaGlobal() {
+    if (!E.dados || document.querySelector("dialog.busca")) return;
+    const res = h("div", { class: "res" });
+    const inp = h("input", { type: "search", placeholder: "Cliente, CPF, processo, telefone...", "aria-label": "Buscar em tudo", autocomplete: "off" });
+    const dlg = h("dialog", { class: "busca", "aria-label": "Buscar" }, h("div", { class: "campo-busca" }, icone("busca"), inp), res);
+    const item = (href, tipo, titulo, sub) => h("a", { href, onclick: () => dlg.close() }, h("span", { class: "tipo" }, tipo), h("div", { class: "cresce" }, h("b", {}, titulo), sub ? h("div", { class: "s" }, sub) : null));
+    const desenha = () => {
+      const t = inp.value.trim(), d = E.dados;
+      if (t.length < 2) return res.replaceChildren(h("p", { class: "vazio" }, "Digite o nome, parte do CPF, do telefone ou do processo."));
+      const cl = d.clientes.filter((c) => combina(t, c.nome, c.telefone, c.cpf, c.email, c.cidade)).slice(0, 6).map((c) => item("#/cliente/" + c.id, "Cliente", c.nome, [c.telefone, c.cpf ? mascararCPF(c.cpf) : null].filter(Boolean).join(" \xB7 ")));
+      const ks = d.casos.filter((k) => {
+        const c = cliente(k.cliente_id);
+        return combina(t, c?.nome, k.tipo, k.numero_processo, k.protocolo_inss, k.proximo_passo);
+      }).slice(0, 8).map((k) => item("#/caso/" + k.id, "Caso", cliente(k.cliente_id)?.nome || "", [k.tipo, nomeFase(k.trilha, k.fase), k.numero_processo].filter(Boolean).join(" \xB7 ")));
+      res.replaceChildren(...cl.length || ks.length ? [...cl, ...ks] : [h("p", { class: "vazio" }, "Nada encontrado.")]);
+    };
+    inp.addEventListener("input", desenha);
+    inp.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        const a = res.querySelector("a");
+        if (a) {
+          e.preventDefault();
+          dlg.close();
+          location.hash = a.getAttribute("href");
+        }
+      }
+    });
+    dlg.addEventListener("click", (e) => {
+      if (e.target === dlg) dlg.close();
+    });
+    dlg.addEventListener("close", () => dlg.remove());
+    document.body.append(dlg);
+    dlg.showModal();
+    desenha();
+    inp.focus();
+  }
+  window.addEventListener("keydown", (e) => {
+    if (!E.dados || document.querySelector("dialog[open]")) return;
+    const digitando = /^(input|textarea|select)$/i.test(document.activeElement?.tagName || "");
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k" || e.key === "/" && !digitando) {
+      e.preventDefault();
+      buscaGlobal();
+    }
+  });
+  async function mudarFase(k, nova) {
+    const hoje = hojeISO(), antes = k.fase, feitos = [];
+    if (!nova || nova === antes) return feitos;
+    const passo = passoDaFase(nova, hoje);
+    await alterar("casos", k.id, { fase: nova, fase_desde: hoje, status: ["encerrado", "desistencia"].includes(nova) ? "encerrado" : "ativo", ...passo || {} });
+    await inserir("andamentos", { caso_id: k.id, tipo: "fase", texto: `Fase: ${nomeFase(k.trilha, antes)} \u2192 ${nomeFase(k.trilha, nova)}.` });
+    if (passo) feitos.push(`pr\xF3ximo passo "${passo.proximo_passo}" at\xE9 ${dataBR(passo.proximo_passo_data)}`);
+    if (["analise", "contrato", "documentos", "pronto"].includes(nova) && !E.dados.documentos.some((x) => x.caso_id === k.id) && DOCUMENTOS[k.tipo]) {
+      await inserirVarios("documentos", DOCUMENTOS[k.tipo].map((nome, i) => ({ caso_id: k.id, nome, recebido: false, ordem: i })));
+      feitos.push("lista de documentos criada");
+    }
+    return feitos;
+  }
+  function quadro(rows, falhas) {
+    const hoje = hojeISO(), toque = matchMedia("(pointer: coarse)").matches;
+    const base = ["analise", "documentos", "pronto", "protocolado", "exigencia", "pericia", "decisao", "deferido"];
+    const presentes = new Set(rows.map((k) => k.fase));
+    const cols = [...new Map(Object.values(TRILHAS).flatMap((t) => t.fases)).entries()].filter(([v]) => presentes.has(v) || base.includes(v));
+    return h("div", { class: "quadro" }, cols.map(([v, l]) => {
+      const cards = rows.filter((k) => k.fase === v);
+      const col = h(
+        "section",
+        {
+          class: "coluna",
+          "aria-label": l,
+          "data-fase": v,
+          ondragover: (e) => {
+            e.preventDefault();
+            col.classList.add("alvo");
+          },
+          ondragleave: () => col.classList.remove("alvo"),
+          ondrop: async (e) => {
+            e.preventDefault();
+            col.classList.remove("alvo");
+            const k = caso(e.dataTransfer.getData("text/plain"));
+            if (!k || k.fase === v) return;
+            const feitos = await tenta(() => mudarFase(k, v));
+            aviso(`${cliente(k.cliente_id)?.nome || "Caso"} foi para ${l}` + (feitos && feitos.length ? ". " + feitos[0].replace(/^./, (c) => c.toUpperCase()) : "."));
+            await recarregar();
+            pCasos();
+          }
+        },
+        h("header", {}, h("span", {}, l), h("span", { class: "q" }, String(cards.length))),
+        h("div", { class: "cards" }, cards.length ? cards.map((k) => {
+          const n = falhas.filter((f) => f.caso_id === k.id).length, cli = cliente(k.cliente_id);
+          const docs = E.dados.documentos.filter((x) => x.caso_id === k.id), rec = docs.filter((x) => x.recebido).length;
+          const dias = k.fase_desde ? diasEntre(k.fase_desde, hoje) : null;
+          let progresso = null;
+          if (docs.length) {
+            const b = h("span", { class: "barra" });
+            b.style.width = Math.round(rec / docs.length * 100) + "%";
+            progresso = h("div", { class: "barras mini", title: `Documentos: ${rec} de ${docs.length}` }, h("span", { class: "s" }, `Documentos ${rec}/${docs.length}`), h("span", { class: "trilho" }, b));
+          }
+          return h(
+            "article",
+            {
+              class: "card" + (n ? " urg" : pesoOrdem(k) === 0 ? " ok" : "") + (k.status === "encerrado" ? " apagada" : ""),
+              draggable: toque ? null : "true",
+              tabindex: 0,
+              "data-id": k.id,
+              ondragstart: (e) => {
+                e.dataTransfer.setData("text/plain", k.id);
+                e.currentTarget.classList.add("arrastando");
+              },
+              ondragend: (e) => e.currentTarget.classList.remove("arrastando"),
+              onclick: () => ir("#/caso/" + k.id),
+              onkeydown: (e) => e.key === "Enter" && ir("#/caso/" + k.id)
+            },
+            h("span", { class: "t" }, cli?.nome || ""),
+            h("span", { class: "s" }, [k.tipo || k.area, k.carteira === "parceria" ? "Parceria" : null].filter(Boolean).join(" \xB7 ")),
+            k.proximo_passo ? h("span", { class: "s" }, (k.proximo_passo_data ? dataBR(k.proximo_passo_data).slice(0, 5) + " \xB7 " : "") + k.proximo_passo) : null,
+            progresso,
+            h(
+              "div",
+              { class: "pe" },
+              h("span", { class: "s" }, dias == null ? "" : dias === 0 ? "Entrou hoje" : `${dias} dia${dias === 1 ? "" : "s"} nesta fase`),
+              h(
+                "span",
+                { class: "acoes" },
+                n ? h("span", { class: "selo urgente", title: "Pontos de aten\xE7\xE3o" }, String(n)) : null,
+                k.responsavel ? h("span", { class: "av", title: nomeMembro(k.responsavel) }, iniciais(nomeMembro(k.responsavel))) : h("span", { class: "av vazio", title: "Sem respons\xE1vel" }, "?")
+              )
+            )
+          );
+        }) : h("p", { class: "vazio" }, toque ? "Nenhum caso" : "Arraste um caso para c\xE1"))
+      );
+      return col;
+    }));
+  }
+  function secaoConexoes(integ) {
+    const EV = [["casos", "Casos"], ["prazos", "Prazos"], ["andamentos", "Andamentos"], ["honorarios", "Honor\xE1rios"], ["clientes", "Clientes (sem CPF e senha)"], ["documentos", "Documentos"]];
+    const log = h("ul", { class: "lista" }, h("li", { class: "s" }, "Carregando..."));
+    listarEventos(8).then((ev) => log.replaceChildren(...ev.length ? ev.map((x) => h("li", {}, h("span", { class: "data" }, new Date(x.em).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })), h("span", { class: "cresce s" }, `${x.tabela} \xB7 ${String(x.acao).toLowerCase()}`))) : [h("li", { class: "s" }, "Nenhum evento ainda.")])).catch((e) => log.replaceChildren(h("li", { class: "s" }, e.message)));
+    const form = (x) => formulario(x ? "Conex\xE3o: " + x.nome : "Conectar um sistema", [
+      { k: "nome", l: "Nome", req: true, ph: "n8n do escrit\xF3rio, Sistema jur\xEDdico..." },
+      { k: "url", l: "Endere\xE7o que recebe os avisos (webhook, come\xE7a com https://)", t: "url", req: true, largo: true, max: 500 },
+      { k: "segredo", l: "Senha de confer\xEAncia (opcional)", largo: true, ajuda: "Vai no cabe\xE7alho X-Painel-Segredo, para o outro sistema saber que o aviso veio do painel." },
+      ...EV.map(([v, l]) => ({ k: "ev_" + v, l: "Avisar mudan\xE7as em " + l, t: "check" })),
+      { k: "ativo", l: "Conex\xE3o ligada", t: "check" }
+    ], x ? { ...x, ...Object.fromEntries(EV.map(([v]) => ["ev_" + v, x.eventos.includes(v)])) } : { ativo: true, ...Object.fromEntries(EV.map(([v]) => ["ev_" + v, v !== "clientes"])) }, async (o) => {
+      if (!/^https:\/\/\S+$/.test(o.url)) throw new Error("O endere\xE7o precisa come\xE7ar com https://");
+      const reg = { nome: o.nome, url: o.url, segredo: o.segredo || null, ativo: o.ativo, eventos: EV.map(([v]) => v).filter((v) => o["ev_" + v]) };
+      if (!reg.eventos.length) throw new Error("Marque pelo menos um tipo de mudan\xE7a.");
+      if (x) await alterar("integracoes", x.id, reg);
+      else await inserir("integracoes", reg);
+      await recarregar();
+      pConfig();
+      aviso("Conex\xE3o salva. Use Testar para conferir.");
+    });
+    return h(
+      "div",
+      { class: "bloco", id: "conexoes" },
+      h("h3", { class: "bloco-tit" }, "Conex\xF5es"),
+      h("p", { class: "s" }, "Cole o endere\xE7o do n8n, Make, Zapier ou do sistema jur\xEDdico. A cada mudan\xE7a, o painel avisa esse sistema na hora, sem CPF e sem senha. Para um sistema mandar dados PARA o painel, crie um login pr\xF3prio para ele (Primeiro acesso) e libere aqui como s\xF3cio."),
+      integ.length ? h("ul", { class: "lista" }, integ.map((x) => h(
+        "li",
+        {},
+        icone("conectar"),
+        h("div", { class: "cresce" }, h("span", { class: "t" }, x.nome), h("div", { class: "s" }, x.url.replace(/^https:\/\/([^/]+).*/, "$1") + " \xB7 " + x.eventos.join(", "))),
+        h("span", { class: "selo " + (x.ativo ? "ok" : "cinza") }, x.ativo ? "Ligada" : "Pausada"),
+        h("button", { class: "bt linha pq", type: "button", onclick: async () => {
+          await tenta(() => testarIntegracao(x.id), "Teste enviado. Confira no outro sistema.");
+          pConfig();
+        } }, "Testar"),
+        h("button", { class: "bt linha pq", type: "button", onclick: () => form(x) }, "Mudar"),
+        h("button", { class: "bt perigo pq", type: "button", onclick: async () => {
+          if (await confirma(`Apagar a conex\xE3o "${x.nome}"?`)) {
+            await tenta(() => apagar("integracoes", x.id), "Conex\xE3o apagada.");
+            await recarregar();
+            pConfig();
+          }
+        } }, "Apagar")
+      ))) : null,
+      h("div", { class: "acoes bloco" }, h("button", { class: "bt ouro", type: "button", onclick: () => form(null) }, "Conectar um sistema")),
+      h("h3", { class: "bloco-tit" }, "\xDAltimos avisos enviados"),
+      log
     );
   }
   function pNaoAchei() {
