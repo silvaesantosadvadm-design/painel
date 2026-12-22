@@ -324,12 +324,12 @@ dialog.busca{margin:9vh auto auto;width:min(640px,100% - 24px)}
   .acoes-cli{width:100%}
 }
 
-/* notebook pequeno: o menu do topo (8 itens) cabe inteiro sem rolar */
-@media (min-width:981px) and (max-width:1679px){.topo .c{gap:14px}.menu a{padding:8px 9px;font-size:.84rem}.quem .nome-eu,.quem .bt-busca kbd{display:none}}
+/* notebook pequeno (até 1179 px; acima disso o menu vira barra lateral): o menu do topo cabe inteiro sem rolar */
+@media (min-width:981px) and (max-width:1179px){.topo .c{gap:14px}.menu a{padding:8px 9px;font-size:.84rem}.quem .nome-eu,.quem .bt-busca kbd{display:none}}
 /* notebook de 981 a 1179 px (ex.: 1024): os 9 itens só cabem com o nome da marca escondido (o símbolo fica) e o menu mais junto */
 @media (min-width:981px) and (max-width:1179px){.topo .c{gap:10px}.logo div,.logo b,.logo small{display:none}.menu a{padding:8px 7px;font-size:.8rem}.quem{gap:6px}.quem button{padding:6px 9px}}
 /* com o botão Instalar no topo sobra menos espaço: some o nome e o atalho, e o menu fica mais junto */
-@media (min-width:981px){.topo .c:has(.bt-instalar:not([hidden])){gap:10px}.topo .c:has(.bt-instalar:not([hidden])) .menu a{padding:8px 8px;font-size:.84rem}.quem:has(.bt-instalar:not([hidden])) .nome-eu,.quem:has(.bt-instalar:not([hidden])) .bt-busca kbd{display:none}}
+@media (min-width:981px) and (max-width:1179px){.topo .c:has(.bt-instalar:not([hidden])){gap:10px}.topo .c:has(.bt-instalar:not([hidden])) .menu a{padding:8px 8px;font-size:.84rem}.quem:has(.bt-instalar:not([hidden])) .nome-eu,.quem:has(.bt-instalar:not([hidden])) .bt-busca kbd{display:none}}
 
 /* ===== tema escuro (Configuração › Aparência). Mesma marca: noite, dourado e creme. ===== */
 html[data-tema=escuro]{color-scheme:dark;
@@ -668,3 +668,78 @@ dialog.dlg-cat{width:min(760px,100% - 24px);max-height:92dvh;overflow-y:auto}
 .botoes-faltam .ico{width:16px;height:16px}
 html[data-tema=escuro] .cartao-cat{background:var(--hover2)}
 @media (max-width:760px){.grade-cat{grid-template-columns:1fr}.acoes-cat{width:100%}.acoes-cat .bt{flex:1 1 auto}#catalogo .lista>li>.acoes .bt{flex:1 1 auto}.versoes-form .campos{grid-template-columns:1fr}.botoes-faltam .bt{width:100%}}
+
+/* ===== barra lateral no PC (1180 px ou mais; js/lateral.js). 1440+ aberta, 1180 a 1439 recolhida, salvo escolha do sócio.
+   Abaixo de 1180 px nada muda: menu de cima, três barras e barra de baixo. Vale para o Painel e o Dashboard de Honorários. ===== */
+/* peças que só existem na barra lateral */
+.bt-novo,.bt-recolher,.bt-tema-lat,.barra-sec,.topo .eu-lat .av,.sair-topo .ico{display:none}
+/* menu de cima: só a engrenagem tem ícone, e o nome dela fica para o leitor de tela (aria-label) */
+.menu a>.ico{display:none}
+.menu a.so-icone>.ico{display:block}
+.menu a.so-icone .rot-menu{display:none}
+@media (min-width:1180px){
+  :root{--lat:232px}
+  html[data-lateral=recolhida]{--lat:72px}
+  #app:has(> header.topo){padding-left:var(--lat)}
+  .topo{position:fixed;top:0;bottom:0;left:0;width:var(--lat);background:var(--noite);border-bottom:0;border-right:1px solid var(--linha)}
+  /* grade: logo e botão de abrir/recolher na 1ª linha; Novo; seções (ocupam o meio); quem está logado no pé */
+  .topo .c{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto minmax(0,1fr) auto;align-items:stretch;gap:6px;width:auto;height:100%;margin:0;padding:16px 12px 12px}
+  .topo .c>:not(.logo):not(.bt-recolher){grid-column:1/-1}
+  .topo .logo{min-width:0;gap:8px;padding:0 0 0 4px}
+  .topo .logo img{width:26px}
+  .topo .logo b{font-size:.9rem;letter-spacing:.05em;white-space:nowrap}
+  .topo .logo small{font-size:.5rem;letter-spacing:.16em;white-space:nowrap}
+  .topo .bt-recolher{display:grid;place-items:center;align-self:center;width:34px;height:34px;border:1px solid var(--linha);border-radius:6px;background:none;color:var(--ouro2);cursor:pointer}
+  .topo .bt-recolher:hover{background:rgba(255,255,255,.06);color:var(--sobre-escuro)}
+  .topo .ico-caixa{display:inline-grid;place-items:center}
+  .topo .ico-caixa>.ico{grid-area:1/1}
+  .topo .bt-novo{display:flex;align-items:center;justify-content:center;gap:8px;min-height:42px;margin:14px 0 6px;border:0;border-radius:6px;background:linear-gradient(135deg,var(--ouro2),var(--ouro) 55%,var(--ouro3));color:var(--noite);font-weight:800;font-size:.92rem;cursor:pointer;white-space:nowrap}
+  .topo .bt-novo:hover{filter:brightness(1.05)}
+  .topo .bt-novo .ico{stroke-width:2.4}
+  .topo .menu{flex-direction:column;gap:2px;min-height:0;overflow-x:hidden;overflow-y:auto;padding:2px 0}
+  .topo .menu a{position:relative;display:flex;align-items:center;gap:12px;min-height:40px;padding:8px 12px;border-radius:6px;font-size:.9rem}
+  .topo .menu a>.ico{display:block;opacity:.85}
+  .topo .menu a[aria-current=page]>.ico{opacity:1}
+  .topo .menu a.so-icone{justify-content:flex-start;min-width:0;margin-top:auto}
+  .topo .menu a.so-icone>.ico{width:20px;height:20px}
+  .topo .menu a.so-icone .rot-menu{display:inline}
+  .topo .menu a .conta-menu{margin-left:auto}
+  /* pé: Painel (.quem) e dashboard (.hon-topo-acoes) */
+  .topo :is(.quem,.hon-topo-acoes){display:flex;flex-direction:column;align-items:stretch;gap:2px;min-width:0;padding-top:10px;border-top:1px solid var(--linha);font-size:.85rem}
+  .topo .quem .bt-busca,.topo .hon-topo-acoes .voltar{display:none}
+  .topo .eu-lat{position:relative;display:flex;align-items:center;gap:10px;min-width:0;padding:4px 10px 6px;color:var(--sobre-escuro);font-weight:600;font-size:.85rem}
+  .topo .eu-lat .av{display:inline-grid;background:var(--azul-tema)}
+  .topo .eu-lat .nome-eu{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .topo :is(.quem,.hon-topo-acoes) button{position:relative;display:flex;align-items:center;gap:12px;width:100%;min-height:38px;padding:8px 12px;border:0;border-radius:6px;background:none;color:var(--sobre-escuro2);font-weight:600;font-size:.86rem;text-align:left;cursor:pointer;white-space:nowrap}
+  .topo :is(.quem,.hon-topo-acoes) button:hover{background:rgba(255,255,255,.06);color:var(--sobre-escuro)}
+  .topo .quem .bt-instalar{background:linear-gradient(135deg,var(--ouro2),var(--ouro));color:var(--noite);justify-content:center}
+  .topo :is(.bt-tema-lat,.bt-tema)[aria-pressed=true]{color:var(--ouro2)}
+  .topo .bt-tema-lat,.topo .sair-lat{display:flex}
+  .topo .sair-topo .ico{display:block}
+  /* barra fina no alto do conteúdo do Painel: nome da seção e a busca */
+  .barra-sec{display:block;position:sticky;top:0;z-index:30;background:color-mix(in srgb,var(--papel) 94%,transparent);backdrop-filter:blur(6px);border-bottom:1px solid var(--borda)}
+  .barra-sec .c{display:flex;align-items:center;justify-content:space-between;gap:16px;height:52px}
+  .titulo-sec{font-family:var(--marca);font-size:.74rem;letter-spacing:.26em;text-transform:uppercase;color:var(--ouro4)}
+  .busca-sec{display:inline-flex;align-items:center;gap:10px;width:min(380px,50%);height:36px;padding:0 8px 0 12px;border:1px solid var(--borda2);border-radius:6px;background:var(--campo);color:var(--cinza);font-size:.86rem;text-align:left;cursor:pointer}
+  .busca-sec span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .busca-sec kbd{font:inherit;font-size:.68rem;border:1px solid var(--borda2);border-radius:3px;padding:0 5px}
+  .busca-sec:hover{border-color:var(--ouro)}
+  main.c{padding-top:22px}
+  /* o + flutuante vira o botão Novo da barra lateral */
+  .fab{display:none}
+  /* recolhida: uma coluna só de ícones; nome em dica ao passar o mouse ou focar pelo teclado; o nome continua para o leitor de tela */
+  html[data-lateral=recolhida] .topo .c{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto minmax(0,1fr) auto;padding:16px 10px 12px}
+  html[data-lateral=recolhida] .topo .logo{justify-content:center;padding:0 0 6px}
+  html[data-lateral=recolhida] .topo .bt-recolher{justify-self:center}
+  html[data-lateral=recolhida] .topo .bt-novo{margin-top:8px}
+  html[data-lateral=recolhida] .topo .logo>span,html[data-lateral=recolhida] .topo .rot-menu,html[data-lateral=recolhida] .topo .nome-eu{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  html[data-lateral=recolhida] .topo .menu{overflow:visible}
+  html[data-lateral=recolhida] .topo :is(.menu a,.quem button,.hon-topo-acoes button,.bt-novo,.eu-lat){justify-content:center;padding-inline:0}
+  html[data-lateral=recolhida] .topo .menu a .conta-menu{position:absolute;top:2px;right:2px;min-width:16px;height:16px;margin:0;padding:0 4px;font-size:.62rem}
+  html[data-lateral=recolhida] .topo [data-dica]:is(:hover,:focus-visible)::after{content:attr(data-dica);position:absolute;left:calc(100% + 12px);top:50%;transform:translateY(-50%);z-index:60;padding:5px 10px;border:1px solid var(--linha);border-radius:5px;background:var(--noite);color:var(--sobre-escuro);font-family:var(--corpo);font-size:.8rem;font-weight:600;letter-spacing:0;text-transform:none;white-space:nowrap;pointer-events:none;box-shadow:var(--sombra)}
+  /* abrir/recolher: 150 ms só na troca feita pelo sócio (classe posta por js/lateral.js); nada com "reduzir movimento" */
+  html.lateral-anima .topo{transition:width .15s ease-out;overflow:hidden}
+  html.lateral-anima #app{transition:padding-left .15s ease-out}
+}
+@media (prefers-reduced-motion:reduce){html.lateral-anima .topo,html.lateral-anima #app{transition:none}}
+@media print{#app{padding-left:0!important}.barra-sec{display:none!important}}

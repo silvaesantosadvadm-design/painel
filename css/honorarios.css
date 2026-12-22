@@ -250,3 +250,11 @@ footer.aviso-legal{margin:28px auto 36px;text-align:center}
   .ferramentas select{flex:1 1 100%}
 }
 @media print{.lancamentos .ver-mais,.lancamentos .mostrando{display:none!important}}
+
+/* barra lateral no PC (1180 px ou mais; regras comuns em css/app.css). Abaixo disso, o topo do dashboard fica como antes. */
+.hon-topo .menu,.hon-topo .sair-lat{display:none}
+@media (min-width:1180px){
+  .hon-topo .menu{display:flex}
+  .topo .hon-topo-acoes .bt-tema{min-height:38px}
+  .topo .hon-topo-acoes .bt-tema[aria-pressed=true]{background:none}
+}
