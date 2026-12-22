@@ -1,11 +1,13 @@
 // Service worker do Painel: guarda as telas para abrir rápido e sem internet. Dados (Supabase) nunca ficam no cache.
-const VERSAO = "painel-2026-12-22-7";
+const VERSAO = "painel-2026-12-22-8";
 const TELAS = ["./", "index.html", "css/app.css", "css/fontes.css", "js/painel.js", "js/vendor/supabase-2.121.0.js", "img/logo-simbolo.webp", "img/favicon.png", "img/icone-192.png", "manifest.webmanifest"];
 self.addEventListener("install", (e) => { e.waitUntil(caches.open(VERSAO).then((c) => c.addAll(TELAS)).then(() => self.skipWaiting())); });
 self.addEventListener("activate", (e) => { e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== VERSAO).map((k) => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener("fetch", (e) => {
   const u = new URL(e.request.url);
   if (e.request.method !== "GET" || u.origin !== location.origin) return; // Supabase e Google passam direto
-  e.respondWith(fetch(e.request).then((r) => { if (r.ok) { const copia = r.clone(); caches.open(VERSAO).then((c) => c.put(e.request, copia)); } return r; })
+  // no-cache: confere com o servidor a cada abertura (o GitHub Pages manda guardar 10 min, e o celular ficava com a versão velha)
+  const req = e.request.mode === "navigate" ? new Request(u.href, { cache: "no-cache", credentials: "same-origin" }) : new Request(e.request, { cache: "no-cache" });
+  e.respondWith(fetch(req).then((r) => { if (r.ok) { const copia = r.clone(); caches.open(VERSAO).then((c) => c.put(e.request, copia)); } return r; })
     .catch(() => caches.match(e.request).then((r) => r || caches.match("index.html"))));
 });

@@ -223,8 +223,9 @@
     if (typeof txt === "number") return txt;
     let s = String(txt || "").replace(/[R$\s]/g, "");
     if (s.includes(",")) s = s.replace(/\./g, "").replace(",", ".");
+    else if (/^\d{1,3}(\.\d{3})+$/.test(s)) s = s.replace(/\./g, "");
     const n = Number(s);
-    if (!Number.isFinite(n) || n < 0) throw new Error("valor inv\xE1lido");
+    if (!s || !Number.isFinite(n) || n < 0) throw new Error("Valor inv\xE1lido. Use o formato 1.200,00.");
     return Math.round(n * 100) / 100;
   }
   function divisaoHonorarios(d, de, ate) {
@@ -542,7 +543,16 @@
   };
   function passoDaFase(fase, hoje) {
     const p = PASSO_DA_FASE[fase];
-    return p ? { proximo_passo: p[0], proximo_passo_data: somarDias(hoje, p[1]) } : null;
+    return p ? { proximo_passo: p[0], proximo_passo_data: proximoDiaUtil(somarDias(hoje, p[1]), "jf", []) } : null;
+  }
+  var podeTrocarPasso = (caso2) => !caso2.proximo_passo || Object.values(PASSO_DA_FASE).some((p) => p[0] === caso2.proximo_passo);
+  var dataCurta = (iso, hoje = hojeISO()) => !iso ? "" : iso.slice(0, 4) === hoje.slice(0, 4) ? dataBR(iso).slice(0, 5) : dataBR(iso);
+  function formatarTelefone(txt) {
+    let n = String(txt || "").replace(/\D/g, "");
+    if (n.length >= 12 && n.startsWith("55")) n = n.slice(2);
+    if (n.length === 11) return `(${n.slice(0, 2)}) ${n.slice(2, 7)}-${n.slice(7)}`;
+    if (n.length === 10) return `(${n.slice(0, 2)}) ${n.slice(2, 6)}-${n.slice(6)}`;
+    return String(txt || "").trim();
   }
   var iniciais = (nome) => String(nome || "").trim().split(/\s+/).filter((x) => x.length > 2 || /^[A-ZÁ-Ú]/.test(x)).slice(0, 2).map((x) => x[0].toUpperCase()).join("") || "?";
   function combina(termo, ...campos) {
@@ -821,7 +831,8 @@
       gravarDemo(db);
       return;
     }
-    await sb.auth.signOut();
+    const { error } = await sb.auth.signOut({ scope: "local" });
+    if (error) falha(error);
   }
   async function esqueciSenha(email) {
     if (modo === "demo") return;
@@ -842,6 +853,15 @@
   function aoMudarSessao(fn) {
     if (sb) sb.auth.onAuthStateChange((ev) => fn(ev));
   }
+  async function lerTudo(tabela) {
+    const PAG = 1e3, out = [];
+    for (let de = 0; ; de += PAG) {
+      const { data, error } = await sb.from(tabela).select("*").order("criado_em", { ascending: true }).order("id", { ascending: true }).range(de, de + PAG - 1);
+      if (error) falha(error);
+      out.push(...data);
+      if (data.length < PAG) return out;
+    }
+  }
   async function carregarTudo() {
     if (modo === "demo") {
       const db = lerDemo();
@@ -852,12 +872,12 @@
     const [mem, cfg, ...resto] = await Promise.all([
       sb.from("membros").select("*").order("nome"),
       sb.from("config").select("*"),
-      ...TABELAS.map((t) => sb.from(t).select("*").order("criado_em", { ascending: true }).limit(1e4))
+      ...TABELAS.map((t) => lerTudo(t))
     ]);
-    for (const r of [mem, cfg, ...resto]) if (r.error) falha(r.error);
+    for (const r of [mem, cfg]) if (r.error) falha(r.error);
     out.membros = mem.data;
     out.config = { ...CONFIG_PADRAO, ...Object.fromEntries(cfg.data.map((c) => [c.chave, c.valor])) };
-    TABELAS.forEach((t, i) => out[t] = resto[i].data);
+    TABELAS.forEach((t, i) => out[t] = resto[i]);
     return out;
   }
   var LIMPA = (obj) => Object.fromEntries(Object.entries(obj).filter(([k]) => !["id", "criado_em", "criado_por", "atualizado_em", "autor"].includes(k)));
@@ -982,6 +1002,16 @@
     document.body.append(a);
     setTimeout(() => a.remove(), ruim ? 6e3 : 3e3);
   }
+  async function sairAgora(msg) {
+    E.dados = null;
+    document.querySelectorAll("dialog[open]").forEach((x) => x.close());
+    try {
+      await sair();
+    } catch (e) {
+      aviso("N\xE3o consegui encerrar a sess\xE3o neste aparelho: " + (e.message || e), true);
+    }
+    entrada(msg);
+  }
   async function tenta(fn, ok) {
     try {
       const r = await fn();
@@ -1000,7 +1030,7 @@
   var ir = (rota) => {
     location.hash = rota;
   };
-  function formulario(titulo, campos, valores, aoSalvar, { botao = "Salvar", aoMudar, extra } = {}) {
+  function formulario(titulo, campos, valores, aoSalvar, { botao = "Salvar", aoMudar, extra, apagar: apagar2 } = {}) {
     const dlg = h("dialog", { "aria-label": titulo });
     const erro = h("div", { class: "erro", hidden: true });
     const inputs = {};
@@ -1041,7 +1071,20 @@
       grade,
       extra || null,
       erro,
-      h("div", { class: "rodape-form" }, h("button", { class: "bt linha", type: "button", onclick: () => dlg.close() }, "Cancelar"), salvar)
+      h(
+        "div",
+        { class: "rodape-form" },
+        apagar2 ? h("button", { class: "bt perigo pq apagar-form", type: "button", onclick: async () => {
+          dlg.close();
+          if (await confirma(apagar2.pergunta)) {
+            await tenta(() => apagar2.fn(), apagar2.ok || "Apagado.");
+            await recarregar();
+            rotear();
+          }
+        } }, "Apagar") : null,
+        h("button", { class: "bt linha", type: "button", onclick: () => dlg.close() }, "Cancelar"),
+        salvar
+      )
     );
     form.addEventListener("submit", async (ev) => {
       ev.preventDefault();
@@ -1082,8 +1125,24 @@
     dlg.showModal();
   });
   var E = { dados: null, eu: null, membro: null, ultimaAtividade: Date.now() };
+  var TEMA_CHAVE = "painel-tema";
+  var midiaEscura = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+  var temaEscolhido = () => {
+    try {
+      return localStorage.getItem(TEMA_CHAVE) || "claro";
+    } catch {
+      return "claro";
+    }
+  };
+  function aplicarTema() {
+    const t = temaEscolhido();
+    document.documentElement.dataset.tema = t === "escuro" || t === "auto" && midiaEscura?.matches ? "escuro" : "claro";
+  }
+  aplicarTema();
+  midiaEscura?.addEventListener?.("change", aplicarTema);
   async function recarregar() {
     E.dados = await carregarTudo();
+    E.carregadoEm = Date.now();
     E.membro = E.dados.membros.find((m) => m.user_id === E.eu.id) || null;
   }
   var MENU = [["#/painel", "Painel"], ["#/casos", "Casos"], ["#/clientes", "Clientes"], ["#/agenda", "Agenda"], ["#/radar", "Radar"], ["#/honorarios", "Honor\xE1rios"], ["#/publicacoes", "Publica\xE7\xF5es"], ["#/config", "Configura\xE7\xE3o"]];
@@ -1102,10 +1161,7 @@
           h("button", { type: "button", class: "bt-busca", onclick: buscaGlobal, "aria-label": "Buscar em tudo", title: "Buscar em tudo (Ctrl+K)" }, icone("busca"), h("kbd", {}, "Ctrl K")),
           h("button", { type: "button", class: "bt-instalar", hidden: !pedidoInstalar, onclick: instalar, title: "Instalar o painel como app" }, "Instalar"),
           h("span", { class: "nome-eu" }, E.membro?.nome || E.eu?.email || ""),
-          h("button", { type: "button", class: "sair-topo", onclick: async () => {
-            await sair();
-            entrada();
-          } }, "Sair")
+          h("button", { type: "button", class: "sair-topo", onclick: () => sairAgora() }, "Sair")
         )
       )),
       h("main", { class: "c" + (rotaAtiva !== E.ultimaRota ? " entra" : ""), id: "conteudo" }, conteudo),
@@ -1188,10 +1244,7 @@
       h("img", { src: "img/logo-simbolo.webp", alt: "" }),
       h("h1", {}, "Acesso aguardando libera\xE7\xE3o"),
       h("p", { class: "nota" }, "Seu cadastro foi criado. O administrador do escrit\xF3rio precisa liberar o seu acesso na tela de configura\xE7\xE3o."),
-      h("button", { class: "bt linha", type: "button", onclick: async () => {
-        await sair();
-        entrada();
-      } }, "Sair")
+      h("button", { class: "bt linha", type: "button", onclick: () => sairAgora() }, "Sair")
     )));
   }
   function novaSenha() {
@@ -1207,7 +1260,8 @@
     const falhas = acharFalhas(d, hoje);
     const ativos = d.casos.filter((c) => c.status !== "encerrado");
     const prox = d.prazos.filter((p) => !p.feito && diasEntre(hoje, p.vencimento) <= 14 && casoAtivo(p.caso_id)).sort((a, b) => a.vencimento.localeCompare(b.vencimento));
-    const semana = prox.filter((p) => diasEntre(hoje, p.vencimento) <= 7);
+    const semana = prox.filter((p) => diasEntre(hoje, p.vencimento) >= 0 && diasEntre(hoje, p.vencimento) <= 7);
+    const vencidos = prox.filter((p) => diasEntre(hoje, p.vencimento) < 0);
     const semNot = clientesSemNoticia(d, hoje);
     const atrasados = d.honorarios.filter((x) => !x.pago_em && x.vencimento && x.vencimento < hoje);
     const hora = (/* @__PURE__ */ new Date()).getHours();
@@ -1243,7 +1297,7 @@
       h(
         "div",
         { class: "grade g4" },
-        numero(semana.length, "Prazos em 7 dias", "#/agenda", semana.some((p) => diasEntre(hoje, p.vencimento) <= 2)),
+        numero(semana.length, vencidos.length ? `Prazos em 7 dias \xB7 ${vencidos.length} vencido${vencidos.length > 1 ? "s" : ""}` : "Prazos em 7 dias", "#/agenda", vencidos.length > 0 || semana.some((p) => diasEntre(hoje, p.vencimento) <= 2)),
         numero(semNot.length, "Clientes sem not\xEDcia", "#/clientes", semNot.length > 0),
         numero(moeda(atrasados.reduce((s, x) => s + Number(x.valor), 0)), "Honor\xE1rios atrasados", "#/honorarios", atrasados.length > 0),
         numero(ativos.length, "Casos ativos", "#/casos")
@@ -1312,14 +1366,32 @@
       "li",
       {},
       marcar,
-      h("span", { class: "data" }, dataBR(p.vencimento).slice(0, 5) + (p.hora ? " " + p.hora : "")),
+      h("span", { class: "data" }, dataCurta(p.vencimento) + (p.hora ? " " + p.hora : "")),
       h("div", { class: "cresce" }, h("a", { class: "t", href: "#/caso/" + p.caso_id }, p.titulo), h(
         "div",
         { class: "s" },
         [comCliente && cli ? cli.nome : null, p.local, p.responsavel ? nomeMembro(p.responsavel) : null, p.contagem && p.contagem !== "data" ? `${p.dias} dias ${p.contagem === "uteis" ? "\xFAteis" : "corridos"}` : null].filter(Boolean).join(" \xB7 ")
       )),
-      selo
+      selo,
+      h("button", { class: "bt linha pq", type: "button", "aria-label": "Editar: " + p.titulo, onclick: () => editarPrazo(p) }, "Editar")
     );
+  }
+  function editarPrazo(p) {
+    formulario("Editar prazo", [
+      { k: "titulo", l: "T\xEDtulo", req: true, largo: true },
+      { k: "tipo", l: "Tipo", t: "select", op: Object.entries(TIPO_PRAZO) },
+      { k: "vencimento", l: "Vence em", t: "date", req: true, ajuda: "Mudou a data? O prazo \xE9 recalculado s\xF3 aqui; confira na intima\xE7\xE3o." },
+      { k: "hora", l: "Hora", t: "time" },
+      { k: "local", l: "Local", largo: true },
+      { k: "responsavel", l: "Respons\xE1vel", t: "select", op: opcoesMembros() }
+    ], p, async (o) => {
+      await alterar("prazos", p.id, { titulo: o.titulo, tipo: o.tipo || p.tipo, vencimento: o.vencimento, hora: o.hora || null, local: o.local || null, responsavel: o.responsavel });
+      if (o.vencimento !== p.vencimento) await inserir("andamentos", { caso_id: p.caso_id, tipo: "prazo", texto: `Prazo "${o.titulo}" mudou de ${dataBR(p.vencimento)} para ${dataBR(o.vencimento)}.` }).catch(() => {
+      });
+      await recarregar();
+      aviso("Prazo atualizado.");
+      rotear();
+    }, { apagar: ehAdmin() ? { pergunta: `Apagar o prazo "${p.titulo}"? N\xE3o tem volta.`, fn: () => apagar("prazos", p.id), ok: "Prazo apagado." } : null });
   }
   var F = { busca: "", fase: "", resp: "", status: "", area: "", carteira: "", esfera: "", ordem: "escritorio", meus: false, vista: (() => {
     try {
@@ -1339,7 +1411,7 @@
       let rows = d.casos.filter((k) => (!F.status || k.status === F.status) && (!F.fase || k.fase === F.fase) && (!F.resp || k.responsavel === F.resp) && (!F.area || k.area === F.area) && (!F.carteira || (k.carteira || "escritorio") === F.carteira) && (!F.esfera || esferaDe(k) === F.esfera)).filter((k) => {
         if (!termo) return true;
         const c = cliente(k.cliente_id);
-        return [c?.nome, k.tipo, k.numero_processo, k.protocolo_inss, c?.telefone, c?.cpf].some((x) => String(x || "").toLowerCase().includes(termo));
+        return combina(F.busca, c?.nome, k.tipo, k.numero_processo, k.protocolo_inss, c?.telefone, c?.cpf);
       });
       rows = F.ordem === "escritorio" ? ordemEscritorio(rows, (k) => cliente(k.cliente_id)?.nome || "") : rows.sort((a, b2) => (a.proximo_passo_data || "9999").localeCompare(b2.proximo_passo_data || "9999"));
       if (F.meus) rows = rows.filter((k) => k.responsavel === E.eu.id);
@@ -1360,7 +1432,7 @@
             h("td", {}, [k.tipo || k.area, k.numero_processo || k.protocolo_inss, k.der ? "DER " + dataBR(k.der) : null].filter(Boolean).join(" \xB7 ")),
             h("td", {}, seloFase(k)),
             h("td", { class: "some" }, nomeMembro(k.responsavel) || h("span", { class: "selo atencao" }, "Sem respons\xE1vel")),
-            h("td", {}, k.proximo_passo ? [k.proximo_passo_data ? h("b", {}, dataBR(k.proximo_passo_data).slice(0, 5) + " ") : null, k.proximo_passo] : h("span", { class: "s" }, "\u2014")),
+            h("td", {}, k.proximo_passo ? [k.proximo_passo_data ? h("b", {}, dataCurta(k.proximo_passo_data) + " ") : null, k.proximo_passo] : h("span", { class: "s" }, "\u2014")),
             h("td", { class: "some" }, n ? h("span", { class: "selo urgente" }, String(n)) : h("span", { class: "selo ok" }, "0"))
           );
         }) : h("tr", {}, h("td", { colspan: 6, class: "vazio" }, "Nenhum caso com esses filtros.")))
@@ -1436,7 +1508,7 @@
       let cid = o.cliente_id;
       if (cid === "__novo") {
         if (!o.nome) throw new Error("Digite o nome do cliente novo.");
-        const c = await inserir("clientes", { nome: o.nome, telefone: o.telefone || null, responsavel: o.responsavel, ultima_noticia: hojeISO() });
+        const c = await inserir("clientes", { nome: o.nome, telefone: o.telefone ? formatarTelefone(o.telefone) : null, responsavel: o.responsavel, ultima_noticia: hojeISO() });
         cid = c.id;
       }
       const tipo = o.trilha === "prev" ? o.tipo : o.tipo_livre || o.tipo;
@@ -1476,7 +1548,13 @@
     const fases = TRILHAS[k.trilha]?.fases || [];
     const idxFase = fases.findIndex((f) => f[0] === k.fase);
     const selFase = h("select", { "aria-label": "Mudar a fase", onchange: async (e) => {
-      const feitos = await tenta(() => mudarFase(k, e.target.value));
+      let feitos;
+      try {
+        feitos = await tenta(() => mudarFase(k, e.target.value));
+      } catch {
+        e.target.value = k.fase;
+        return;
+      }
       aviso("Fase atualizada" + (feitos && feitos.length ? ": " + feitos.join(" \xB7 ") : ". Confira a mensagem ao cliente."));
       await recarregar();
       pCaso(id, "mensagem");
@@ -1589,7 +1667,7 @@
               pCaso(id);
             } }),
             h("span", { class: "cresce" }, x.nome),
-            x.recebido_em ? h("span", { class: "s" }, dataBR(x.recebido_em).slice(0, 5)) : null
+            x.recebido_em ? h("span", { class: "s" }, dataCurta(x.recebido_em)) : null
           ))),
           h("div", { class: "acoes", style: null }, h("button", { class: "bt linha pq", type: "button", onclick: () => formulario("Novo documento", [{ k: "nome", l: "Documento", req: true, largo: true }], {}, async (o) => {
             await inserir("documentos", { caso_id: id, nome: o.nome, recebido: false, ordem: docs.length });
@@ -1650,7 +1728,7 @@
       aviso("Caso atualizado.");
     });
   }
-  function novoPrazo(casoId, sugestao) {
+  function novoPrazo(casoId, sugestao, depois) {
     const cfg = E.dados.config;
     const calc = h("div", { class: "calculo", "aria-live": "polite" });
     formulario("Novo prazo ou compromisso", [
@@ -1676,7 +1754,8 @@
       await inserir("andamentos", { caso_id: casoId, tipo: "prazo", texto: `Prazo cadastrado: ${o.titulo}, vence ${dataBRDia(venc)}.` });
       await recarregar();
       aviso("Prazo salvo: vence " + dataBRDia(venc));
-      rotear();
+      if (depois) depois();
+      else rotear();
     }, { extra: calc, aoMudar: (o, inp) => {
       if (o.modelo && inp.modelo.dataset.ult !== o.modelo) {
         const m = MODELOS_PRAZO.find((x) => x.id === o.modelo);
@@ -1707,11 +1786,11 @@
   function itemHonorario(x, comCliente) {
     const hoje = hojeISO();
     const k = caso(x.caso_id), cli = k ? cliente(k.cliente_id) : null;
-    const selo = x.pago_em ? h("span", { class: "selo ok" }, "Pago " + dataBR(x.pago_em).slice(0, 5)) : x.vencimento && x.vencimento < hoje ? h("span", { class: "selo urgente" }, "Atrasado") : h("span", { class: "selo atencao" }, x.vencimento ? "A receber" : "Sem data");
+    const selo = x.pago_em ? h("span", { class: "selo ok" }, "Pago " + dataCurta(x.pago_em)) : x.vencimento && x.vencimento < hoje ? h("span", { class: "selo urgente" }, "Atrasado") : h("span", { class: "selo atencao" }, x.vencimento ? "A receber" : "Sem data");
     return h(
       "li",
       {},
-      h("span", { class: "data" }, x.vencimento ? dataBR(x.vencimento).slice(0, 5) : "\u2014"),
+      h("span", { class: "data" }, x.vencimento ? dataCurta(x.vencimento) : "\u2014"),
       h("div", { class: "cresce" }, comCliente ? h("a", { class: "t", href: "#/caso/" + x.caso_id }, cli?.nome || "") : h("span", { class: "t" }, x.descricao), h("div", { class: "s" }, [comCliente ? x.descricao : null, x.forma, x.obs].filter(Boolean).join(" \xB7 "))),
       h("b", { class: "n" }, Number(x.valor) ? moeda(x.valor) : "a definir"),
       selo,
@@ -1728,19 +1807,20 @@
         await recarregar();
         rotear();
         aviso("Honor\xE1rio salvo.");
-      }) }, x.pago_em ? "Ver" : "Recebi")
+      }, { apagar: ehAdmin() ? { pergunta: `Apagar o lan\xE7amento "${x.descricao}" (${Number(x.valor) ? moeda(x.valor) : "sem valor"})? N\xE3o tem volta.`, fn: () => apagar("honorarios", x.id), ok: "Lan\xE7amento apagado." } : null }) }, x.pago_em ? "Ver" : "Recebi")
     );
   }
   function novoHonorario(casoId) {
     formulario("Lan\xE7ar honor\xE1rio", [
       { k: "descricao", l: "Descri\xE7\xE3o", req: true, largo: true, ph: "Ex.: entrada, parcela, \xEAxito" },
       { k: "valor", l: "Valor de cada parcela (R$)", t: "money", req: true },
-      { k: "parcelas", l: "N\xFAmero de parcelas", t: "number", min: 1 },
+      { k: "parcelas", l: "N\xFAmero de parcelas", t: "number", min: 1, max: 60, ajuda: "At\xE9 60." },
       { k: "vencimento", l: "Primeiro vencimento", t: "date" },
       { k: "forma", l: "Forma", ph: "Pix, boleto..." },
       { k: "obs", l: "Observa\xE7\xE3o", largo: true, ph: "Ex.: \xEAxito de 30% dos atrasados, definido quando sair" }
     ], { parcelas: 1, vencimento: hojeISO() }, async (o) => {
-      const n = Math.max(1, Math.min(60, Number(o.parcelas || 1)));
+      const n = Math.max(1, Number(o.parcelas || 1));
+      if (n > 60) throw new Error("M\xE1ximo de 60 parcelas.");
       const lista2 = [];
       for (let i = 0; i < n; i++) {
         let venc = o.vencimento;
@@ -1765,7 +1845,7 @@
     const corpo = h("tbody");
     const desenha = () => {
       const t = buscaCli.toLowerCase();
-      const rows = d.clientes.filter((c) => !t || [c.nome, c.telefone, c.cidade, c.email].some((x) => String(x || "").toLowerCase().includes(t))).sort((a, b) => a.nome.localeCompare(b.nome));
+      const rows = d.clientes.filter((c) => !t || combina(buscaCli, c.nome, c.telefone, c.cidade, c.email, c.cpf)).sort((a, b) => a.nome.localeCompare(b.nome));
       corpo.replaceChildren(...rows.length ? rows.map((c) => {
         const ks = d.casos.filter((k) => k.cliente_id === c.id && k.status === "ativo");
         const dias = c.ultima_noticia ? diasEntre(c.ultima_noticia, hoje) : null;
@@ -1773,7 +1853,7 @@
           "tr",
           { class: "clica", tabindex: 0, onclick: () => ir("#/cliente/" + c.id), onkeydown: (e) => e.key === "Enter" && ir("#/cliente/" + c.id) },
           h("td", {}, h("b", {}, c.nome)),
-          h("td", {}, c.telefone || ""),
+          h("td", {}, c.telefone ? h("a", { class: "zap-link", href: linkWhatsApp(c.telefone, ""), target: "_blank", rel: "noopener noreferrer", title: "Abrir no WhatsApp", onclick: (e) => e.stopPropagation() }, c.telefone) : ""),
           h("td", { class: "some" }, c.cidade || ""),
           h("td", { class: "n" }, String(ks.length)),
           h("td", {}, dias == null ? h("span", { class: "selo atencao" }, "Nunca") : h("span", { class: "selo " + (ks.length && dias >= d.config.dias_sem_noticia ? "urgente" : "ok") }, dias === 0 ? "Hoje" : `h\xE1 ${dias} dias`))
@@ -1829,6 +1909,8 @@
     ], c ? { ...c, pcd: c.pcd === true ? "sim" : c.pcd === false ? "nao" : "" } : { responsavel: E.eu.id }, async (o) => {
       const dados = Object.fromEntries(Object.entries(o).map(([k, v]) => [k, v === "" ? null : v]));
       dados.pcd = o.pcd === "sim" ? true : o.pcd === "nao" ? false : null;
+      if (dados.telefone) dados.telefone = formatarTelefone(dados.telefone);
+      if (!c && E.dados.clientes.some((x) => combina(dados.nome, x.nome) && combina(x.nome, dados.nome)) && !await confirma(`J\xE1 existe um cliente chamado ${dados.nome}. Cadastrar outro com o mesmo nome?`)) throw new Error("Cadastro cancelado: cliente j\xE1 existe.");
       if (c) {
         await alterar("clientes", c.id, dados);
         await recarregar();
@@ -1871,7 +1953,7 @@
             "dl",
             { class: "dl" },
             h("dt", {}, "WhatsApp"),
-            h("dd", {}, c.telefone || "\u2014"),
+            c.telefone ? h("dd", {}, c.telefone, " ", h("a", { class: "bt zap pq", href: linkWhatsApp(c.telefone, ""), target: "_blank", rel: "noopener noreferrer" }, "WhatsApp"), " ", h("a", { class: "bt linha pq", href: "tel:+55" + c.telefone.replace(/\D/g, "") }, "Ligar")) : h("dd", {}, "\u2014", " ", h("button", { class: "bt linha pq", type: "button", onclick: () => editarCliente(c) }, "Adicionar")),
             h("dt", {}, "E-mail"),
             h("dd", {}, c.email || "\u2014"),
             h("dt", {}, "CPF"),
@@ -2169,7 +2251,9 @@
     const d = E.dados;
     const texto = h("textarea", { class: "msg", placeholder: "Cole aqui o texto da intima\xE7\xE3o, do despacho ou da decis\xE3o.", "aria-label": "Texto da publica\xE7\xE3o", maxlength: 5e4 });
     const dataInt = h("input", { type: "date", value: hojeISO(), "aria-label": "Data da intima\xE7\xE3o" });
-    const selCaso = h("select", { "aria-label": "Caso" }, h("option", { value: "" }, "Escolha o caso"), d.casos.filter((k) => k.status === "ativo").map((k) => h("option", { value: k.id }, `${cliente(k.cliente_id)?.nome || ""} \xB7 ${k.tipo || k.area}`)));
+    const selCaso = h("select", { "aria-label": "Caso", onchange: () => {
+      if (resultado.childElementCount && texto.value.trim()) analisar();
+    } }, h("option", { value: "" }, "Escolha o caso"), d.casos.filter((k) => k.status === "ativo").map((k) => h("option", { value: k.id }, `${cliente(k.cliente_id)?.nome || ""} \xB7 ${k.tipo || k.area}`)));
     const resultado = h("div", { class: "bloco" });
     const analisar = () => {
       const r = lerPublicacao(texto.value);
@@ -2196,7 +2280,7 @@
         h(
           "div",
           { class: "acoes bloco" },
-          r.sugestoes.map((s) => h("button", { class: "bt ouro", type: "button", disabled: !k, onclick: () => novoPrazo(k.id, { titulo: r.temas[0] ? "Responder: " + r.temas[0] : "Prazo da publica\xE7\xE3o", dias: s.dias, contagem: s.contagem, inicio: dataInt.value, calendario: "jf" }) }, `Criar prazo de ${s.dias} dias`)),
+          r.sugestoes.map((s) => h("button", { class: "bt ouro", type: "button", disabled: !k, onclick: () => novoPrazo(k.id, { titulo: r.temas[0] ? "Responder: " + r.temas[0] : "Prazo da publica\xE7\xE3o", dias: s.dias, contagem: s.contagem, inicio: dataInt.value, calendario: "jf" }, () => aviso("Prazo criado. Agora guarde a publica\xE7\xE3o no caso.")) }, `Criar prazo de ${s.dias} dias`)),
           h("button", { class: "bt linha", type: "button", onclick: async () => {
             await navigator.clipboard.writeText(perguntaParaClaude(texto.value, k, k ? cliente(k.cliente_id) : null));
             aviso("Pergunta copiada. Cole no Claude para receber a explica\xE7\xE3o simples.");
@@ -2235,7 +2319,7 @@
         h("header", {}, h("h2", {}, "Guardadas recentemente")),
         recentes.length ? h("ul", { class: "lista" }, recentes.map((p) => {
           const k = caso(p.caso_id);
-          return h("li", {}, h("span", { class: "data" }, dataBR(p.data).slice(0, 5)), h("div", { class: "cresce" }, k ? h("a", { class: "t", href: "#/caso/" + k.id }, cliente(k.cliente_id)?.nome || "") : h("span", { class: "t" }, "Sem caso"), h("div", { class: "s" }, p.texto.slice(0, 160) + (p.texto.length > 160 ? "..." : ""))));
+          return h("li", {}, h("span", { class: "data" }, dataCurta(p.data)), h("div", { class: "cresce" }, k ? h("a", { class: "t", href: "#/caso/" + k.id }, cliente(k.cliente_id)?.nome || "") : h("span", { class: "t" }, "Sem caso"), h("div", { class: "s" }, p.texto.slice(0, 160) + (p.texto.length > 160 ? "..." : ""))));
         })) : h("p", { class: "vazio" }, "Nenhuma publica\xE7\xE3o guardada.")
       )
     );
@@ -2309,6 +2393,21 @@
         )
       ),
       secaoIntegracoes(),
+      h(
+        "section",
+        { class: "cartao bloco", id: "aparencia" },
+        h("header", {}, h("h2", {}, "Apar\xEAncia")),
+        h("p", { class: "s" }, "Tema do painel neste aparelho. Autom\xE1tico segue o modo claro ou escuro do celular ou do computador."),
+        h("div", { class: "seg", role: "group", "aria-label": "Tema" }, [["claro", "Claro"], ["escuro", "Escuro"], ["auto", "Autom\xE1tico"]].map(([v, l]) => h("button", { type: "button", "aria-pressed": String(temaEscolhido() === v), onclick: () => {
+          try {
+            localStorage.setItem(TEMA_CHAVE, v);
+          } catch {
+          }
+          aplicarTema();
+          pConfig();
+          aviso("Tema " + l.toLowerCase() + " aplicado.");
+        } }, l)))
+      ),
       h(
         "section",
         { class: "cartao bloco" },
@@ -2394,13 +2493,48 @@
       document.querySelectorAll(".bt-instalar").forEach((b) => b.hidden = true);
     } else ir("#/config");
   }
-  if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {
-  }));
+  var SW_OK = "serviceWorker" in navigator && /^https?:$/.test(location.protocol);
+  var tinhaVersao = SW_OK && !!navigator.serviceWorker.controller;
+  var versaoNova = false;
+  var podeRecarregar = () => !document.querySelector("dialog[open]") && !/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName || "");
+  if (SW_OK) {
+    window.addEventListener("load", async () => {
+      try {
+        const reg = await navigator.serviceWorker.register("sw.js", { updateViaCache: "none" });
+        const checar = () => reg.update().catch(() => {
+        });
+        document.addEventListener("visibilitychange", () => {
+          if (document.visibilityState === "visible") checar();
+        });
+        setInterval(checar, 15 * 6e4);
+      } catch {
+      }
+    });
+    navigator.serviceWorker.addEventListener("controllerchange", () => {
+      if (!tinhaVersao || versaoNova) return;
+      versaoNova = true;
+      if (podeRecarregar()) location.reload();
+      else aviso("Vers\xE3o nova do painel: atualiza quando voc\xEA trocar de tela.");
+    });
+    window.addEventListener("hashchange", () => {
+      if (versaoNova && podeRecarregar()) location.reload();
+    });
+  }
   function baixarCSV(nome, linhas, colunas) {
     const a = h("a", { href: URL.createObjectURL(new Blob([paraCSV(linhas, colunas)], { type: "text/csv" })), download: nome });
     document.body.append(a);
     a.click();
     a.remove();
+  }
+  function copiaCompleta() {
+    const d = E.dados, tabelas = ["clientes", "casos", "prazos", "honorarios", "andamentos", "documentos", "publicacoes", "radar_itens", "radar_acoes"];
+    const out = { gerado_em: (/* @__PURE__ */ new Date()).toISOString(), por: E.membro?.nome || "", tabelas: {} };
+    for (const k of tabelas) if (Array.isArray(d[k])) out.tabelas[k] = k === "clientes" ? d[k].map(({ senha_gov, ...c }) => c) : d[k];
+    const a = h("a", { href: URL.createObjectURL(new Blob([JSON.stringify(out, null, 1)], { type: "application/json" })), download: `copia-painel-silva-santos-${hojeISO()}.json` });
+    document.body.append(a);
+    a.click();
+    a.remove();
+    aviso("C\xF3pia de seguran\xE7a baixada. Guarde em local protegido: tem dados de clientes.");
   }
   function exportarTudo() {
     const d = E.dados;
@@ -2429,7 +2563,7 @@
         item("Gmail", "ativo", "No caso: mandar a not\xEDcia por e-mail. No cliente: ver todos os e-mails dele no Gmail. Usa a conta Google aberta no navegador."),
         item("Google Drive", links.length ? "ativo" : "pronto", links.length ? `${links.length} pasta(s) do escrit\xF3rio ligadas abaixo; cada cliente pode ter o link da pr\xF3pria pasta.` : "Cadastre as pastas do escrit\xF3rio (Clientes, Clientes Parceria, Modelos) para abrir com um clique."),
         item("Google Agenda", "ativo", "Agenda > Baixar para o Google Agenda (prazos, per\xEDcias e audi\xEAncias)."),
-        item("Planilhas (Google e Excel)", "ativo", "Importa a planilha do escrit\xF3rio (Casos > Importar planilha) e exporta tudo de volta.", h("button", { class: "bt linha pq", type: "button", onclick: exportarTudo }, "Exportar tudo")),
+        item("Planilhas (Google e Excel)", "ativo", "Importa a planilha do escrit\xF3rio (Casos > Importar planilha) e exporta tudo de volta.", h("button", { class: "bt linha pq", type: "button", onclick: exportarTudo }, "Exportar tudo"), " ", h("button", { class: "bt linha pq", type: "button", onclick: copiaCompleta, title: "Arquivo \xFAnico com tudo, para guardar" }, "C\xF3pia de seguran\xE7a")),
         item("Sistema de controle jur\xEDdico", integ.length ? "ativo" : "pronto", "Pronto para ligar: cadastre o endere\xE7o dele (webhook) em Conex\xF5es, logo abaixo. O sistema recebe cada mudan\xE7a na hora."),
         item("Automa\xE7\xE3o (n8n, Make, Zapier)", integ.length ? "ativo" : "pronto", "Mesmo caminho: cole o endere\xE7o do fluxo em Conex\xF5es. Serve para lembrete por e-mail, planilha espelho, aviso no WhatsApp e o que voc\xEAs montarem."),
         item("Andamento dos processos (CNJ)", "pronto", "Pr\xF3xima vers\xE3o: buscar os andamentos sozinho pela base p\xFAblica do CNJ (DataJud), pelo n\xFAmero do processo.")
@@ -2506,10 +2640,7 @@
       { ic: "papel", t: "Publica\xE7\xF5es", s: "Cole a intima\xE7\xE3o e o prazo sai pronto", href: "#/publicacoes" },
       { ic: "engrenagem", t: "Configura\xE7\xE3o", s: "S\xF3cios, regras e integra\xE7\xF5es", href: "#/config" },
       pedidoInstalar ? { ic: "instalar", t: "Instalar app", fn: instalar } : null,
-      { ic: "sair", t: "Sair", fn: async () => {
-        await sair();
-        entrada();
-      } }
+      { ic: "sair", t: "Sair", fn: () => sairAgora() }
     ]);
   }
   function escolherCaso(titulo, depois) {
@@ -2582,9 +2713,9 @@
   async function mudarFase(k, nova) {
     const hoje = hojeISO(), antes = k.fase, feitos = [];
     if (!nova || nova === antes) return feitos;
-    const passo = passoDaFase(nova, hoje);
+    const passo = passoDaFase(nova, hoje), manual = !podeTrocarPasso(k) ? k.proximo_passo : null;
     await alterar("casos", k.id, { fase: nova, fase_desde: hoje, status: ["encerrado", "desistencia"].includes(nova) ? "encerrado" : "ativo", ...passo || {} });
-    await inserir("andamentos", { caso_id: k.id, tipo: "fase", texto: `Fase: ${nomeFase(k.trilha, antes)} \u2192 ${nomeFase(k.trilha, nova)}.` });
+    await inserir("andamentos", { caso_id: k.id, tipo: "fase", texto: `Fase: ${nomeFase(k.trilha, antes)} \u2192 ${nomeFase(k.trilha, nova)}.` + (manual && passo ? ` Passo anterior: ${manual}${k.proximo_passo_data ? " (at\xE9 " + dataBR(k.proximo_passo_data) + ")" : ""}.` : "") });
     if (passo) feitos.push(`pr\xF3ximo passo "${passo.proximo_passo}" at\xE9 ${dataBR(passo.proximo_passo_data)}`);
     if (["analise", "contrato", "documentos", "pronto"].includes(nova) && !E.dados.documentos.some((x) => x.caso_id === k.id) && DOCUMENTOS[k.tipo]) {
       await inserirVarios("documentos", DOCUMENTOS[k.tipo].map((nome, i) => ({ caso_id: k.id, nome, recebido: false, ordem: i })));
@@ -2649,7 +2780,7 @@
             },
             h("span", { class: "t" }, cli?.nome || ""),
             h("span", { class: "s" }, [k.tipo || k.area, k.carteira === "parceria" ? "Parceria" : null].filter(Boolean).join(" \xB7 ")),
-            k.proximo_passo ? h("span", { class: "s" }, (k.proximo_passo_data ? dataBR(k.proximo_passo_data).slice(0, 5) + " \xB7 " : "") + k.proximo_passo) : null,
+            k.proximo_passo ? h("span", { class: "s" }, (k.proximo_passo_data ? dataCurta(k.proximo_passo_data) + " \xB7 " : "") + k.proximo_passo) : null,
             progresso,
             h(
               "div",
@@ -2758,16 +2889,28 @@
     if (!/^#\//.test(location.hash)) history.replaceState(null, "", location.pathname + "#/painel");
     rotear();
   }
-  window.addEventListener("hashchange", rotear);
+  window.addEventListener("hashchange", () => {
+    document.querySelectorAll("dialog[open]").forEach((x) => x.close());
+    rotear();
+  });
+  async function atualizarSeParado(minMs) {
+    if (!E.dados || document.visibilityState !== "visible" || Date.now() - (E.carregadoEm || 0) < minMs) return;
+    if (document.querySelector("dialog[open]") || /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName || "") || /^#\/publicacoes/.test(location.hash)) return;
+    const y = scrollY;
+    try {
+      await recarregar();
+      rotear();
+      scrollTo(0, y);
+    } catch {
+    }
+  }
+  document.addEventListener("visibilitychange", () => atualizarSeParado(6e4));
+  setInterval(() => atualizarSeParado(5 * 6e4), 6e4);
   for (const ev of ["click", "keydown", "touchstart"]) window.addEventListener(ev, () => E.ultimaAtividade = Date.now(), { passive: true });
   setInterval(async () => {
     if (!E.dados) return;
     const lim = (E.dados.config.sair_apos_min || 60) * 6e4;
-    if (Date.now() - E.ultimaAtividade > lim) {
-      E.dados = null;
-      await sair();
-      entrada("Voc\xEA saiu sozinho depois de um tempo sem uso. Entre de novo.");
-    }
+    if (Date.now() - E.ultimaAtividade > lim) sairAgora("Voc\xEA saiu sozinho depois de um tempo sem uso. Entre de novo.");
   }, 3e4);
   aoMudarSessao((ev) => {
     if (ev === "PASSWORD_RECOVERY") novaSenha();
