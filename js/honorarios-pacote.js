@@ -109,7 +109,7 @@
   }
   var nomeMes = (am) => `${MESES[Number(am.slice(5, 7)) - 1]} de ${am.slice(0, 4)}`;
   var TIPOS_PERIODO = { mes: "M\xEAs", trimestre: "Trimestre", ano: "Ano", intervalo: "Intervalo" };
-  var periodoPadrao = (hoje) => ({ tipo: "mes", ref: hoje.slice(0, 7) });
+  var periodoPadrao = (hoje) => ({ tipo: "ano", ref: hoje.slice(0, 4) });
   function periodo(p, hoje) {
     const t = p?.tipo, ref = String(p?.ref || "");
     if (t === "mes" && amValido(ref)) return { tipo: t, ref, de: ref + "-01", ate: fimDoMes(ref), rotulo: nomeMes(ref) };
@@ -118,7 +118,7 @@
       const ini = `${a}-${String((q - 1) * 3 + 1).padStart(2, "0")}`;
       return { tipo: t, ref, de: ini + "-01", ate: fimDoMes(somarMesesAM(ini, 2)), rotulo: `${q}\xBA trimestre de ${a}` };
     }
-    if (t === "ano" && /^\d{4}$/.test(ref)) return { tipo: t, ref, de: ref + "-01-01", ate: ref + "-12-31", rotulo: `ano de ${ref}` };
+    if (t === "ano" && /^\d{4}$/.test(ref)) return { tipo: t, ref, de: ref + "-01-01", ate: ref + "-12-31", rotulo: ref };
     if (t === "intervalo" && isoValida(p?.de) && isoValida(p?.ate)) {
       const [de, ate] = p.de <= p.ate ? [p.de, p.ate] : [p.ate, p.de];
       return { tipo: t, ref: "", de, ate, rotulo: `${dataBR(de)} a ${dataBR(ate)}` };
