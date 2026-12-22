@@ -445,3 +445,48 @@ main > footer.aviso-legal{margin:32px 0 8px;text-align:center}
 .alerta-acesso p{margin:0;font-weight:600;flex:1 1 280px}
 .alerta-acesso .acoes{display:flex;gap:8px;flex-wrap:wrap}
 @media print{main > footer.aviso-legal{display:none}}
+
+/* ===== lembretes, aviso de fase e portal do cliente (22/12/2026, js/tela-portal.js) ===== */
+.previa{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--hover);border:1px solid var(--borda2);border-left:3px solid var(--zap);border-radius:var(--raio);padding:10px 12px;margin:8px 0;color:var(--tinta);font-size:.92rem;line-height:1.5}
+.lista.lembretes>li{flex-wrap:wrap}
+.lista.lembretes .cresce{flex:1 1 220px;min-width:0}
+.lista.lembretes .acoes{margin-top:4px}
+.lista.lembretes>li.avisado .t{color:var(--cinza)}
+dialog.aviso-fase .previa{max-height:46vh;overflow:auto}
+.link-portal{display:block;width:100%;padding:10px 12px;margin:10px 0;border:1px solid var(--borda2);border-radius:4px;background:var(--campo);font-family:ui-monospace,Consolas,monospace;font-size:.82rem;overflow-wrap:anywhere}
+#portal-cliente h2 .selo{margin-left:8px;vertical-align:middle}
+@media (max-width:760px){.lista.lembretes .acoes{width:100%}.lista.lembretes .acoes .bt{min-height:44px;flex:1 1 auto}}
+
+/* ===== CNIS, tempo de contribuição e intimações do DJEN (22/12/2026, js/tela-cnis.js e js/tela-intimacoes.js) ===== */
+.estimativa{background:var(--atencao-bg);color:var(--atencao);border-left:3px solid currentColor;border-radius:var(--raio);padding:8px 12px;margin:6px 0 12px;font-size:.86rem;font-weight:600}
+.cnis-nums .num .v{font-size:1.7rem;overflow-wrap:anywhere}
+.cnis-check{margin:8px 0 4px;min-height:44px}
+.cnis-check input{width:20px;height:20px;accent-color:var(--azul)}
+html[data-tema=escuro] .cnis-check input{accent-color:var(--ouro)}
+.cnis-tempo{margin:8px 0 4px}
+.cnis-escala{display:flex;justify-content:space-between;font-size:.75rem;font-weight:700;color:var(--cinza);padding-bottom:4px;border-bottom:1px dashed var(--borda2)}
+.cnis-linhas{list-style:none}
+.cnis-linhas>li{display:grid;grid-template-columns:minmax(0,40%) minmax(0,1fr);gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--borda3)}
+.cnis-linhas>li:last-child{border-bottom:0}
+.cnis-rotulo{min-width:0}
+.cnis-rotulo b{display:block;color:var(--tinta);font-size:.88rem;overflow-wrap:anywhere}
+.cnis-rotulo .s{font-size:.78rem}
+.cnis-trilho{position:relative;display:block;height:12px;border-radius:6px;background:var(--trilho);overflow:hidden}
+.cnis-barra{position:absolute;top:0;bottom:0;min-width:3px;border-radius:6px;background:var(--azul)}
+.cnis-barra.t-empregado,.cnis-barra.t-domestico,.cnis-barra.t-avulso{background:var(--azul)}
+.cnis-barra.t-ci{background:var(--ouro3)}
+.cnis-barra.t-facultativo{background:var(--ouro)}
+.cnis-barra.t-especial{background:var(--zap)}
+.cnis-barra.t-beneficio{background:var(--ok)}
+.cnis-barra.t-outro{background:var(--cinza)}
+html[data-tema=escuro] .cnis-barra.t-empregado,html[data-tema=escuro] .cnis-barra.t-domestico,html[data-tema=escuro] .cnis-barra.t-avulso{background:#6F8BC9}
+.lista.avisos-cnis>li,.lista.indicadores>li{flex-wrap:wrap}
+.lista.indicadores b{font-family:ui-monospace,Consolas,monospace;font-size:.82rem;color:var(--tinta)}
+.lista.intimacoes>li{flex-wrap:wrap}
+.lista.intimacoes .cresce{flex:1 1 240px;min-width:0}
+.lista.intimacoes>li.nova{border-left:3px solid var(--urgente);padding-left:10px}
+.lista.intimacoes .acoes{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.resumo-int{overflow-wrap:anywhere}
+#intimacoes-djen h2 .selo,#intimacoes-novas h2 .selo{margin-left:8px;vertical-align:middle}
+#pub-leitura>header{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px}
+@media (max-width:560px){.cnis-linhas>li{grid-template-columns:1fr;gap:6px}.cnis-nums .num .v{font-size:1.4rem}.lista.intimacoes .acoes .bt{min-height:44px;flex:1 1 auto}}

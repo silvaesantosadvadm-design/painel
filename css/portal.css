@@ -1,0 +1,48 @@
+/* Portal do cliente (portal.html). Usa as variáveis, fontes e componentes de css/app.css (cartão, botão, selo, lista);
+   aqui fica só o que é da página do cliente: uma coluna, letra maior e botões grandes para o celular. */
+body.portal-corpo{font-size:16px}
+body.portal-corpo #app{position:relative;z-index:1;min-height:100vh;display:flex;flex-direction:column}
+.portal-topo .c{justify-content:space-between;gap:12px}
+.portal-topo .logo{gap:10px}
+.portal-selo{font-family:var(--marca);font-size:.66rem;letter-spacing:.2em;text-transform:uppercase;color:var(--ouro2);border:1px solid var(--linha);border-radius:99px;padding:5px 10px;white-space:nowrap}
+main.c.portal{width:min(680px,100% - 28px);padding:26px 0 30px;display:flex;flex-direction:column;gap:16px;flex:1}
+.portal h1{font-size:2.1rem;margin-bottom:2px}
+.portal .cartao h2{font-family:var(--titulo);font-weight:600;color:var(--tinta);font-size:1.45rem;line-height:1.2;margin-bottom:6px}
+.portal .cartao p+p{margin-top:6px}
+.portal-caso .pre{margin-bottom:4px}
+.portal-caso>p{color:var(--tinta2)}
+.portal-proximo{margin-top:14px;padding:12px 14px;border-left:3px solid var(--ouro);border-radius:4px;background:var(--atencao-bg);color:var(--tinta)}
+.portal-proximo .t{font-weight:700}
+.portal-proximo .s{color:var(--tinta2);margin-top:4px}
+.portal-falta>li{align-items:center}
+.portal-falta .cresce,.portal-enviados .cresce{flex:1;min-width:0;overflow-wrap:anywhere}
+.portal-falta .t,.portal-enviados .t{font-weight:600;color:var(--tinta)}
+.portal .bt{min-height:48px;padding:12px 18px;font-size:.95rem}
+.portal .bt[disabled]{opacity:.5;cursor:not-allowed}
+.portal .ok-tx{color:var(--ok);font-weight:600}
+.portal-enviados>li{align-items:center;flex-wrap:wrap}
+.portal-enviados .selo{white-space:normal;text-align:center;max-width:100%}
+.portal-andamento{margin-top:14px;padding-top:12px;border-top:1px solid var(--borda3)}
+.portal-andamento h2{font-size:1.15rem!important}
+.portal-fila{list-style:none;display:flex;flex-direction:column;gap:10px}
+.portal-fila li{display:flex;flex-direction:column;gap:4px;padding:8px 10px;border:1px solid var(--borda3);border-radius:4px;overflow-wrap:anywhere}
+.portal-fila li.ok{border-color:var(--ok);background:var(--ok-bg)}
+.portal-fila li.ok .s{color:var(--ok);font-weight:600}
+.portal-fila li.com-erro{border-color:var(--urgente);background:var(--urgente-bg)}
+.portal-fila li.com-erro .s{color:var(--urgente);font-weight:600}
+.portal-fila progress{width:100%;height:8px;accent-color:var(--ouro)}
+.portal-ok{padding:10px 14px;border-radius:var(--raio);background:var(--ok-bg);color:var(--ok);font-weight:700}
+.portal-erro h1{font-size:1.8rem;margin-bottom:8px}
+.portal-validade{text-align:center}
+.portal-lgpd{width:min(680px,100% - 28px);margin:8px auto 28px;padding:16px 0 0;border-top:1px solid var(--borda);font-size:.82rem;color:var(--cinza);line-height:1.55}
+.portal-lgpd h2{font-family:var(--marca);font-size:.7rem;letter-spacing:.22em;text-transform:uppercase;color:var(--ouro4);margin-bottom:6px}
+.portal-lgpd p+p{margin-top:6px}
+html[data-tema=escuro] .portal-proximo{color:var(--tinta)}
+html[data-tema=escuro] .portal-lgpd h2{color:var(--ouro)}
+@media (max-width:420px){
+  .portal-topo .logo small{display:none}
+  .portal h1{font-size:1.75rem}
+  .portal-falta>li{flex-wrap:wrap}
+  .portal-falta .bt,.portal-docs .acoes .bt{width:100%}
+  .portal-selo{font-size:.58rem;letter-spacing:.14em}
+}
