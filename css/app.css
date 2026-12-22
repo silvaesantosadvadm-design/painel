@@ -190,8 +190,7 @@ dialog h2{margin-bottom:16px}
 body::before{content:"";position:fixed;right:-7vw;bottom:-8vh;width:min(58vw,600px);aspect-ratio:3/4.3;background:url(../img/logo-simbolo.webp) center/contain no-repeat;opacity:.055;pointer-events:none;z-index:0}
 #app{position:relative;z-index:1}
 .cartao{background:var(--cartao-fundo,rgba(255,255,255,.94))}
-main.c.entra{animation:entra .28s ease-out}
-@keyframes entra{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+/* troca de tela: sem animação de entrada (navegação principal abre na hora, 22/12) */
 .cartao.num{transition:transform .15s,box-shadow .15s}
 .cartao.num:hover{transform:translateY(-2px);box-shadow:0 10px 28px rgba(24,34,58,.12)}
 .entrada{position:relative;overflow:hidden}
@@ -490,3 +489,68 @@ html[data-tema=escuro] .cnis-barra.t-empregado,html[data-tema=escuro] .cnis-barr
 #intimacoes-djen h2 .selo,#intimacoes-novas h2 .selo{margin-left:8px;vertical-align:middle}
 #pub-leitura>header{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px}
 @media (max-width:560px){.cnis-linhas>li{grid-template-columns:1fr;gap:6px}.cnis-nums .num .v{font-size:1.4rem}.lista.intimacoes .acoes .bt{min-height:44px;flex:1 1 auto}}
+
+/* ---------- Microinterações e leis de UX (22/12/2026). Só transform, opacity, filter e clip-path; curtas; nada com "reduzir movimento". ---------- */
+/* 1 e 10. Salvar: retorno na hora (salvando) e check com pulso curto quando deu certo */
+.bt.salvando{cursor:progress;opacity:.75}
+.bt.salvo,.bt.salvo:disabled{background:var(--ok-bg);color:var(--ok);border-color:var(--ok);opacity:1}
+.bt.salvo::before{content:"✓";font-weight:800;margin-right:2px}
+.bt.salvo{animation:pulso-ok .22s ease-out}
+@keyframes pulso-ok{0%{transform:scale(1)}45%{transform:scale(1.06)}100%{transform:scale(1)}}
+/* 2. Cartão que cresce no lugar (lista longa do Painel) */
+.ver-mais-linha{display:flex;justify-content:center;margin-top:10px}
+.aparece{animation:aparece .18s ease-out}
+@keyframes aparece{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+/* 3. Ícone que vira outro: troca com desfoque (cerca de 150 ms) */
+.ico-caixa{display:inline-grid;place-items:center;flex:none}
+.ico-caixa>.ico{grid-area:1/1;width:18px;height:18px}
+.ico-entra{animation:ico-entra .15s ease-out}
+.ico.sai{animation:ico-sai .15s ease-in forwards}
+@keyframes ico-entra{from{opacity:0;filter:blur(4px);transform:scale(.7)}to{opacity:1;filter:none;transform:none}}
+@keyframes ico-sai{from{opacity:1;filter:none;transform:none}to{opacity:0;filter:blur(4px);transform:scale(.7)}}
+.bt.com-ico{gap:6px}
+/* 4. Fim de lista: dentro de janelas e da busca, o elástico do aparelho fica no próprio bloco (contain não trava o efeito) */
+dialog,dialog.busca .res{overscroll-behavior:contain}
+/* 5. Imagem que aparece: revelação lateral curta */
+.entrada .caixa>img,img.mfa-qr-img{animation:revela .26s ease-out}
+@keyframes revela{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+/* 6. Janela na frente: fundo escurecido nos dois temas */
+html[data-tema=escuro] dialog::backdrop{background:rgba(4,7,14,.74)}
+/* 7. Navegação principal sem transição */
+.menu a,.baixo a,.baixo button{transition:none}
+/* 8. Fitts: alvos de toque de 44 px no celular; botão de salvar sempre ao alcance no fim da janela */
+@media (max-width:760px){
+  .bt{min-height:44px}
+  .quem button,.quem .bt-busca{min-height:44px;min-width:44px}
+  .baixo a,.baixo button{min-height:48px;justify-content:center}
+  dialog:not(.folha) .rodape-form{position:sticky;bottom:0;margin:20px -24px -24px;padding:12px 24px calc(12px + env(safe-area-inset-bottom));background:var(--branco);border-top:1px solid var(--borda);z-index:2}
+}
+/* Menu de três barras e gaveta lateral (só no celular) */
+.bt-menu{display:none}
+@media (max-width:760px){
+  .bt-menu{display:inline-grid;place-items:center;position:relative;flex:none;width:44px;height:44px;margin-left:-6px;background:none;border:1px solid var(--linha);border-radius:6px;color:var(--ouro2);cursor:pointer}
+  .bt-menu .ico{width:22px;height:22px}
+  .bt-menu .ponto-novo{position:absolute;top:7px;right:7px;width:8px;height:8px;border-radius:50%;background:var(--ouro2);box-shadow:0 0 0 2px var(--noite)}
+}
+dialog.folha.gaveta{touch-action:pan-y;margin:0 auto 0 0;width:min(320px,86vw);max-width:86vw;height:100%;max-height:100%;border-radius:0 14px 14px 0;overflow-y:auto}
+dialog.gaveta[open]{animation:gaveta-entra .2s ease-out}
+dialog.gaveta.fechando{animation:gaveta-sai .16s ease-in forwards}
+dialog.gaveta[open]::backdrop{animation:fundo-entra .2s ease-out}
+@keyframes gaveta-entra{from{transform:translateX(-100%)}to{transform:none}}
+@keyframes gaveta-sai{from{transform:none}to{transform:translateX(-100%)}}
+@keyframes fundo-entra{from{opacity:0}to{opacity:1}}
+.gaveta .opcoes{gap:6px;padding:14px 14px calc(18px + env(safe-area-inset-bottom));min-height:100%}
+.gaveta .cab-gaveta{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.gaveta .cab-gaveta img{width:22px;height:auto}
+.gaveta .cab-gaveta h2{margin:0;flex:1;font-size:1.25rem}
+.gaveta .bt-fechar{width:44px;height:44px;border:1px solid var(--borda);border-radius:8px;background:var(--campo);color:var(--tinta);font-size:1.5rem;line-height:1;cursor:pointer}
+.gaveta .grupo-gaveta{display:grid;gap:6px;margin-top:8px}
+.gaveta .rot-grupo{font-size:.7rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--cinza);margin:4px 2px 0}
+.gaveta .opcao{min-height:48px;padding:10px 12px;position:relative}
+.gaveta .opcao[aria-current]{border-color:var(--ouro);background:var(--hover2);box-shadow:inset 3px 0 0 var(--ouro)}
+.gaveta .opcao .conta-menu{margin-left:auto}
+/* reduzir movimento: nada se mexe (também o que já existia) */
+@media (prefers-reduced-motion:reduce){
+  .bt,.bt.salvo,.aparece,.ico-entra,.ico.sai,.entrada .caixa>img,img.mfa-qr-img,dialog.gaveta[open],dialog.gaveta.fechando,dialog.gaveta[open]::backdrop,.cartao.num,.card,.fab,.coluna,.barras .barra{animation:none!important;transition:none!important}
+  .ico.sai{opacity:0}
+}

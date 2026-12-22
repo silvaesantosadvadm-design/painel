@@ -232,3 +232,13 @@ footer.aviso-legal{margin:28px auto 36px;text-align:center}
   .recibo-assina small{color:#555D6E}
   .recibo-pe{margin-top:48px;font-size:9px;color:#555D6E;text-align:center}
 }
+
+/* Microinterações (22/12/2026): ícone do tema, botão de três barras no celular, alvos de 44 px */
+.hon-topo-acoes .bt-tema{gap:6px}
+.hon-topo .bt-menu{margin-right:2px}
+@media (max-width:760px){
+  .hon-topo .c{justify-content:flex-start;gap:10px}
+  .hon-topo .logo{margin-right:auto}
+  .hon-topo-acoes .bt-tema,.hon-topo-acoes .voltar{min-height:44px}
+  .hon .cab .acoes .bt.ouro{flex:1 1 100%;min-height:48px}
+}
