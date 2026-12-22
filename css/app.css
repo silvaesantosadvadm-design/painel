@@ -554,3 +554,20 @@ dialog.gaveta[open]::backdrop{animation:fundo-entra .2s ease-out}
   .bt,.bt.salvo,.aparece,.ico-entra,.ico.sai,.entrada .caixa>img,img.mfa-qr-img,dialog.gaveta[open],dialog.gaveta.fechando,dialog.gaveta[open]::backdrop,.cartao.num,.card,.fab,.coluna,.barras .barra{animation:none!important;transition:none!important}
   .ico.sai{opacity:0}
 }
+/* ===== interrupções do mundo real (22/12/2026, js/resiliencia.js) ===== */
+/* faixa discreta no alto enquanto o aparelho está sem internet */
+.faixa-rede{position:fixed;top:calc(8px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:120;max-width:calc(100% - 24px);padding:6px 14px;border-radius:999px;background:var(--atencao-bg);color:var(--atencao);border:1px solid var(--atencao);font-size:.8rem;font-weight:700;line-height:1.35;text-align:center;box-shadow:var(--sombra)}
+.faixa-rede[hidden]{display:none}
+/* sem conexão dentro da janela: tom de atenção (não é erro de quem digitou) */
+.erro.rede{background:var(--atencao-bg);color:var(--atencao)}
+/* "Recuperar o que você estava escrevendo?" no alto da janela */
+.rascunho-oferta{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:-4px 0 14px;padding:10px 12px;border:1px solid var(--ouro);border-radius:6px;background:var(--hover2);color:var(--tinta)}
+.rascunho-oferta p{flex:1 1 220px;font-weight:600;font-size:.9rem}
+.rascunho-oferta .acoes{display:flex;gap:8px;flex-wrap:wrap}
+.zap-compor .incerto{color:var(--atencao);font-weight:600;margin:6px 0}
+.portal-fila li .tentar{align-self:flex-start}
+/* teclado do celular: a janela cabe na parte visível da tela (--teclado e --vv-topo vêm do visualViewport) e o rodapé com
+   Salvar fica acima do teclado e da barra do aparelho */
+@media (max-width:760px){
+  dialog:not(.folha){top:var(--vv-topo,0px);bottom:max(var(--teclado,0px),env(safe-area-inset-bottom));max-height:calc(100dvh - var(--teclado,0px) - var(--vv-topo,0px) - env(safe-area-inset-bottom) - 16px)}
+}
