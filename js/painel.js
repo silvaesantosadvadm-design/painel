@@ -1,9 +1,102 @@
 (() => {
+  var __defProp = Object.defineProperty;
+  var __export = (target, all) => {
+    for (var name in all)
+      __defProp(target, name, { get: all[name], enumerable: true });
+  };
+
+  // js/dados.js
+  var dados_exports = {};
+  __export(dados_exports, {
+    TABELAS: () => TABELAS,
+    alterar: () => alterar,
+    alterarMembro: () => alterarMembro,
+    aoMudarSessao: () => aoMudarSessao,
+    apagar: () => apagar,
+    apagarArquivo: () => apagarArquivo,
+    calcularVencimento: () => calcularVencimento,
+    carregarTudo: () => carregarTudo,
+    criarAcesso: () => criarAcesso,
+    entrar: () => entrar,
+    enviarArquivo: () => enviarArquivo,
+    esqueciSenha: () => esqueciSenha,
+    guardarDoZap: () => guardarDoZap,
+    inserir: () => inserir,
+    inserirVarios: () => inserirVarios,
+    lerZap: () => lerZap,
+    linkArquivo: () => linkArquivo,
+    listarEventos: () => listarEventos,
+    modo: () => modo,
+    sair: () => sair,
+    salvarConfig: () => salvarConfig,
+    sessaoAtual: () => sessaoAtual,
+    testarIntegracao: () => testarIntegracao,
+    trocarSenha: () => trocarSenha,
+    zerarDemo: () => zerarDemo
+  });
+
   // js/config.js
   var SUPABASE_URL = "https://jhfkitfrmrarxkfspxmk.supabase.co";
   var SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImpoZmtpdGZybXJhcnhrZnNweG1rIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc5MzYxMDMsImV4cCI6MjExMzUxMjEwM30.7OJUNhQoDl3HTqDkiY4RzK7Te-VoBLzArlh3rwAr1Nc";
 
   // js/regras.js
+  var regras_exports = {};
+  __export(regras_exports, {
+    AREAS: () => AREAS,
+    CALENDARIOS: () => CALENDARIOS,
+    CONFIG_PADRAO: () => CONFIG_PADRAO,
+    DOCUMENTOS: () => DOCUMENTOS,
+    MODELOS_PRAZO: () => MODELOS_PRAZO,
+    PASSO_DA_FASE: () => PASSO_DA_FASE,
+    TIPOS_PREV: () => TIPOS_PREV,
+    TRILHAS: () => TRILHAS,
+    acharFalhas: () => acharFalhas,
+    calcularVencimento: () => calcularVencimento,
+    clientesSemNoticia: () => clientesSemNoticia,
+    combina: () => combina,
+    dataBR: () => dataBR,
+    dataBRDia: () => dataBRDia,
+    dataCurta: () => dataCurta,
+    dataPlanilha: () => dataPlanilha,
+    diaSemana: () => diaSemana,
+    diasEntre: () => diasEntre,
+    diasUteisAte: () => diasUteisAte,
+    divisaoHonorarios: () => divisaoHonorarios,
+    ehDiaUtil: () => ehDiaUtil,
+    faseDoStatus: () => faseDoStatus,
+    feriadosDoAno: () => feriadosDoAno,
+    formatarTelefone: () => formatarTelefone,
+    gerarICS: () => gerarICS,
+    hojeISO: () => hojeISO,
+    iniciais: () => iniciais,
+    isoValida: () => isoValida,
+    lerCSV: () => lerCSV,
+    lerLinhaPlanilha: () => lerLinhaPlanilha,
+    lerPublicacao: () => lerPublicacao,
+    lerValor: () => lerValor,
+    limparParaIntegracao: () => limparParaIntegracao,
+    linkGmailBuscar: () => linkGmailBuscar,
+    linkGmailEscrever: () => linkGmailEscrever,
+    linkTelefone: () => linkTelefone,
+    linkWhatsApp: () => linkWhatsApp,
+    mapearClienteCSV: () => mapearClienteCSV,
+    mascararCPF: () => mascararCPF,
+    mascararSenha: () => mascararSenha,
+    mensagemCliente: () => mensagemCliente,
+    moeda: () => moeda,
+    noRecesso: () => noRecesso,
+    nomeFase: () => nomeFase,
+    ordemEscritorio: () => ordemEscritorio,
+    paraCSV: () => paraCSV,
+    passoDaFase: () => passoDaFase,
+    perguntaParaClaude: () => perguntaParaClaude,
+    pesoOrdem: () => pesoOrdem,
+    podeTrocarPasso: () => podeTrocarPasso,
+    proximoDiaUtil: () => proximoDiaUtil,
+    semAcento: () => semAcento,
+    somarDias: () => somarDias,
+    tipoDoBeneficio: () => tipoDoBeneficio
+  });
   var hojeISO = () => {
     const d = /* @__PURE__ */ new Date();
     return new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())).toISOString().slice(0, 10);
@@ -87,6 +180,15 @@
       if (++guarda > 5e3) throw new Error("prazo longo demais");
     }
     return d;
+  }
+  function diasUteisAte(de, ate, calendario = "jf", extras = []) {
+    if (ate <= de) return ate === de ? 0 : -diasUteisAte(ate, de, calendario, extras);
+    let d = de, n = 0;
+    while (d < ate) {
+      d = somarDias(d, 1);
+      if (ehDiaUtil(d, calendario, extras)) n++;
+    }
+    return n;
   }
   var MODELOS_PRAZO = [
     { id: "exigencia", titulo: "Cumprir exig\xEAncia do INSS", dias: 30, contagem: "corridos", calendario: "inss" },
@@ -566,8 +668,27 @@
     if (!t) return false;
     return campos.some((c) => semAcento(c).includes(t) || dig.length >= 3 && String(c || "").replace(/\D/g, "").includes(dig));
   }
+  function limparParaIntegracao(tabela, linha) {
+    const o = { ...linha };
+    for (const k of ["cpf", "senha_gov", "rg", "nit", "dados_conflitos"]) delete o[k];
+    return { evento: tabela, dados: o };
+  }
 
   // js/radar.js
+  var radar_exports = {};
+  __export(radar_exports, {
+    ACOES: () => ACOES,
+    AMOSTRA_DEMO: () => AMOSTRA_DEMO,
+    AREAS: () => AREAS2,
+    IMPACTOS: () => IMPACTOS,
+    REGIMES: () => REGIMES,
+    SITUACOES: () => SITUACOES,
+    encaixe: () => encaixe,
+    encaixesDoItem: () => encaixesDoItem,
+    itensDoCliente: () => itensDoCliente,
+    mesmaArea: () => mesmaArea,
+    ordemRadar: () => ordemRadar
+  });
   var AREAS2 = ["Previdenci\xE1rio", "Trabalhista", "Tribut\xE1rio", "Empresarial", "Consumidor", "Fam\xEDlia e sucess\xF5es", "Imobili\xE1rio", "Criminal", "Administrativo", "Tr\xE2nsito", "Operacional"];
   var SITUACOES = {
     tese_firmada: "Tese firmada",
@@ -735,8 +856,280 @@
     }
   ];
 
+  // js/modelos.js
+  var ESTADOS_AJUSTE = { sugerido: "Sugerido", ajustado: "Ajustado", descartado: "Descartado" };
+  var ano4 = (a) => {
+    const n = Number(a);
+    return n >= 100 ? n : n >= 30 ? 1900 + n : 2e3 + n;
+  };
+  var milhar = (n) => {
+    const d = String(n).replace(/\./g, "");
+    return /^\d{4,}$/.test(d) ? Number(d).toLocaleString("pt-BR") : d.replace(/^0+(?=\d)/, "");
+  };
+  var ROTULOS = [
+    [/^instru[cç][aã]o normativa( pres\/inss)?/i, "IN PRES/INSS"],
+    [/^in (pres\/)?inss/i, "IN PRES/INSS"],
+    [/^lei complementar/i, "LC"],
+    [/^lc\b/i, "LC"],
+    [/^lei\b/i, "Lei"],
+    [/^decreto/i, "Decreto"],
+    [/^portaria conjunta/i, "Portaria Conjunta"],
+    [/^portaria inss/i, "Portaria INSS"],
+    [/^portaria/i, "Portaria"],
+    [/^emenda constitucional/i, "EC"],
+    [/^ec\b/i, "EC"],
+    [/^tema/i, "Tema"],
+    [/^s[uú]mula/i, "S\xFAmula"],
+    [/^adi\b/i, "ADI"]
+  ];
+  function normalizarFundamento(s) {
+    let t = String(s ?? "").replace(/\s+/g, " ").trim().replace(/\bn\.?\s*[º°]\.?\s*/gi, "").replace(/\s*,\s*(art)/i, " $1");
+    if (!t) return "";
+    for (const [re, rot] of ROTULOS) {
+      const m = t.match(re);
+      if (!m) continue;
+      const resto = t.slice(m[0].length).trim();
+      const n = resto.match(/^([\d.]+)(?:\/(\d{2,4}))?(.*)$/);
+      if (!n) return (rot + " " + resto).trim();
+      return (rot + " " + milhar(n[1]) + (n[2] ? "/" + ano4(n[2]) : "") + n[3]).replace(/\s+/g, " ").trim();
+    }
+    return t;
+  }
+  function lerFundamentos(texto) {
+    const out = [];
+    for (const p of String(texto ?? "").split(/[\n;]+/)) {
+      const f = normalizarFundamento(p).slice(0, 200);
+      if (f && !out.some((x) => x.toLowerCase() === f.toLowerCase())) out.push(f);
+    }
+    return out.slice(0, 40);
+  }
+  var linkModeloValido = (s) => /^https:\/\/(drive|docs)\.google\.com\/\S+$/.test(String(s ?? "").trim()) && String(s).trim().length <= 600;
+  function agruparModelos(modelos, { inativos = false } = {}) {
+    const grupos = /* @__PURE__ */ new Map();
+    const lista2 = (modelos || []).filter((m) => inativos || m.ativo !== false).slice().sort((a, b) => String(a.pasta || "").localeCompare(String(b.pasta || ""), "pt-BR") || String(a.tipo_peca || "").localeCompare(String(b.tipo_peca || ""), "pt-BR") || String(a.nome).localeCompare(String(b.nome), "pt-BR"));
+    for (const m of lista2) {
+      const p = m.pasta || "Sem pasta";
+      if (!grupos.has(p)) grupos.set(p, []);
+      grupos.get(p).push(m);
+    }
+    return [...grupos.entries()].map(([pasta, itens]) => ({ pasta, itens }));
+  }
+  var contarSugeridos = (ajustes, modeloId) => (ajustes || []).filter((a) => a.estado === "sugerido" && (!modeloId || a.modelo_id === modeloId)).length;
+  var juntar = (a, modelos, itens) => {
+    const modelo = (modelos || []).find((m) => m.id === a.modelo_id);
+    return modelo ? { ...a, modelo, item: (itens || []).find((i) => i.id === a.radar_item_id) || null } : null;
+  };
+  var recente = (a, b) => String(b.decidido_em || b.criado_em || "").localeCompare(String(a.decidido_em || a.criado_em || ""));
+  function ajustesPendentes(ajustes, modelos, itens) {
+    return (ajustes || []).filter((a) => a.estado === "sugerido").map((a) => juntar(a, modelos, itens)).filter(Boolean).sort(recente);
+  }
+  function ajustesDecididos(ajustes, modelos, itens) {
+    return (ajustes || []).filter((a) => a.estado !== "sugerido").map((a) => juntar(a, modelos, itens)).filter(Boolean).sort(recente);
+  }
+  function ajustesDoItem(itemId, ajustes, modelos) {
+    return (ajustes || []).filter((a) => a.radar_item_id === itemId).map((a) => juntar(a, modelos, [])).filter(Boolean).sort((a, b) => (a.estado === "sugerido" ? 0 : 1) - (b.estado === "sugerido" ? 0 : 1) || String(a.modelo.nome).localeCompare(String(b.modelo.nome), "pt-BR"));
+  }
+  function textoDecisao(a, nomeDe, hojeISO2) {
+    if (!a || a.estado === "sugerido") return "";
+    const d = a.decidido_em ? new Date(a.decidido_em).toLocaleDateString("sv-SE") : "";
+    const quando = d ? " em " + d.slice(8, 10) + "/" + d.slice(5, 7) + (hojeISO2 && d.slice(0, 4) !== String(hojeISO2).slice(0, 4) ? "/" + d.slice(0, 4) : "") : "";
+    const quem = a.decidido_por ? nomeDe(a.decidido_por) : "";
+    return ESTADOS_AJUSTE[a.estado] + quando + (quem ? " por " + quem : "");
+  }
+  function semearModelosDemo(radarItens2, novoId2) {
+    const agora = (/* @__PURE__ */ new Date()).toISOString();
+    const modelos = [
+      { nome: "Pedido de revis\xE3o de benef\xEDcio (exemplo)", pasta: "MODELOS DE EXEMPLO", tipo_peca: "requerimento administrativo", area: "Previdenci\xE1rio", link: "https://drive.google.com/drive/folders/exemplo-revisao", fundamentos: ["Lei 8.213/1991 art. 103"], tese: "Revis\xE3o da renda mensal inicial dentro do prazo decadencial." },
+      { nome: "Requerimento de BPC para pessoa com defici\xEAncia (exemplo)", pasta: "MODELOS DE EXEMPLO", tipo_peca: "requerimento administrativo", area: "Previdenci\xE1rio", link: "https://drive.google.com/drive/folders/exemplo-bpc", fundamentos: ["Lei 8.742/1993 art. 20", "Decreto 6.214/2007"], tese: "" },
+      { nome: "Procura\xE7\xE3o (exemplo)", pasta: "PROCURA\xC7\xD5ES DE EXEMPLO", tipo_peca: "procura\xE7\xE3o", area: "Previdenci\xE1rio", link: "https://drive.google.com/drive/folders/exemplo-procuracao", fundamentos: ["Lei 8.906/1994"], tese: "" }
+    ].map((m) => ({ id: novoId2(), ativo: true, criado_por: "m-admin", criado_em: agora, ...m }));
+    const item = (radarItens2 || []).find((i) => /1\.370/.test(i.identificacao || "") || /revisar/i.test(i.titulo || ""));
+    const ajustes = item ? [{
+      id: novoId2(),
+      modelo_id: modelos[0].id,
+      radar_item_id: item.id,
+      estado: "sugerido",
+      decidido_por: null,
+      decidido_em: null,
+      criado_em: agora,
+      trecho: "Prazo para pedir a revis\xE3o (Lei 8.213/1991 art. 103)",
+      fonte_url: item.url,
+      sugestao: "Dizer que o prazo de 10 anos conta do 1\xBA dia do m\xEAs seguinte ao 1\xBA pagamento e que pedido no INSS n\xE3o suspende nem interrompe o prazo (Tema 1.370 do STJ)."
+    }] : [];
+    return { modelos, ajustes };
+  }
+
+  // js/arquivos.js
+  var CATEGORIAS = [
+    ["contrato", "Contrato", "Contratos"],
+    ["procuracao", "Procura\xE7\xE3o", "Procura\xE7\xF5es"],
+    ["termo", "Termo assinado", "Termos assinados"],
+    ["declaracao", "Declara\xE7\xE3o", "Declara\xE7\xF5es"],
+    ["documento_pessoal", "Documento pessoal", "Documentos pessoais"],
+    ["laudo", "Laudo ou documento m\xE9dico", "Laudos e documentos m\xE9dicos"],
+    ["inss", "INSS", "INSS e CNIS"],
+    ["processo", "Processo judicial", "Processo judicial"],
+    ["comprovante", "Comprovante", "Comprovantes"],
+    ["outro", "Outro", "Outros"]
+  ];
+  var NOME_CATEGORIA = Object.fromEntries(CATEGORIAS.map(([k, um]) => [k, um]));
+  var GRUPO_CATEGORIA = Object.fromEntries(CATEGORIAS.map(([k, , varios]) => [k, varios]));
+  var REGRAS = [
+    ["contrato", /contrato|honorario/],
+    ["procuracao", /procura/],
+    ["termo", /\btermo|renuncia|represent/],
+    ["declaracao", /declara|hipossufic/],
+    ["laudo", /laudo|atestado|receita|exame|medic|prontuario|\bcid\b|ressonancia|tomografia|raio.?x|ultrasson|eletroneuro|ecografia/],
+    ["documento_pessoal", /\brg\b|\bcpf\b|\bcnh\b|identidade|certidao|nascimento|casamento|obito|titulo de eleitor|ctps|carteira de trabalho|documentos? pesso|reservista/],
+    ["inss", /cnis|inss|indeferi|carta de concess|requerimento|protocolo|\bppp\b|perfil profissiog|beneficio|exigencia|extrato previd|cadunico|cad.?unico|\bnis\b/],
+    ["processo", /processo|peticao|inicial|sentenca|despacho|decisao|recurso|acordao|intimacao|contestacao|replica|quesito/],
+    ["comprovante", /comprovante|resid|endereco|conta de (luz|agua|energia)|fatura|extrato|holerite|contracheque|recibo|boleto|pix/]
+  ];
+  function categoriaPeloNome(nome) {
+    const n = semAcento(nome).replace(/[_-]/g, " ");
+    for (const [cat, rx] of REGRAS) if (rx.test(n)) return cat;
+    return "outro";
+  }
+  var LIMITE = 20 * 1024 * 1024;
+  var LIMITE_DEMO = 1.5 * 1024 * 1024;
+  var LIMITE_DEMO_TOTAL = 3 * 1024 * 1024;
+  var MIMES = { "application/pdf": "pdf", "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "image/heic": "heic", "image/heif": "heif" };
+  var POR_EXT = { pdf: "application/pdf", jpg: "image/jpeg", jpeg: "image/jpeg", png: "image/png", webp: "image/webp", heic: "image/heic", heif: "image/heif" };
+  var ACEITA = ".pdf,.jpg,.jpeg,.png,.webp,.heic,.heif,application/pdf,image/jpeg,image/png,image/webp,image/heic,image/heif";
+  function tipoDoArquivo(nome, tipo) {
+    const t = String(tipo || "").toLowerCase().split(";")[0].trim();
+    if (MIMES[t]) return t;
+    const ext = String(nome || "").toLowerCase().split(".").pop();
+    return POR_EXT[ext] || null;
+  }
+  function validarArquivo(nome, tipo, tamanho, limite = LIMITE) {
+    if (!tipoDoArquivo(nome, tipo)) return `"${nome}" n\xE3o \xE9 PDF nem foto (JPG, PNG, WEBP ou HEIC).`;
+    if (!tamanho) return `"${nome}" est\xE1 vazio.`;
+    if (tamanho > limite) return `"${nome}" passa de ${String(Math.round(limite / 104857.6) / 10).replace(".", ",")} MB.`;
+    return null;
+  }
+  function caminhoNovo(clienteId, nome, tipo, aleatorio = Math.random().toString(36).slice(2, 10), agora = /* @__PURE__ */ new Date()) {
+    const ext = MIMES[tipoDoArquivo(nome, tipo)] || "pdf";
+    const base = semAcento(String(nome || "arquivo").replace(/\.[^.]*$/, "")).replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 60) || "arquivo";
+    const dia = agora.toISOString().slice(0, 10).replace(/-/g, "");
+    return `${clienteId}/${dia}-${aleatorio.replace(/[^a-z0-9]/gi, "").slice(0, 12)}-${base}.${ext}`;
+  }
+  var nomeLimpo = (nome) => String(nome || "").split(/[\\/]/).pop().replace(/\s+/g, " ").trim().slice(0, 200) || "Arquivo";
+  var tamanhoBR = (n) => !n ? "" : n >= 1048576 ? (n / 1048576).toFixed(1).replace(".", ",") + " MB" : Math.max(1, Math.round(n / 1024)) + " KB";
+  function agrupar(lista2) {
+    return CATEGORIAS.map(([k, , rot]) => ({ categoria: k, rotulo: rot, itens: lista2.filter((a) => (NOME_CATEGORIA[a.categoria] ? a.categoria : "outro") === k).sort((a, b) => String(b.criado_em).localeCompare(String(a.criado_em))) })).filter((g) => g.itens.length);
+  }
+  function filtrar(lista2, termo, rotuloCaso = () => "") {
+    if (!String(termo || "").trim()) return lista2;
+    return lista2.filter((a) => combina(termo, a.nome, NOME_CATEGORIA[a.categoria], rotuloCaso(a.caso_id)));
+  }
+  var zapGuardavel = (m) => !!m && !!m.arquivo && ["documento", "imagem"].includes(m.tipo) && !!tipoDoArquivo(m.arquivo_nome || m.arquivo, m.mime);
+  var SEXO = [["feminino", "Feminino"], ["masculino", "Masculino"]];
+  var ESTADO_CIVIL = { solteiro: ["Solteiro", "Solteira"], casado: ["Casado", "Casada"], uniao_estavel: ["Em uni\xE3o est\xE1vel", "Em uni\xE3o est\xE1vel"], divorciado: ["Divorciado", "Divorciada"], separado: ["Separado", "Separada"], viuvo: ["Vi\xFAvo", "Vi\xFAva"] };
+  var estadoCivilBR = (v, sexo) => ESTADO_CIVIL[v] ? ESTADO_CIVIL[v][sexo === "feminino" ? 1 : 0] : "";
+  var ROTULO = { nome_mae: "M\xE3e", nome_pai: "Pai", sexo: "Sexo", estado_civil: "Estado civil", rg: "RG", nit: "NIT, PIS ou NIS", profissao: "Profiss\xE3o", endereco: "Endere\xE7o", cep: "CEP", uf: "UF", nacionalidade: "Nacionalidade", cpf: "CPF", nascimento: "Nascimento", cidade: "Cidade" };
+  var SENSIVEIS = ["cpf", "rg", "nit"];
+  var CAMPOS_FORM = [
+    { k: "nome_mae", l: "Nome da m\xE3e", largo: true },
+    { k: "nome_pai", l: "Nome do pai", largo: true },
+    { k: "sexo", l: "Sexo", t: "select", op: [["", "N\xE3o informado"], ...SEXO] },
+    { k: "estado_civil", l: "Estado civil", t: "select", op: [["", "N\xE3o informado"], ...Object.entries(ESTADO_CIVIL).map(([k, v]) => [k, v[0] === v[1] ? v[0] : `${v[0]} ou ${v[1].toLowerCase()}`])] },
+    { k: "nacionalidade", l: "Nacionalidade", ph: "Brasileira" },
+    { k: "rg", l: "RG", ph: "N\xFAmero, \xF3rg\xE3o e UF", max: 60 },
+    { k: "nit", l: "NIT, PIS ou NIS", max: 30 },
+    { k: "endereco", l: "Endere\xE7o", ph: "Rua, n\xFAmero, bairro", largo: true, max: 300 },
+    { k: "cep", l: "CEP", ph: "44000-000", max: 9 },
+    { k: "uf", l: "UF", ph: "BA", max: 2 }
+  ];
+  function normalizarPessoais(o) {
+    const d = { ...o };
+    if (d.cep) {
+      const n = String(d.cep).replace(/\D/g, "");
+      if (n.length !== 8) throw new Error("O CEP tem 8 n\xFAmeros. Confira o CEP.");
+      d.cep = n.slice(0, 5) + "-" + n.slice(5);
+    }
+    if (d.uf) {
+      d.uf = semAcento(d.uf).toUpperCase();
+      if (!/^[A-Z]{2}$/.test(d.uf)) throw new Error("Escreva a UF com duas letras, por exemplo BA.");
+    }
+    if (d.nit) {
+      const n = String(d.nit).replace(/\D/g, "");
+      if (n.length !== 11) throw new Error("O NIT, PIS ou NIS tem 11 n\xFAmeros. Confira o n\xFAmero.");
+    }
+    return d;
+  }
+  var mascararRG = (rg) => rg ? String(rg).replace(/\d(?=(?:\D*\d){2})/g, "\u2022") : "";
+  var mascararNIT = (nit) => {
+    const n = String(nit || "").replace(/\D/g, "");
+    return n.length === 11 ? `***.${n.slice(3, 8)}.**-*` : nit ? "***" : "";
+  };
+  var formatarNIT = (nit) => {
+    const n = String(nit || "").replace(/\D/g, "");
+    return n.length === 11 ? `${n.slice(0, 3)}.${n.slice(3, 8)}.${n.slice(8, 10)}-${n.slice(10)}` : String(nit || "");
+  };
+  function textoOrigem(o) {
+    if (!o) return "";
+    const em = o.em ? dataBR(String(o.em).slice(0, 10)).slice(0, 5) : "";
+    const f = o.fonte && !/^(outro|documento)$/i.test(o.fonte) ? o.fonte : "";
+    return `lido ${f ? "de " + artigo(f) + f : "de um documento"}${em ? " em " + em : ""}`.replace("de o ", "do ").replace("de a ", "da ");
+  }
+  var artigo = (f) => /^(procura|declara|certid|carteira|CNH|ficha)/i.test(f) ? "a " : "o ";
+  var conflitosAbertos = (c) => (Array.isArray(c?.dados_conflitos) ? c.dados_conflitos : []).filter((x) => x && !x.descartado && ROTULO[x.campo]);
+  function valorMostrado(campo, valor, sexo) {
+    if (valor == null || valor === "") return "";
+    if (campo === "sexo") return valor === "feminino" ? "Feminino" : valor === "masculino" ? "Masculino" : String(valor);
+    if (campo === "estado_civil") return estadoCivilBR(valor, sexo) || String(valor);
+    if (campo === "nascimento") return dataBR(String(valor).slice(0, 10));
+    return String(valor);
+  }
+  function mascarado(campo, valor) {
+    if (campo === "rg") return mascararRG(valor);
+    if (campo === "nit") return mascararNIT(valor);
+    if (campo === "cpf") {
+      const n = String(valor || "").replace(/\D/g, "");
+      return n.length === 11 ? `***.${n.slice(3, 6)}.${n.slice(6, 9)}-**` : "***";
+    }
+    return valor;
+  }
+  function pdfFicticio(texto) {
+    const t = String(texto).replace(/[()\\]/g, "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").slice(0, 80);
+    const objs = [
+      "<< /Type /Catalog /Pages 2 0 R >>",
+      "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+      "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>",
+      null,
+      "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>"
+    ];
+    const conteudo = `BT /F1 18 Tf 60 760 Td (${t}) Tj 0 -30 Td /F1 11 Tf (Documento ficticio da demonstracao do Painel Silva & Santos.) Tj ET`;
+    objs[3] = `<< /Length ${conteudo.length} >>
+stream
+${conteudo}
+endstream`;
+    let s = "%PDF-1.4\n";
+    const offs = [];
+    objs.forEach((o, i) => {
+      offs.push(s.length);
+      s += `${i + 1} 0 obj
+${o}
+endobj
+`;
+    });
+    const xref = s.length;
+    s += `xref
+0 ${objs.length + 1}
+0000000000 65535 f 
+` + offs.map((o) => String(o).padStart(10, "0") + " 00000 n \n").join("");
+    s += `trailer
+<< /Size ${objs.length + 1} /Root 1 0 R >>
+startxref
+${xref}
+%%EOF
+`;
+    return s;
+  }
+
   // js/dados.js
-  var TABELAS = ["clientes", "casos", "prazos", "documentos", "honorarios", "andamentos", "publicacoes", "integracoes", "radar_itens", "radar_acoes", "whatsapp_msgs", "whatsapp_saida"];
+  var TABELAS = ["clientes", "casos", "prazos", "documentos", "honorarios", "andamentos", "publicacoes", "integracoes", "radar_itens", "radar_acoes", "whatsapp_msgs", "whatsapp_saida", "modelos", "modelos_ajustes", "arquivos"];
   var modo = SUPABASE_URL && SUPABASE_ANON_KEY ? "supabase" : "demo";
   var sb = null;
   if (modo === "supabase") {
@@ -750,6 +1143,12 @@
     if (/row-level security|permission denied/i.test(m)) return "Voc\xEA n\xE3o tem permiss\xE3o para isso. Pe\xE7a a outro s\xF3cio para conferir o seu acesso em Configura\xE7\xE3o.";
     if (/violates foreign key.*casos/i.test(m)) return "Este cliente tem casos. Encerre ou apague os casos antes.";
     if (/Failed to fetch|NetworkError/i.test(m)) return "Sem conex\xE3o com o servidor. Confira a internet e tente de novo.";
+    if (/modelos_link_key|duplicate key.*\(link\)/i.test(m)) return "Este link j\xE1 est\xE1 cadastrado em outro modelo.";
+    if (/violates foreign key.*arquivos/i.test(m)) return "Este cliente tem documentos anexados. Apague os documentos antes.";
+    if (/arquivos_origem_unica|duplicate key.*origem/i.test(m)) return "Este arquivo j\xE1 est\xE1 guardado nos documentos do cliente.";
+    if (/resource already exists|Duplicate/i.test(m)) return "J\xE1 existe um arquivo com esse nome. Tente de novo.";
+    if (/maximum allowed size|Payload too large|entity too large/i.test(m)) return "O arquivo passa de 20 MB.";
+    if (/mime type .* not supported|invalid_mime_type/i.test(m)) return "Tipo de arquivo n\xE3o aceito. Use PDF ou foto (JPG, PNG, WEBP ou HEIC).";
     return m || "Erro desconhecido.";
   };
   var falha = (e) => {
@@ -793,6 +1192,30 @@
     ];
     return { membros: MEMBROS_DEMO, clientes: cli, casos, prazos, documentos: docs, honorarios: hon, andamentos: and, publicacoes: [], config: {}, usuario: null };
   }
+  function arquivosDemo(db) {
+    const c = db.clientes[0];
+    if (!c) return;
+    const k = db.casos.find((x) => x.cliente_id === c.id), item = db.documentos.find((d) => k && d.caso_id === k.id && /^Contrato e procura/.test(d.nome));
+    const hoje = hojeISO(), quando = (d) => somarDias(hoje, d) + "T13:00:00.000Z";
+    const novo = (categoria, nome, texto, extra = {}) => {
+      const conteudo = pdfFicticio(texto), id = novoId(), caminho = caminhoNovo(c.id, nome, "application/pdf", id.slice(0, 8));
+      db.arquivos_conteudo[caminho] = "data:application/pdf;base64," + btoa(conteudo);
+      const a = { id, cliente_id: c.id, caso_id: null, documento_id: null, categoria, nome, caminho, mime: "application/pdf", tamanho: conteudo.length, origem: "painel", origem_ref: null, enviado_por: "m-b", criado_em: quando(-11), ...extra };
+      db.arquivos.push(a);
+      return a;
+    };
+    const ct = novo("contrato", "Contrato de honor\xE1rios assinado.pdf", "Contrato de honorarios (exemplo)", { caso_id: k?.id || null, documento_id: item?.id || null });
+    const pr = novo("procuracao", "Procura\xE7\xE3o assinada.pdf", "Procuracao (exemplo)", { caso_id: k?.id || null, origem: "drive", origem_ref: "demo-drive-1", enviado_por: null, criado_em: quando(-30) });
+    const rg = novo("documento_pessoal", "RG da cliente.pdf", "RG (exemplo)", { origem: "drive", origem_ref: "demo-drive-2", enviado_por: null, criado_em: quando(-30) });
+    Object.assign(c, {
+      nome_mae: "Joana Exemplo da Silva",
+      sexo: "feminino",
+      nacionalidade: "Brasileira",
+      uf: "BA",
+      dados_origem: { nome_mae: { arquivo_id: rg.id, fonte: "RG", em: hoje }, sexo: { arquivo_id: pr.id, fonte: "procura\xE7\xE3o", em: hoje }, nacionalidade: { arquivo_id: pr.id, fonte: "procura\xE7\xE3o", em: hoje }, uf: { arquivo_id: ct.id, fonte: "contrato", em: hoje } },
+      dados_conflitos: [{ campo: "estado_civil", tipo: "documentos", em: hoje, valores: [{ valor: "casado", arquivo_id: ct.id, fonte: "contrato" }, { valor: "solteiro", arquivo_id: pr.id, fonte: "procura\xE7\xE3o" }] }]
+    });
+  }
   var radarDemo = () => AMOSTRA_DEMO.map((x, i) => ({ ...x, id: novoId(), estado: "novo", origem: "amostra", criado_em: new Date(Date.now() - i * 6e4).toISOString() }));
   function zapDemo(clis) {
     const c = clis[0], c2 = clis[1], min = (m2) => new Date(Date.now() - m2 * 6e4).toISOString(), out = [];
@@ -823,6 +1246,17 @@
     if (!db.zap_semeado && db.clientes?.length) {
       db.whatsapp_msgs = zapDemo(db.clientes);
       db.zap_semeado = true;
+    }
+    db.arquivos_conteudo || (db.arquivos_conteudo = {});
+    if (!db.arquivos_semeado && db.clientes?.length) {
+      arquivosDemo(db);
+      db.arquivos_semeado = true;
+    }
+    if (!db.modelos_semeado) {
+      const s = semearModelosDemo(db.radar_itens, novoId);
+      db.modelos = s.modelos;
+      db.modelos_ajustes = s.ajustes;
+      db.modelos_semeado = true;
     }
     db.robos || (db.robos = robosDemo());
     return db;
@@ -924,16 +1358,127 @@
     for (const x of [m, s]) if (x.error) falha(x.error);
     return { novas: m.data, whatsapp_saida: s.data, robos: r.error ? [] : r.data };
   }
-  async function linkArquivo(caminho) {
-    if (modo === "demo") return null;
-    const { data, error } = await sb.storage.from("whatsapp").createSignedUrl(caminho, 600);
+  async function linkArquivo(caminho, bucket = "whatsapp", baixarComo = null) {
+    if (modo === "demo") {
+      if (bucket !== "arquivos") return null;
+      const url = lerDemo().arquivos_conteudo[caminho];
+      if (!url) throw new Error("Arquivo n\xE3o encontrado.");
+      const bin = atob(url.split(",")[1]), u8 = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+      return URL.createObjectURL(new Blob([u8], { type: url.slice(5, url.indexOf(";")) }));
+    }
+    const { data, error } = await sb.storage.from(bucket).createSignedUrl(caminho, 600, baixarComo ? { download: baixarComo } : void 0);
     if (error) falha(error);
     return data.signedUrl;
+  }
+  var lerComoDataURL = (f) => new Promise((ok, erro) => {
+    const r = new FileReader();
+    r.onload = () => ok(r.result);
+    r.onerror = () => erro(new Error("N\xE3o consegui ler o arquivo."));
+    r.readAsDataURL(f);
+  });
+  async function enviarArquivo({ cliente_id, caso_id = null, documento_id = null, categoria, nome, arquivo }, aoProgresso = () => {
+  }) {
+    const mime = tipoDoArquivo(arquivo.name, arquivo.type);
+    if (!mime) throw new Error("Tipo de arquivo n\xE3o aceito. Use PDF ou foto (JPG, PNG, WEBP ou HEIC).");
+    const caminho = caminhoNovo(cliente_id, arquivo.name, mime), linha = { cliente_id, caso_id, documento_id, categoria, nome: nomeLimpo(nome || arquivo.name), caminho, mime, tamanho: arquivo.size, origem: "painel" };
+    if (modo === "demo") {
+      if (arquivo.size > LIMITE_DEMO) throw new Error("Na demonstra\xE7\xE3o o limite \xE9 de 1,5 MB por arquivo (no painel de verdade, 20 MB).");
+      const db = lerDemo(), usado = Object.values(db.arquivos_conteudo).reduce((n, u) => n + u.length * 0.75, 0);
+      if (usado + arquivo.size > LIMITE_DEMO_TOTAL) throw new Error("A demonstra\xE7\xE3o guarda at\xE9 3 MB neste navegador. Apague um arquivo antes.");
+      aoProgresso(0.5);
+      const url = await lerComoDataURL(arquivo);
+      aoProgresso(1);
+      return gravarDemoArquivo(db, linha, "data:" + mime + ";base64," + url.split(",")[1]);
+    }
+    const { data: ses } = await sb.auth.getSession();
+    if (!ses?.session) throw new Error("Sua sess\xE3o terminou. Entre de novo.");
+    await new Promise((ok, erro) => {
+      const x = new XMLHttpRequest();
+      x.open("POST", `${SUPABASE_URL}/storage/v1/object/arquivos/${caminho.split("/").map(encodeURIComponent).join("/")}`);
+      x.setRequestHeader("Authorization", "Bearer " + ses.session.access_token);
+      x.setRequestHeader("apikey", SUPABASE_ANON_KEY);
+      x.setRequestHeader("x-upsert", "false");
+      x.setRequestHeader("Content-Type", mime);
+      x.setRequestHeader("cache-control", "max-age=3600");
+      x.upload.onprogress = (e) => {
+        if (e.lengthComputable) aoProgresso(e.loaded / e.total);
+      };
+      x.onload = () => {
+        if (x.status >= 200 && x.status < 300) return ok();
+        let m = x.responseText;
+        try {
+          const j = JSON.parse(m);
+          m = j.message || j.error || m;
+        } catch {
+        }
+        erro(new Error(traduz(x.status === 413 ? "Payload too large" : m)));
+      };
+      x.onerror = () => erro(new Error(traduz("Failed to fetch")));
+      x.send(arquivo);
+    });
+    const { data, error } = await sb.from("arquivos").insert(linha).select().single();
+    if (error) {
+      await sb.storage.from("arquivos").remove([caminho]);
+      falha(error);
+    }
+    return data;
+  }
+  function gravarDemoArquivo(db, linha, dataURL) {
+    const a = { ...linha, id: novoId(), origem_ref: linha.origem_ref || null, enviado_por: db.usuario, criado_em: (/* @__PURE__ */ new Date()).toISOString() };
+    if (a.origem_ref && db.arquivos.some((x) => x.origem === a.origem && x.origem_ref === a.origem_ref)) throw new Error(traduz("arquivos_origem_unica"));
+    if (a.documento_id) {
+      const d = db.documentos.find((x) => x.id === a.documento_id);
+      if (d) {
+        a.caso_id || (a.caso_id = d.caso_id);
+        if (!d.recebido) {
+          d.recebido = true;
+          d.recebido_em = hojeISO();
+        }
+      }
+    }
+    db.arquivos_conteudo[a.caminho] = dataURL;
+    db.arquivos.push(a);
+    gravarDemo(db);
+    return a;
+  }
+  async function apagarArquivo(a) {
+    if (modo === "demo") {
+      const db = lerDemo();
+      db.arquivos = db.arquivos.filter((x) => x.id !== a.id);
+      delete db.arquivos_conteudo[a.caminho];
+      gravarDemo(db);
+      return;
+    }
+    const { data, error } = await sb.from("arquivos").delete().eq("id", a.id).select();
+    if (error) falha(error);
+    if (!data || !data.length) throw new Error(traduz("row-level security"));
+    const r = await sb.storage.from("arquivos").remove([a.caminho]);
+    if (r.error) console.warn("arquivo ficou na pasta:", r.error.message);
+  }
+  async function guardarDoZap(m, categoria, nome) {
+    const mime = tipoDoArquivo(m.arquivo_nome || m.arquivo, m.mime);
+    if (!mime) throw new Error("Este tipo de arquivo n\xE3o vai para os documentos. S\xF3 PDF e foto.");
+    const caminho = caminhoNovo(m.cliente_id, m.arquivo_nome || m.arquivo, mime);
+    const linha = { cliente_id: m.cliente_id, categoria, nome: nomeLimpo(nome || m.arquivo_nome || "Arquivo do WhatsApp"), caminho, mime, tamanho: m.tamanho || 1, origem: "whatsapp", origem_ref: m.wa_id };
+    if (modo === "demo") {
+      const db = lerDemo(), conteudo = pdfFicticio("Arquivo do WhatsApp (exemplo)");
+      return gravarDemoArquivo(db, { ...linha, mime: "application/pdf", caminho: caminhoNovo(m.cliente_id, m.arquivo_nome || "arquivo", "application/pdf"), tamanho: conteudo.length }, "data:application/pdf;base64," + btoa(conteudo));
+    }
+    const { error: ec } = await sb.storage.from("whatsapp").copy(m.arquivo, caminho, { destinationBucket: "arquivos" });
+    if (ec) falha(ec);
+    const { data, error } = await sb.from("arquivos").insert(linha).select().single();
+    if (error) {
+      await sb.storage.from("arquivos").remove([caminho]);
+      falha(error);
+    }
+    return data;
   }
   var LIMPA = (obj) => Object.fromEntries(Object.entries(obj).filter(([k]) => !["id", "criado_em", "criado_por", "atualizado_em", "autor"].includes(k)));
   async function inserir(tabela, obj) {
     if (!TABELAS.includes(tabela)) throw new Error("tabela inv\xE1lida");
     if (modo === "demo") {
+      if (tabela === "modelos_ajustes") throw new Error(traduz("row-level security"));
       const db = lerDemo();
       const linha = { ...LIMPA(obj), id: novoId(), criado_em: (/* @__PURE__ */ new Date()).toISOString(), criado_por: db.usuario };
       if (tabela === "andamentos") {
@@ -969,9 +1514,32 @@
       const db = lerDemo();
       const i = db[tabela].findIndex((x) => x.id === id);
       if (i < 0) throw new Error("registro n\xE3o encontrado");
-      db[tabela][i] = { ...db[tabela][i], ...LIMPA(patch), atualizado_em: (/* @__PURE__ */ new Date()).toISOString() };
+      if (tabela === "modelos_ajustes") {
+        const e = patch.estado;
+        if (!["sugerido", "ajustado", "descartado"].includes(e)) throw new Error(traduz("row-level security"));
+        patch = { estado: e, decidido_por: e === "sugerido" ? null : db.usuario, decidido_em: e === "sugerido" ? null : (/* @__PURE__ */ new Date()).toISOString() };
+      }
+      const antes = db[tabela][i];
+      if (tabela === "arquivos") patch = Object.fromEntries(Object.entries(patch).filter(([k]) => ["nome", "categoria", "caso_id", "documento_id"].includes(k)));
+      db[tabela][i] = { ...antes, ...LIMPA(patch), atualizado_em: (/* @__PURE__ */ new Date()).toISOString() };
+      const novo = db[tabela][i];
+      if (tabela === "arquivos" && novo.documento_id && novo.documento_id !== antes.documento_id) {
+        const d = db.documentos.find((x) => x.id === novo.documento_id);
+        if (d) {
+          novo.caso_id || (novo.caso_id = d.caso_id);
+          if (!d.recebido) {
+            d.recebido = true;
+            d.recebido_em = hojeISO();
+          }
+        }
+      }
+      if (tabela === "clientes") {
+        const mudou = (k) => (novo[k] ?? null) !== (antes[k] ?? null);
+        if (!("dados_origem" in patch) && antes.dados_origem) novo.dados_origem = Object.fromEntries(Object.entries(antes.dados_origem).filter(([k]) => !mudou(k)));
+        if (!("dados_conflitos" in patch) && Array.isArray(antes.dados_conflitos)) novo.dados_conflitos = antes.dados_conflitos.filter((x) => !mudou(x.campo));
+      }
       gravarDemo(db);
-      return db[tabela][i];
+      return novo;
     }
     const { data, error } = await sb.from(tabela).update(LIMPA(patch)).eq("id", id).select().single();
     if (error) falha(error);
@@ -984,6 +1552,16 @@
       const papel = MEMBROS_DEMO.find((m) => m.user_id === db.usuario)?.papel;
       if (papel !== "admin" && !["documentos", "andamentos", "radar_acoes"].includes(tabela)) throw new Error(traduz("row-level security"));
       if (tabela === "clientes" && db.casos.some((c) => c.cliente_id === id)) throw new Error(traduz("violates foreign key casos"));
+      if (tabela === "clientes" && db.arquivos.some((a) => a.cliente_id === id)) throw new Error(traduz("violates foreign key arquivos"));
+      if (tabela === "casos") {
+        for (const a of db.arquivos) if (a.caso_id === id) {
+          a.caso_id = null;
+          a.documento_id = null;
+        }
+      }
+      if (tabela === "documentos") {
+        for (const a of db.arquivos) if (a.documento_id === id) a.documento_id = null;
+      }
       db[tabela] = db[tabela].filter((x) => x.id !== id);
       if (tabela === "casos") for (const t of ["prazos", "documentos", "honorarios", "andamentos"]) db[t] = db[t].filter((x) => x.caso_id !== id);
       gravarDemo(db);
@@ -1035,6 +1613,592 @@
     if (!data.length) throw new Error(traduz("row-level security"));
   }
 
+  // js/tela-modelos.js
+  function telaModelos(U) {
+    const { h: h2, moldura: moldura2, cabecalho: cabecalho2, formulario: formulario2, confirma: confirma2, tenta: tenta2, recarregar: recarregar2, E: E2, D, R, RD, LINK_EXT: LINK_EXT2, nomeMembro: nomeMembro2, pNaoAchei: pNaoAchei2 } = U;
+    const FM = { inativos: false, busca: "" };
+    const dados = () => ({ modelos: E2.dados.modelos || [], ajustes: E2.dados.modelos_ajustes || [], itens: E2.dados.radar_itens || [] });
+    const sugeridos = () => contarSugeridos(dados().ajustes.filter((a) => dados().modelos.some((m) => m.id === a.modelo_id)));
+    const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
+    const linkDrive = (m, rotulo = "Abrir no Drive") => h2("a", { class: "bt linha pq", href: m.link, ...LINK_EXT2, "aria-label": `${rotulo}: ${m.nome}` }, rotulo);
+    async function decidir(a, estado) {
+      const nome = a.modelo.nome;
+      if (estado === "ajustado" && !await confirma2(`Marcar o modelo "${nome}" como ajustado? Fa\xE7a isso s\xF3 depois de mudar o arquivo no Drive: o painel n\xE3o altera o modelo.`, "Marcar como ajustado")) return;
+      if (estado === "descartado" && !await confirma2(`Descartar a sugest\xE3o para o modelo "${nome}"? Ela sai da lista e fica no hist\xF3rico, com o seu nome.`, "Descartar")) return;
+      await tenta2(() => D.alterar("modelos_ajustes", a.id, { estado }), estado === "ajustado" ? "Marcado como ajustado." : estado === "descartado" ? "Sugest\xE3o descartada." : "Sugest\xE3o de volta para a lista.");
+      await recarregar2();
+      U.rotear();
+    }
+    function cartaoAjuste(a) {
+      const i = a.item;
+      return h2(
+        "article",
+        { class: "cartao ajuste", "data-id": a.id },
+        h2(
+          "div",
+          { class: "selos" },
+          h2("span", { class: "selo atencao" }, "Ajuste sugerido"),
+          i ? h2("span", { class: "selo fase" }, RD.SITUACOES[i.situacao] || i.situacao) : null,
+          a.modelo.ativo === false ? h2("span", { class: "selo cinza" }, "Modelo desativado") : null,
+          h2("span", { class: "s data-item" }, "Sugerido " + R.dataBR(String(a.criado_em).slice(0, 10)))
+        ),
+        h2("h3", {}, a.modelo.nome),
+        h2("p", { class: "s" }, [a.modelo.pasta, a.modelo.tipo_peca].filter(Boolean).join(" \xB7 ")),
+        i ? h2("p", { class: "liga-radar" }, "Novidade do radar: ", h2("a", { href: "#/radar/" + i.id }, i.titulo)) : null,
+        h2(
+          "div",
+          { class: "partes duas" },
+          h2("div", { class: "parte" }, h2("h4", {}, "Trecho do modelo"), h2("p", {}, a.trecho)),
+          h2("div", { class: "parte" }, h2("h4", {}, "O que mudar"), h2("p", {}, a.sugestao))
+        ),
+        h2(
+          "div",
+          { class: "acoes" },
+          h2("button", { class: "bt ouro pq", type: "button", "aria-label": `Marcar como ajustado: ${a.modelo.nome}`, onclick: () => decidir(a, "ajustado") }, "Marcar como ajustado"),
+          h2("button", { class: "bt linha pq", type: "button", "aria-label": `Descartar: ${a.modelo.nome}`, onclick: () => decidir(a, "descartado") }, "Descartar"),
+          linkDrive(a.modelo),
+          /^https:\/\//.test(a.fonte_url) ? h2("a", { class: "bt linha pq", href: a.fonte_url, ...LINK_EXT2 }, i?.confianca === "secundaria" ? "Abrir fonte" : "Abrir fonte oficial") : null
+        )
+      );
+    }
+    function editarModelo(m) {
+      const { modelos } = dados();
+      formulario2(m ? "Editar modelo" : "Cadastrar modelo", [
+        { k: "nome", l: "Nome do modelo", req: true, largo: true, max: 200, ph: "Requerimento de sal\xE1rio-maternidade" },
+        { k: "link", l: "Link no Google Drive (come\xE7a com https://drive.google.com ou https://docs.google.com)", t: "url", req: true, largo: true, max: 600 },
+        { k: "pasta", l: "Pasta no Drive", max: 200, ph: "MODELOS DOS REQUERIMENTOS ADMINISTRATIVOS" },
+        { k: "tipo_peca", l: "Tipo de pe\xE7a", max: 80, ph: "requerimento administrativo" },
+        { k: "area", l: "\xC1rea", t: "select", req: true, op: RD.AREAS.map((x) => [x, x]) },
+        { k: "fundamentos", l: "Fundamentos que o modelo usa (um por linha)", t: "textarea", max: 4e3, ajuda: "Ex.: Lei 8.213/1991 art. 71. O radar usa esta lista para achar novidades que tocam o modelo." },
+        { k: "tese", l: "Tese principal (opcional)", t: "textarea", max: 600 },
+        { k: "ativo", l: "Modelo em uso (desmarque para desativar)", t: "check" }
+      ], m ? { ...m, fundamentos: (m.fundamentos || []).join("\n") } : { area: "Previdenci\xE1rio", ativo: true }, async (o) => {
+        if (!linkModeloValido(o.link)) throw new Error("Cole o link do Drive: ele come\xE7a com https://drive.google.com ou https://docs.google.com.");
+        if (modelos.some((x) => x.link === o.link.trim() && x.id !== m?.id)) throw new Error("Este link j\xE1 est\xE1 cadastrado em outro modelo.");
+        const reg = { nome: o.nome, link: o.link.trim(), pasta: o.pasta || null, tipo_peca: o.tipo_peca || null, area: o.area, fundamentos: lerFundamentos(o.fundamentos), tese: o.tese || null, ativo: !!o.ativo };
+        if (m) await D.alterar("modelos", m.id, reg);
+        else await D.inserir("modelos", reg);
+        await recarregar2();
+        U.rotear();
+        U.aviso(m ? reg.ativo || m.ativo === false ? "Modelo salvo." : "Modelo desativado. O radar deixa de conferir este modelo." : "Modelo cadastrado.");
+      }, { botao: m ? "Salvar" : "Cadastrar" });
+    }
+    function catalogo() {
+      const { modelos, ajustes } = dados();
+      const inativos = modelos.filter((m) => m.ativo === false).length;
+      const grupos = agruparModelos(modelos, { inativos: FM.inativos });
+      const lis = [];
+      const blocos = grupos.map((g) => {
+        const itens = g.itens.map((m) => {
+          const n = contarSugeridos(ajustes, m.id);
+          const li = h2(
+            "li",
+            {},
+            h2(
+              "div",
+              { class: "cresce" },
+              h2("span", { class: "t" }, m.nome),
+              h2("div", { class: "s" }, [m.tipo_peca, m.area !== "Previdenci\xE1rio" ? m.area : null].filter(Boolean).join(" \xB7 ") || "Sem tipo"),
+              (m.fundamentos || []).length ? h2("div", { class: "fundamentos" }, m.fundamentos.map((f) => h2("span", { class: "fund" }, f))) : h2("div", { class: "s" }, "Sem fundamento numerado: o radar confere s\xF3 pelo assunto.")
+            ),
+            n ? h2("span", { class: "selo atencao" }, plural(n, "ajuste sugerido", "ajustes sugeridos")) : null,
+            m.ativo === false ? h2("span", { class: "selo cinza" }, "Desativado") : null,
+            h2("div", { class: "acoes" }, linkDrive(m), h2("button", { class: "bt linha pq", type: "button", "aria-label": "Editar: " + m.nome, onclick: () => editarModelo(m) }, "Editar"))
+          );
+          li.dataset.busca = [m.nome, m.pasta, m.tipo_peca, ...m.fundamentos || []].join(" ");
+          lis.push(li);
+          return li;
+        });
+        const sec2 = h2("div", { class: "grupo-modelos" }, h2("h3", { class: "bloco-tit" }, g.pasta + " (" + g.itens.length + ")"), h2("ul", { class: "lista" }, itens));
+        sec2._lis = itens;
+        return sec2;
+      });
+      const vazioBusca = h2("p", { class: "vazio", hidden: true }, "Nenhum modelo com essa busca.");
+      const filtrar2 = () => {
+        for (const li of lis) li.hidden = !!FM.busca && !R.combina(FM.busca, li.dataset.busca);
+        for (const b of blocos) b.hidden = b._lis.every((li) => li.hidden);
+        vazioBusca.hidden = !lis.length || lis.some((li) => !li.hidden);
+      };
+      const busca = h2("input", { type: "search", "aria-label": "Buscar modelo", placeholder: "Buscar por nome, pasta ou lei", value: FM.busca, autocomplete: "off" });
+      busca.addEventListener("input", () => {
+        FM.busca = busca.value.trim();
+        filtrar2();
+      });
+      const sec = h2(
+        "section",
+        { class: "cartao bloco", id: "catalogo" },
+        h2("header", {}, h2("h2", {}, `Cat\xE1logo (${modelos.filter((m) => m.ativo !== false).length} em uso)`), h2("button", { class: "bt linha pq", type: "button", onclick: () => editarModelo(null) }, "Cadastrar modelo")),
+        h2("div", { class: "filtros" }, busca, inativos ? h2("button", { type: "button", class: "chip", "aria-pressed": String(FM.inativos), onclick: () => {
+          FM.inativos = !FM.inativos;
+          pModelos();
+        } }, `Mostrar desativados (${inativos})`) : null),
+        grupos.length ? blocos : h2("p", { class: "vazio" }, 'Nenhum modelo cadastrado. Use "Cadastrar modelo" e cole o link do Drive.'),
+        vazioBusca
+      );
+      filtrar2();
+      return sec;
+    }
+    function historico() {
+      const { modelos, ajustes, itens } = dados();
+      const feitos = ajustesDecididos(ajustes, modelos, itens);
+      if (!feitos.length) return null;
+      return h2(
+        "details",
+        { class: "cartao bloco historico" },
+        h2("summary", {}, `Hist\xF3rico de decis\xF5es (${feitos.length})`),
+        h2("ul", { class: "lista" }, feitos.slice(0, 50).map((a) => h2(
+          "li",
+          {},
+          h2("span", { class: "selo " + (a.estado === "ajustado" ? "ok" : "cinza") }, ESTADOS_AJUSTE[a.estado]),
+          h2("div", { class: "cresce" }, h2("span", { class: "t" }, a.modelo.nome), h2("div", { class: "s" }, textoDecisao(a, nomeMembro2, R.hojeISO())), h2("div", { class: "s" }, a.sugestao)),
+          h2("button", { class: "bt linha pq", type: "button", "aria-label": "Desfazer: " + a.modelo.nome, onclick: () => decidir(a, "sugerido") }, "Desfazer")
+        )))
+      );
+    }
+    function pModelos() {
+      const { modelos, ajustes, itens } = dados();
+      const pend = ajustesPendentes(ajustes, modelos, itens);
+      moldura2(
+        "#/radar",
+        cabecalho2(
+          "Radar jur\xEDdico",
+          "Modelos do escrit\xF3rio",
+          "Pe\xE7as do Drive e os fundamentos que elas usam. Quando o radar acha tese firmada, lei nova ou novidade de impacto alto que toca um modelo, aparece aqui um ajuste sugerido. O painel nunca altera o arquivo no Drive: um s\xF3cio muda o modelo l\xE1 e marca aqui.",
+          h2("a", { class: "bt linha", href: "#/radar" }, "Novidades do radar")
+        ),
+        h2(
+          "section",
+          { class: "cartao bloco", id: "ajustes", "aria-live": "polite" },
+          h2("header", {}, h2("h2", {}, `Ajustes sugeridos (${pend.length})`)),
+          pend.length ? h2("div", { class: "lista-ajustes" }, pend.map(cartaoAjuste)) : h2("p", { class: "vazio" }, "Nenhum ajuste sugerido agora. O radar confere os modelos toda manh\xE3, depois da coleta.")
+        ),
+        catalogo(),
+        historico(),
+        h2("p", { class: "s bloco" }, "A sugest\xE3o \xE9 triagem, n\xE3o parecer: confira a fonte antes de mudar o modelo. Tema afetado ou em julgamento ainda n\xE3o \xE9 tese.")
+      );
+    }
+    function modelosAfetados(i) {
+      const { modelos, ajustes } = dados();
+      const lst = ajustesDoItem(i.id, ajustes, modelos);
+      if (!lst.length) return null;
+      return h2(
+        "section",
+        { class: "cartao bloco", id: "modelos-afetados" },
+        h2("header", {}, h2("h2", {}, `Modelos afetados (${lst.length})`), h2("a", { class: "bt linha pq", href: "#/modelos" }, "Ver ajustes")),
+        h2("ul", { class: "lista" }, lst.map((a) => h2(
+          "li",
+          {},
+          h2("span", { class: "selo " + (a.estado === "sugerido" ? "atencao" : a.estado === "ajustado" ? "ok" : "cinza") }, ESTADOS_AJUSTE[a.estado]),
+          h2(
+            "div",
+            { class: "cresce" },
+            h2("span", { class: "t" }, a.modelo.nome),
+            h2("div", { class: "s" }, a.trecho + ": " + a.sugestao),
+            a.estado !== "sugerido" ? h2("div", { class: "s" }, textoDecisao(a, nomeMembro2, R.hojeISO())) : null
+          ),
+          linkDrive(a.modelo)
+        )))
+      );
+    }
+    const botaoRadar = () => {
+      const n = sugeridos();
+      return h2("a", { class: "bt linha", href: "#/modelos" }, "Modelos do escrit\xF3rio" + (n ? ` (${n})` : ""));
+    };
+    const rotuloMais = () => {
+      const n = sugeridos();
+      return "Modelos do escrit\xF3rio" + (n ? ` (${plural(n, "ajuste", "ajustes")})` : "");
+    };
+    return { pModelos, modelosAfetados, botaoRadar, rotuloMais, sugeridos, pNaoAchei: pNaoAchei2 };
+  }
+
+  // js/tela-arquivos.js
+  function telaArquivos(U) {
+    const { h: h2, formulario: formulario2, confirma: confirma2, tenta: tenta2, aviso: aviso2, recarregar: recarregar2, E: E2, D, R, nomeMembro: nomeMembro2 } = U;
+    const lista2 = () => E2.dados.arquivos || [];
+    const doCliente = (cid) => lista2().filter((a) => a.cliente_id === cid);
+    const casoDe = (id) => E2.dados.casos.find((k) => k.id === id);
+    const rotuloCaso = (id) => {
+      const k = casoDe(id);
+      return k ? k.tipo || k.area || "Caso" : "";
+    };
+    const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
+    const opCategorias = CATEGORIAS.map(([k, um]) => [k, um]);
+    const quem = (a) => a.origem === "drive" ? "Importado do Drive" : a.origem === "whatsapp" ? "Guardado do WhatsApp" + (a.enviado_por ? " por " + nomeMembro2(a.enviado_por) : "") : a.enviado_por ? "Anexado por " + (nomeMembro2(a.enviado_por) || "s\xF3cio") : "Anexado";
+    const quando = (a) => R.dataBR(String(a.criado_em || "").slice(0, 10));
+    async function abrir(a) {
+      const janela = window.open("", "_blank");
+      try {
+        const url = await D.linkArquivo(a.caminho, "arquivos");
+        if (janela) {
+          janela.opener = null;
+          janela.location.href = url;
+        } else location.href = url;
+      } catch (e) {
+        janela?.close();
+        aviso2("N\xE3o consegui abrir o arquivo: " + (e.message || e), true);
+      }
+    }
+    async function baixar(a) {
+      try {
+        const url = await D.linkArquivo(a.caminho, "arquivos", a.nome);
+        const el = h2("a", { href: url, download: a.nome, class: "oculto" });
+        document.body.append(el);
+        el.click();
+        el.remove();
+      } catch (e) {
+        aviso2("N\xE3o consegui baixar o arquivo: " + (e.message || e), true);
+      }
+    }
+    const porId = (id) => lista2().find((a) => a.id === id);
+    function anexar({ cliente: cliente2, caso_id = "", documento_id = "", arquivos = [] }) {
+      const casos = E2.dados.casos.filter((k) => k.cliente_id === cliente2.id);
+      const escolhidos = [];
+      const dlg = h2("dialog", { "aria-label": "Anexar documentos" });
+      const erro = h2("div", { class: "erro", role: "alert", hidden: true });
+      const listaEl = h2("ul", { class: "escolhidos", "aria-live": "polite" });
+      const barra = h2("progress", { max: 100, value: 0, "aria-label": "Envio dos arquivos", hidden: true });
+      const andamento = h2("p", { class: "s", "aria-live": "polite" });
+      const selCaso = h2("select", { id: "anx-caso", onchange: () => {
+        desenharItens();
+      } }, h2("option", { value: "" }, "Nenhum (s\xF3 na ficha do cliente)"), casos.map((k) => h2("option", { value: k.id, selected: k.id === caso_id }, rotuloCaso(k.id) + (k.status === "encerrado" ? " (encerrado)" : ""))));
+      const selItem = h2("select", { id: "anx-item", onchange: () => {
+        const it = E2.dados.documentos.find((d) => d.id === selItem.value);
+        if (it) {
+          const c = categoriaPeloNome(it.nome);
+          escolhidos.forEach((x) => {
+            if (!x.mexido) x.categoria = c;
+          });
+          desenhar();
+        }
+      } });
+      function desenharItens() {
+        const itens = E2.dados.documentos.filter((d) => d.caso_id === selCaso.value).sort((a, b) => a.ordem - b.ordem);
+        selItem.replaceChildren(h2("option", { value: "" }, itens.length ? "Nenhum" : "Escolha um caso com checklist"), ...itens.map((d) => h2("option", { value: d.id, selected: d.id === documento_id }, d.nome + (d.recebido ? " (recebido)" : ""))));
+        selItem.disabled = !itens.length;
+      }
+      function acrescentar(files) {
+        for (const f of files) {
+          if (escolhidos.length >= 20) {
+            aviso2("Anexe at\xE9 20 arquivos de cada vez.", true);
+            break;
+          }
+          const it = E2.dados.documentos.find((d) => d.id === selItem.value);
+          escolhidos.push({ arquivo: f, categoria: it ? categoriaPeloNome(it.nome) : categoriaPeloNome(f.name), erro: validarArquivo(f.name, f.type, f.size, D.modo === "demo" ? LIMITE_DEMO : LIMITE) });
+        }
+        desenhar();
+      }
+      function desenhar() {
+        listaEl.replaceChildren(...escolhidos.map((x, i) => h2(
+          "li",
+          { class: x.erro ? "com-erro" : "" },
+          h2("div", { class: "cresce" }, h2("div", { class: "t" }, nomeLimpo(x.arquivo.name)), h2("div", { class: "s" }, x.erro || tamanhoBR(x.arquivo.size))),
+          x.erro ? null : h2("select", { "aria-label": "Categoria de " + nomeLimpo(x.arquivo.name), onchange: (e) => {
+            x.categoria = e.target.value;
+            x.mexido = true;
+          } }, opCategorias.map(([k, l]) => h2("option", { value: k, selected: k === x.categoria }, l))),
+          h2("button", { class: "bt linha pq", type: "button", "aria-label": "Tirar da lista: " + nomeLimpo(x.arquivo.name), onclick: () => {
+            escolhidos.splice(i, 1);
+            desenhar();
+          } }, "Tirar")
+        )));
+        const validos = escolhidos.filter((x) => !x.erro).length;
+        enviar.disabled = !validos;
+        enviar.textContent = validos > 1 ? `Anexar ${validos} arquivos` : "Anexar";
+      }
+      const entrada2 = h2("input", { type: "file", multiple: true, accept: ACEITA, class: "oculto", id: "anx-arquivos", onchange: (e) => {
+        acrescentar([...e.target.files]);
+        e.target.value = "";
+      } });
+      const zona = h2("label", { class: "zona-soltar", for: "anx-arquivos" }, entrada2, h2("b", {}, "Escolher arquivos"), h2("span", {}, "ou arraste os PDFs e fotos para c\xE1"), h2("span", { class: "s" }, `PDF, JPG, PNG, WEBP ou HEIC, at\xE9 ${D.modo === "demo" ? "1,5 MB na demonstra\xE7\xE3o" : "20 MB cada"}.`));
+      zona.addEventListener("dragover", (e) => {
+        e.preventDefault();
+        zona.classList.add("sobre");
+      });
+      zona.addEventListener("dragleave", () => zona.classList.remove("sobre"));
+      zona.addEventListener("drop", (e) => {
+        e.preventDefault();
+        zona.classList.remove("sobre");
+        acrescentar([...e.dataTransfer?.files || []]);
+      });
+      const enviar = h2("button", { class: "bt ouro", type: "submit", disabled: true }, "Anexar");
+      const cancelar = h2("button", { class: "bt linha", type: "button", onclick: () => dlg.close() }, "Cancelar");
+      const form = h2(
+        "form",
+        { method: "dialog" },
+        h2("h2", {}, "Anexar documentos"),
+        h2("p", { class: "s" }, cliente2.nome),
+        zona,
+        listaEl,
+        h2(
+          "div",
+          { class: "campos" },
+          h2("div", { class: "campo" }, h2("label", { for: "anx-caso" }, "Caso"), selCaso),
+          h2("div", { class: "campo" }, h2("label", { for: "anx-item" }, "Item do checklist"), selItem, h2("span", { class: "ajuda" }, "O item fica marcado como recebido."))
+        ),
+        barra,
+        andamento,
+        erro,
+        h2("div", { class: "rodape-form" }, cancelar, enviar)
+      );
+      form.addEventListener("submit", async (ev) => {
+        ev.preventDefault();
+        erro.hidden = true;
+        const fila = escolhidos.filter((x) => !x.erro);
+        if (!fila.length) return;
+        enviar.disabled = true;
+        cancelar.disabled = true;
+        barra.hidden = false;
+        const total = fila.reduce((n, x) => n + x.arquivo.size, 0);
+        let feito = 0;
+        const falhas = [];
+        for (const [i, x] of fila.entries()) {
+          andamento.textContent = `Enviando ${i + 1} de ${fila.length}: ${nomeLimpo(x.arquivo.name)}`;
+          try {
+            await D.enviarArquivo(
+              { cliente_id: cliente2.id, caso_id: selCaso.value || null, documento_id: selItem.value || null, categoria: x.categoria, nome: x.arquivo.name, arquivo: x.arquivo },
+              (p) => {
+                barra.value = Math.round((feito + p * x.arquivo.size) / total * 100);
+              }
+            );
+          } catch (e) {
+            falhas.push(`${nomeLimpo(x.arquivo.name)}: ${e.message || e}`);
+          }
+          feito += x.arquivo.size;
+          barra.value = Math.round(feito / total * 100);
+        }
+        const ok = fila.length - falhas.length;
+        await recarregar2();
+        U.rotear();
+        if (falhas.length) {
+          erro.textContent = "N\xE3o foi poss\xEDvel anexar: " + falhas.join(" \xB7 ");
+          erro.hidden = false;
+          andamento.textContent = ok ? `${plural(ok, "arquivo anexado", "arquivos anexados")}.` : "";
+          cancelar.disabled = false;
+          cancelar.textContent = "Fechar";
+          escolhidos.length = 0;
+          desenhar();
+          enviar.disabled = true;
+          return;
+        }
+        dlg.close();
+        aviso2(ok === 1 ? "Arquivo anexado." : `${ok} arquivos anexados.`);
+      });
+      dlg.append(form);
+      document.body.append(dlg);
+      dlg.addEventListener("close", () => dlg.remove());
+      desenharItens();
+      dlg.showModal();
+      if (arquivos.length) acrescentar(arquivos);
+      return dlg;
+    }
+    function editar(a) {
+      const casos = E2.dados.casos.filter((k) => k.cliente_id === a.cliente_id);
+      formulario2("Dados do arquivo", [
+        { k: "nome", l: "Nome", req: true, largo: true, max: 200 },
+        { k: "categoria", l: "Categoria", t: "select", op: opCategorias },
+        { k: "caso_id", l: "Caso", t: "select", op: [["", "Nenhum (s\xF3 na ficha do cliente)"], ...casos.map((k) => [k.id, rotuloCaso(k.id)])] }
+      ], { ...a, caso_id: a.caso_id || "" }, async (o) => {
+        const patch = { nome: nomeLimpo(o.nome), categoria: o.categoria, caso_id: o.caso_id || null };
+        if (patch.caso_id !== a.caso_id) patch.documento_id = null;
+        await D.alterar("arquivos", a.id, patch);
+        await recarregar2();
+        U.rotear();
+        aviso2("Arquivo atualizado.");
+      });
+    }
+    async function apagar2(a) {
+      if (!await confirma2(`Apagar o arquivo "${a.nome}"? N\xE3o d\xE1 para desfazer.`, "Apagar")) return;
+      try {
+        await tenta2(() => D.apagarArquivo(a), "Arquivo apagado.");
+      } catch {
+        return;
+      }
+      await recarregar2();
+      U.rotear();
+    }
+    function itemArquivo(a, { comCaso = true } = {}) {
+      return h2(
+        "li",
+        { class: "arq", "data-id": a.id },
+        h2("span", { class: "ic-arq " + (a.mime === "application/pdf" ? "pdf" : "foto"), "aria-hidden": "true" }, a.mime === "application/pdf" ? "PDF" : "FOTO"),
+        h2(
+          "div",
+          { class: "cresce" },
+          h2("button", { class: "t nome-arq", type: "button", onclick: () => abrir(a), "aria-label": "Abrir " + a.nome }, a.nome),
+          h2("div", { class: "s" }, [comCaso && a.caso_id ? rotuloCaso(a.caso_id) : null, quando(a), quem(a), tamanhoBR(a.tamanho)].filter(Boolean).join(" \xB7 "))
+        ),
+        h2(
+          "div",
+          { class: "acoes-arq" },
+          h2("button", { class: "bt linha pq", type: "button", onclick: () => abrir(a), "aria-label": "Abrir: " + a.nome }, "Abrir"),
+          h2("button", { class: "bt linha pq", type: "button", onclick: () => baixar(a), "aria-label": "Baixar: " + a.nome }, "Baixar"),
+          h2("button", { class: "bt linha pq", type: "button", onclick: () => editar(a), "aria-label": "Renomear: " + a.nome }, "Renomear"),
+          h2("button", { class: "bt perigo pq", type: "button", onclick: () => apagar2(a), "aria-label": "Apagar: " + a.nome }, "Apagar")
+        )
+      );
+    }
+    let busca = { cliente: "", termo: "" };
+    function secaoCliente(c) {
+      const todos = doCliente(c.id);
+      if (busca.cliente !== c.id) busca = { cliente: c.id, termo: "" };
+      const corpo = h2("div", { class: "grupos-arq" });
+      const desenha = () => {
+        const vis = filtrar(todos, busca.termo, rotuloCaso);
+        corpo.replaceChildren(...vis.length ? agrupar(vis).map((g) => h2("div", { class: "grupo-arq" }, h2("h3", { class: "bloco-tit" }, g.rotulo, h2("span", { class: "s" }, " (" + g.itens.length + ")")), h2("ul", { class: "lista arquivos" }, g.itens.map((a) => itemArquivo(a))))) : [h2("p", { class: "vazio" }, todos.length ? "Nenhum documento com esse nome." : "Nenhum documento anexado. Anexe o contrato, a procura\xE7\xE3o, os termos assinados e os documentos usados no caso.")]);
+      };
+      const sec = h2(
+        "section",
+        { class: "cartao bloco", id: "documentos-cliente" },
+        h2(
+          "header",
+          {},
+          h2("h2", {}, "Documentos do cliente", todos.length ? h2("span", { class: "selo fase" }, String(todos.length)) : null),
+          h2("button", { class: "bt ouro pq", type: "button", onclick: () => anexar({ cliente: c }) }, "Anexar")
+        ),
+        todos.length > 3 ? h2("div", { class: "filtros" }, h2("input", { type: "search", placeholder: "Buscar nos documentos", "aria-label": "Buscar nos documentos do cliente", value: busca.termo, oninput: (e) => {
+          busca.termo = e.target.value;
+          desenha();
+        } })) : null,
+        corpo,
+        h2("p", { class: "s dica-soltar" }, "Dica: arraste os arquivos para esta \xE1rea para anexar.")
+      );
+      sec.addEventListener("dragover", (e) => {
+        if ([...e.dataTransfer?.types || []].includes("Files")) {
+          e.preventDefault();
+          sec.classList.add("sobre");
+        }
+      });
+      sec.addEventListener("dragleave", (e) => {
+        if (!sec.contains(e.relatedTarget)) sec.classList.remove("sobre");
+      });
+      sec.addEventListener("drop", (e) => {
+        if (!e.dataTransfer?.files?.length) return;
+        e.preventDefault();
+        sec.classList.remove("sobre");
+        anexar({ cliente: c, arquivos: [...e.dataTransfer.files] });
+      });
+      desenha();
+      return sec;
+    }
+    function secaoCaso(k) {
+      const cli = E2.dados.clientes.find((c) => c.id === k.cliente_id);
+      if (!cli) return null;
+      const doCaso = lista2().filter((a) => a.caso_id === k.id).sort((a, b) => String(b.criado_em).localeCompare(String(a.criado_em)));
+      return h2(
+        "section",
+        { class: "cartao bloco", id: "arquivos-caso" },
+        h2("header", {}, h2("h2", {}, "Arquivos do caso"), h2("div", { class: "acoes" }, h2("a", { class: "bt linha pq", href: "#/cliente/" + cli.id + "/documentos" }, "Todos do cliente"), h2("button", { class: "bt ouro pq", type: "button", onclick: () => anexar({ cliente: cli, caso_id: k.id }) }, "Anexar"))),
+        doCaso.length ? h2("ul", { class: "lista arquivos" }, doCaso.map((a) => itemArquivo(a, { comCaso: false }))) : h2("p", { class: "vazio" }, "Nenhum arquivo neste caso. Anexe pelo bot\xE3o ou direto no item do checklist.")
+      );
+    }
+    function botoesItem(k, item) {
+      const cli = E2.dados.clientes.find((c) => c.id === k.cliente_id);
+      const nele = lista2().filter((a) => a.documento_id === item.id).sort((a, b) => String(b.criado_em).localeCompare(String(a.criado_em)));
+      return h2(
+        "span",
+        { class: "item-arq" },
+        nele.length ? h2("button", { class: "bt linha pq", type: "button", "aria-label": "Abrir o arquivo de: " + item.nome, onclick: (e) => {
+          e.preventDefault();
+          abrir(nele[0]);
+        } }, nele.length > 1 ? `Abrir (${nele.length})` : "Abrir") : null,
+        cli ? h2("button", { class: "bt linha pq", type: "button", "aria-label": "Anexar em: " + item.nome, onclick: (e) => {
+          e.preventDefault();
+          anexar({ cliente: cli, caso_id: k.id, documento_id: item.id });
+        } }, "Anexar") : null
+      );
+    }
+    function botaoGuardar(m) {
+      if (m.de_mim || !zapGuardavel(m)) return null;
+      const ja = lista2().find((a) => a.origem === "whatsapp" && a.origem_ref === m.wa_id);
+      if (ja) return h2("button", { class: "bt linha pq guardado", type: "button", "aria-label": "Guardado nos documentos: abrir " + ja.nome, onclick: () => abrir(ja) }, "Guardado nos documentos");
+      return h2("button", { class: "bt azul pq", type: "button", "aria-label": "Guardar nos documentos: " + (m.arquivo_nome || "arquivo"), onclick: () => formulario2(
+        "Guardar nos documentos do cliente",
+        [
+          { k: "nome", l: "Nome", req: true, largo: true, max: 200 },
+          { k: "categoria", l: "Categoria", t: "select", op: opCategorias }
+        ],
+        { nome: m.arquivo_nome || (m.tipo === "imagem" ? "Foto do WhatsApp" : "Documento do WhatsApp"), categoria: categoriaPeloNome((m.arquivo_nome || "") + " " + (m.texto || "")) },
+        async (o) => {
+          await D.guardarDoZap(m, o.categoria, o.nome);
+          await recarregar2();
+          U.rotear();
+          aviso2("Guardado nos documentos do cliente.");
+        },
+        { botao: "Guardar" }
+      ) }, "Guardar nos documentos");
+    }
+    function secaoDados(c, editarCliente2) {
+      const origem = c.dados_origem || {};
+      const linkOrigem = (campo) => {
+        const o = origem[campo];
+        if (!o) return null;
+        const a = porId(o.arquivo_id);
+        return h2("span", { class: "origem-campo" }, textoOrigem(o), a ? [" ", h2("button", { class: "link-pq", type: "button", "aria-label": `Abrir o documento de onde veio: ${ROTULO[campo]}`, onclick: () => abrir(a) }, "abrir")] : null);
+      };
+      const valorComMascara = (campo, valor) => {
+        if (!SENSIVEIS.includes(campo)) return h2("span", {}, valorMostrado(campo, valor, c.sexo));
+        let ver = false;
+        const sp = h2("span", {}, mascarado(campo, valor));
+        return h2("span", {}, sp, " ", h2("button", { class: "bt linha pq", type: "button", "aria-label": "Mostrar " + ROTULO[campo], "aria-pressed": "false", onclick: (e) => {
+          ver = !ver;
+          sp.textContent = ver ? campo === "nit" ? formatarNIT(valor) : valor : mascarado(campo, valor);
+          e.currentTarget.textContent = ver ? "esconder" : "mostrar";
+          e.currentTarget.setAttribute("aria-pressed", String(ver));
+        } }, "mostrar"));
+      };
+      const campos = ["nome_mae", "nome_pai", "sexo", "estado_civil", "nacionalidade", "profissao", "rg", "nit", "endereco", "cep", "uf"];
+      const conf = conflitosAbertos(c);
+      const usar = async (x, v) => {
+        if (!await confirma2(`Gravar ${ROTULO[x.campo]}: ${SENSIVEIS.includes(x.campo) ? "o valor escolhido" : valorMostrado(x.campo, v.valor, c.sexo)}?`, "Gravar")) return;
+        try {
+          await tenta2(() => D.alterar("clientes", c.id, { [x.campo]: x.campo === "nascimento" ? String(v.valor).slice(0, 10) : v.valor }), "Dado gravado.");
+        } catch {
+          return;
+        }
+        await recarregar2();
+        U.rotear();
+      };
+      const descartar = async (x) => {
+        const lista22 = (c.dados_conflitos || []).map((y) => y === x ? { ...y, descartado: true } : y);
+        try {
+          await tenta2(() => D.alterar("clientes", c.id, { dados_conflitos: lista22 }), "Aviso descartado.");
+        } catch {
+          return;
+        }
+        await recarregar2();
+        U.rotear();
+      };
+      const avisos = conf.length ? h2("div", { class: "conflitos", role: "status" }, conf.map((x) => h2(
+        "div",
+        { class: "conflito" },
+        h2("p", { class: "t" }, x.tipo === "cadastro" ? `${ROTULO[x.campo]}: o documento diz outra coisa do que est\xE1 no cadastro.` : `${ROTULO[x.campo]}: os documentos n\xE3o batem. Confira e escolha.`),
+        h2("ul", {}, (x.valores || []).map((v) => {
+          const a = porId(v.arquivo_id);
+          return h2(
+            "li",
+            {},
+            h2("span", { class: "cresce" }, SENSIVEIS.includes(x.campo) ? mascarado(x.campo, v.valor) : valorMostrado(x.campo, v.valor, c.sexo), h2("span", { class: "s" }, v.fonte && !/^outro$/i.test(v.fonte) ? ` (${v.fonte})` : "")),
+            a ? h2("button", { class: "bt linha pq", type: "button", "aria-label": "Abrir o documento: " + (v.fonte || a.nome), onclick: () => abrir(a) }, "Abrir") : null,
+            h2("button", { class: "bt linha pq", type: "button", "aria-label": `Usar este valor em ${ROTULO[x.campo]}`, onclick: () => usar(x, v) }, "Usar este")
+          );
+        })),
+        h2("button", { class: "bt linha pq", type: "button", "aria-label": "Descartar o aviso de " + ROTULO[x.campo], onclick: () => descartar(x) }, "Descartar aviso")
+      ))) : null;
+      const extras = ["cpf", "nascimento", "cidade"].filter((k) => origem[k]);
+      const preenchidos = campos.filter((k) => c[k]).length;
+      return h2(
+        "section",
+        { class: "cartao bloco", id: "dados-pessoais" },
+        h2("header", {}, h2("h2", {}, "Dados pessoais"), h2("button", { class: "bt linha pq", type: "button", onclick: () => editarCliente2(c) }, "Completar dados")),
+        avisos,
+        preenchidos ? null : h2("p", { class: "vazio" }, "Nenhum dado pessoal cadastrado. Preencha em Completar dados ou anexe o RG, a procura\xE7\xE3o e o CNIS."),
+        h2("dl", { class: "dl pessoais" }, campos.filter((k) => c[k]).map((k) => [h2("dt", {}, ROTULO[k]), h2("dd", {}, valorComMascara(k, c[k]), linkOrigem(k))])),
+        extras.length ? h2("p", { class: "s bloco-tit" }, "Tamb\xE9m lidos dos documentos: ", extras.map((k, i) => [i ? " \xB7 " : "", ROTULO[k] + " ", linkOrigem(k)])) : null
+      );
+    }
+    return { secaoCliente, secaoCaso, botoesItem, botaoGuardar, secaoDados, anexar, abrir };
+  }
+
   // js/app.js
   function h(tag, attrs, ...filhos) {
     const el = document.createElement(tag);
@@ -1066,7 +2230,8 @@
   }
   async function copiar(txt, ok) {
     try {
-      await copiar(txt, ok);
+      await navigator.clipboard.writeText(txt);
+      if (ok) aviso(ok);
     } catch {
       aviso("N\xE3o consegui copiar. Selecione o texto e copie \xE0 m\xE3o.", true);
     }
@@ -1093,6 +2258,7 @@
       throw e;
     }
   }
+  var acharFalhas2 = (d, hoje) => acharFalhas(d, hoje).filter((f) => f.tipo !== "honorario");
   var nomeMembro = (id) => E.dados.membros.find((m) => m.user_id === id)?.nome || "";
   var opcoesMembros = (vazio = "Ningu\xE9m") => [["", vazio], ...E.dados.membros.filter((m) => m.ativo).map((m) => [m.user_id, m.nome])];
   var cliente = (id) => E.dados.clientes.find((c) => c.id === id);
@@ -1216,7 +2382,7 @@
     E.carregadoEm = Date.now();
     E.membro = E.dados.membros.find((m) => m.user_id === E.eu.id) || null;
   }
-  var MENU = [["#/painel", "Painel"], ["#/casos", "Casos"], ["#/clientes", "Clientes"], ["#/conversas", "Conversas"], ["#/agenda", "Agenda"], ["#/radar", "Radar"], ["#/honorarios", "Honor\xE1rios"], ["#/publicacoes", "Publica\xE7\xF5es"], ["#/config", "Configura\xE7\xE3o"]];
+  var MENU = [["#/painel", "Painel"], ["#/casos", "Casos"], ["#/clientes", "Clientes"], ["#/conversas", "Conversas"], ["#/agenda", "Agenda"], ["#/radar", "Radar"], ["#/publicacoes", "Publica\xE7\xF5es"], ["#/config", "Configura\xE7\xE3o"]];
   function moldura(rotaAtiva, ...conteudo) {
     const r = raiz();
     r.replaceChildren(...[
@@ -1245,7 +2411,7 @@
         BAIXO.map(([href, nome, ic]) => h("a", { href, "aria-current": rotaAtiva === href ? "page" : null }, icone(ic), nome)),
         h("button", { type: "button", onclick: menuMais, "aria-current": ["#/radar", "#/conversas", "#/honorarios", "#/publicacoes", "#/config"].includes(rotaAtiva) ? "page" : null }, icone("mais"), "Mais", contaMenu("#/radar") + contaMenu("#/conversas") ? h("span", { class: "conta-menu" }, String(contaMenu("#/radar") + contaMenu("#/conversas"))) : null)
       ),
-      h("button", { class: "fab", type: "button", "aria-label": "A\xE7\xE3o r\xE1pida", title: "A\xE7\xE3o r\xE1pida: novo caso, prazo, cliente, honor\xE1rio", onclick: acaoRapida }, icone("somar"))
+      h("button", { class: "fab", type: "button", "aria-label": "A\xE7\xE3o r\xE1pida", title: "A\xE7\xE3o r\xE1pida: novo caso, prazo ou cliente", onclick: acaoRapida }, icone("somar"))
     ].filter(Boolean));
     if (rotaAtiva !== E.ultimaRota) window.scrollTo(0, 0);
     E.ultimaRota = rotaAtiva;
@@ -1331,7 +2497,7 @@
   }
   function pPainel() {
     const d = E.dados, hoje = hojeISO();
-    const falhas = acharFalhas(d, hoje);
+    const falhas = acharFalhas2(d, hoje);
     const ativos = d.casos.filter((c) => c.status !== "encerrado");
     const prox = d.prazos.filter((p) => !p.feito && diasEntre(hoje, p.vencimento) <= 14 && casoAtivo(p.caso_id)).sort((a, b) => a.vencimento.localeCompare(b.vencimento));
     const semana = prox.filter((p) => diasEntre(hoje, p.vencimento) >= 0 && diasEntre(hoje, p.vencimento) <= 7);
@@ -1370,10 +2536,9 @@
       ),
       h(
         "div",
-        { class: "grade g4" },
+        { class: "grade g3" },
         numero(semana.length, vencidos.length ? `Prazos em 7 dias \xB7 ${vencidos.length} vencido${vencidos.length > 1 ? "s" : ""}` : "Prazos em 7 dias", "#/agenda", vencidos.length > 0 || semana.some((p) => diasEntre(hoje, p.vencimento) <= 2)),
         numero(semNot.length, "Clientes sem not\xEDcia", "#/clientes", semNot.length > 0),
-        numero(moeda(atrasados.reduce((s, x) => s + Number(x.valor), 0)), "Honor\xE1rios atrasados", "#/honorarios", atrasados.length > 0),
         numero(ativos.length, "Casos ativos", "#/casos")
       ),
       h(
@@ -1496,7 +2661,7 @@
       });
       rows = F.ordem === "escritorio" ? ordemEscritorio(rows, (k) => cliente(k.cliente_id)?.nome || "") : rows.sort((a, b2) => (a.proximo_passo_data || "9999").localeCompare(b2.proximo_passo_data || "9999"));
       if (F.meus) rows = rows.filter((k) => k.responsavel === E.eu.id);
-      const falhas = acharFalhas(d, b);
+      const falhas = acharFalhas2(d, b);
       if (F.vista === "quadro") {
         area.replaceChildren(quadro(rows, falhas));
         return;
@@ -1625,7 +2790,7 @@
     const docs = d.documentos.filter((x) => x.caso_id === id).sort((a, b) => a.ordem - b.ordem);
     const hon = d.honorarios.filter((x) => x.caso_id === id).sort((a, b) => (a.vencimento || "9999").localeCompare(b.vencimento || "9999"));
     const ands = d.andamentos.filter((x) => x.caso_id === id).sort((a, b) => (b.data + (b.criado_em || "")).localeCompare(a.data + (a.criado_em || "")));
-    const falhas = acharFalhas(d, hoje).filter((f) => f.caso_id === id);
+    const falhas = acharFalhas2(d, hoje).filter((f) => f.caso_id === id);
     const fases = TRILHAS[k.trilha]?.fases || [];
     const idxFase = fases.findIndex((f) => f[0] === k.fase);
     const selFase = h("select", { "aria-label": "Mudar a fase", onchange: async (e) => {
@@ -1747,7 +2912,8 @@
               pCaso(id);
             } }),
             h("span", { class: "cresce" }, x.nome),
-            x.recebido_em ? h("span", { class: "s" }, dataCurta(x.recebido_em)) : null
+            x.recebido_em ? h("span", { class: "s" }, dataCurta(x.recebido_em)) : null,
+            TA.botoesItem(k, x)
           ))),
           h("div", { class: "acoes", style: null }, h("button", { class: "bt linha pq", type: "button", onclick: () => formulario("Novo documento", [{ k: "nome", l: "Documento", req: true, largo: true }], {}, async (o) => {
             await inserir("documentos", { caso_id: id, nome: o.nome, recebido: false, ordem: docs.length });
@@ -1756,15 +2922,10 @@
           }) }, "Adicionar documento"))
         )
       ),
+      TA.secaoCaso(k),
       h(
         "div",
         { class: "grade g2 bloco" },
-        h(
-          "section",
-          { class: "cartao" },
-          h("header", {}, h("h2", {}, "Honor\xE1rios"), h("button", { class: "bt ouro pq", type: "button", onclick: () => novoHonorario(id) }, "Lan\xE7ar")),
-          hon.length ? h("ul", { class: "lista" }, hon.map((x) => itemHonorario(x, false))) : h("p", { class: "vazio" }, "Nenhum honor\xE1rio lan\xE7ado.")
-        ),
         h(
           "section",
           { class: "cartao" },
@@ -1777,7 +2938,7 @@
         )
       ),
       ehAdmin() ? h("p", { class: "bloco" }, h("button", { class: "bt perigo pq", type: "button", onclick: async () => {
-        if (await confirma("Apagar este caso com prazos, documentos, honor\xE1rios e andamentos? N\xE3o d\xE1 para desfazer.", "Apagar")) {
+        if (await confirma("Apagar este caso com prazos, checklist, honor\xE1rios e andamentos? Os arquivos anexados ficam na ficha do cliente. N\xE3o d\xE1 para desfazer.", "Apagar")) {
           await tenta(() => apagar("casos", id), "Caso apagado.");
           await recarregar();
           ir("#/casos");
@@ -1863,62 +3024,6 @@
       }
     } });
   }
-  function itemHonorario(x, comCliente) {
-    const hoje = hojeISO();
-    const k = caso(x.caso_id), cli = k ? cliente(k.cliente_id) : null;
-    const selo = x.pago_em ? h("span", { class: "selo ok" }, "Pago " + dataCurta(x.pago_em)) : x.vencimento && x.vencimento < hoje ? h("span", { class: "selo urgente" }, "Atrasado") : h("span", { class: "selo atencao" }, x.vencimento ? "A receber" : "Sem data");
-    return h(
-      "li",
-      {},
-      h("span", { class: "data" }, x.vencimento ? dataCurta(x.vencimento) : "sem data"),
-      h("div", { class: "cresce" }, comCliente ? h("a", { class: "t", href: "#/caso/" + x.caso_id }, cli?.nome || "") : h("span", { class: "t" }, x.descricao), h("div", { class: "s" }, [comCliente ? x.descricao : null, x.forma, x.obs].filter(Boolean).join(" \xB7 "))),
-      h("b", { class: "n" }, Number(x.valor) ? moeda(x.valor) : "a definir"),
-      selo,
-      h("button", { class: "bt linha pq", type: "button", onclick: () => formulario(x.pago_em ? "Honor\xE1rio" : "Registrar pagamento", [
-        { k: "descricao", l: "Descri\xE7\xE3o", req: true, largo: true },
-        { k: "valor", l: "Valor (R$)", t: "money", req: true },
-        { k: "vencimento", l: "Vencimento", t: "date" },
-        { k: "pago_em", l: "Pago em", t: "date" },
-        { k: "forma", l: "Forma", ph: "Pix, boleto, alvar\xE1..." },
-        { k: "obs", l: "Observa\xE7\xE3o", largo: true }
-      ], { ...x, pago_em: x.pago_em || hoje }, async (o) => {
-        await alterar("honorarios", x.id, o);
-        if (o.pago_em && !x.pago_em) await inserir("andamentos", { caso_id: x.caso_id, tipo: "honorario", texto: `Recebido ${moeda(o.valor)}: ${o.descricao}.` });
-        await recarregar();
-        rotear();
-        aviso("Honor\xE1rio salvo.");
-      }, { apagar: ehAdmin() ? { pergunta: `Apagar o lan\xE7amento "${x.descricao}" (${Number(x.valor) ? moeda(x.valor) : "sem valor"})? N\xE3o d\xE1 para desfazer.`, fn: () => apagar("honorarios", x.id), ok: "Lan\xE7amento apagado." } : null }) }, x.pago_em ? "Ver" : "Recebi")
-    );
-  }
-  function novoHonorario(casoId) {
-    formulario("Lan\xE7ar honor\xE1rio", [
-      { k: "descricao", l: "Descri\xE7\xE3o", req: true, largo: true, ph: "Ex.: entrada, parcela, \xEAxito" },
-      { k: "valor", l: "Valor de cada parcela (R$)", t: "money", req: true },
-      { k: "parcelas", l: "N\xFAmero de parcelas", t: "number", min: 1, max: 60, ajuda: "At\xE9 60." },
-      { k: "vencimento", l: "Primeiro vencimento", t: "date" },
-      { k: "forma", l: "Forma", ph: "Pix, boleto..." },
-      { k: "obs", l: "Observa\xE7\xE3o", largo: true, ph: "Ex.: \xEAxito de 30% dos atrasados, definido quando sair" }
-    ], { parcelas: 1, vencimento: hojeISO() }, async (o) => {
-      const n = Math.max(1, Number(o.parcelas || 1));
-      if (n > 60) throw new Error("M\xE1ximo de 60 parcelas.");
-      const lista2 = [];
-      for (let i = 0; i < n; i++) {
-        let venc = o.vencimento;
-        if (venc && i) {
-          const [a, m, d] = venc.split("-").map(Number);
-          const dt = new Date(Date.UTC(a, m - 1 + i, 1));
-          const ult = new Date(Date.UTC(dt.getUTCFullYear(), dt.getUTCMonth() + 1, 0)).getUTCDate();
-          dt.setUTCDate(Math.min(d, ult));
-          venc = dt.toISOString().slice(0, 10);
-        }
-        lista2.push({ caso_id: casoId, descricao: n > 1 ? `${o.descricao} (${i + 1} de ${n})` : o.descricao, valor: o.valor, vencimento: venc, forma: o.forma || null, obs: o.obs || null });
-      }
-      await inserirVarios("honorarios", lista2);
-      await recarregar();
-      rotear();
-      aviso(n > 1 ? `${n} parcelas lan\xE7adas.` : "Honor\xE1rio lan\xE7ado.");
-    });
-  }
   var buscaCli = "";
   function pClientes() {
     const d = E.dados, hoje = hojeISO();
@@ -1981,6 +3086,7 @@
       { k: "pasta_drive", l: "Pasta no Drive (link)", t: "url", largo: true, ph: "https://drive.google.com/..." },
       { k: "cidade", l: "Cidade" },
       { k: "origem", l: "Como chegou", ph: "Indica\xE7\xE3o, Instagram, Google..." },
+      ...CAMPOS_FORM,
       { k: "profissao", l: "Profiss\xE3o ou ramo", ph: "Ex.: balconista de farm\xE1cia, com\xE9rcio", ajuda: "Usado pelo Radar para achar novidades que servem para ele." },
       { k: "pcd", l: "Pessoa com defici\xEAncia?", t: "select", op: [["", "N\xE3o informado"], ["sim", "Sim"], ["nao", "N\xE3o"]] },
       { k: "regime_tributario", l: "Regime tribut\xE1rio (se empresa)", t: "select", op: [["", "N\xE3o se aplica"], ...Object.entries(REGIMES)] },
@@ -1990,6 +3096,7 @@
       const dados = Object.fromEntries(Object.entries(o).map(([k, v]) => [k, v === "" ? null : v]));
       dados.pcd = o.pcd === "sim" ? true : o.pcd === "nao" ? false : null;
       if (dados.telefone) dados.telefone = formatarTelefone(dados.telefone);
+      Object.assign(dados, normalizarPessoais(dados));
       if (!c && E.dados.clientes.some((x) => combina(dados.nome, x.nome) && combina(x.nome, dados.nome)) && !await confirma(`J\xE1 existe um cliente chamado ${dados.nome}. Cadastrar outro com o mesmo nome?`)) throw new Error("Cadastro cancelado: cliente j\xE1 existe.");
       if (c) {
         await alterar("clientes", c.id, dados);
@@ -2003,7 +3110,7 @@
       aviso("Cliente salvo.");
     });
   }
-  function pCliente(id) {
+  function pCliente(id, foco) {
     const d = E.dados, c = cliente(id);
     if (!c) return pNaoAchei();
     const ks = d.casos.filter((k) => k.cliente_id === id);
@@ -2059,7 +3166,7 @@
             h("dt", {}, "Observa\xE7\xF5es"),
             h("dd", { class: "pre-wrap" }, c.obs || "N\xE3o informado")
           ),
-          ehAdmin() && !ks.length ? h("p", { class: "bloco" }, h("button", { class: "bt perigo pq", type: "button", onclick: async () => {
+          ehAdmin() && !ks.length && !(d.arquivos || []).some((a) => a.cliente_id === id) ? h("p", { class: "bloco" }, h("button", { class: "bt perigo pq", type: "button", onclick: async () => {
             if (await confirma(`Apagar o cliente "${c.nome}"? N\xE3o d\xE1 para desfazer.`, "Apagar")) {
               await tenta(() => apagar("clientes", id), "Cliente apagado.");
               await recarregar();
@@ -2079,9 +3186,12 @@
           ))) : h("p", { class: "vazio" }, "Nenhum caso.")
         )
       ),
+      TA.secaoDados(c, editarCliente),
+      TA.secaoCliente(c),
       zapDoCliente(c),
       radarDoCliente(c)
     );
+    if (foco === "documentos") document.getElementById("documentos-cliente")?.scrollIntoView({ block: "start" });
   }
   var zapMsgs = (cid) => (E.dados.whatsapp_msgs || []).filter((m) => m.cliente_id === cid).sort((a, b) => String(a.enviado_em).localeCompare(String(b.enviado_em)));
   var zapFila = (cid) => (E.dados.whatsapp_saida || []).filter((s) => s.cliente_id === cid && ["pendente", "enviando", "erro", "incerto"].includes(s.status)).sort((a, b) => String(a.criado_em).localeCompare(String(b.criado_em)));
@@ -2102,7 +3212,7 @@
     return { ligada: false, txt: `Ponte desligada desde ${quandoBR(r.ultima_execucao)}${r.detalhe?.erro ? " (" + r.detalhe.erro + ")" : ""}: o PC onde a ponte roda est\xE1 desligado ou o WhatsApp est\xE1 fechado. O que voc\xEA mandar fica na fila e sai quando ligar.` };
   }
   var TIPO_ZAP = { audio: "\xC1udio", imagem: "Foto", video: "V\xEDdeo", documento: "Documento", outro: "Mensagem" };
-  var tamanhoBR = (n) => !n ? "" : n > 1048576 ? (n / 1048576).toFixed(1).replace(".", ",") + " MB" : Math.max(1, Math.round(n / 1024)) + " KB";
+  var tamanhoBR2 = (n) => !n ? "" : n > 1048576 ? (n / 1048576).toFixed(1).replace(".", ",") + " MB" : Math.max(1, Math.round(n / 1024)) + " KB";
   async function abrirArquivo(m) {
     if (modo === "demo") return aviso("Na demonstra\xE7\xE3o os arquivos s\xE3o fict\xEDcios.");
     const janela = window.open("", "_blank");
@@ -2128,8 +3238,9 @@
       { class: "bolha " + (m.de_mim ? "minha" : "dele") + (nova ? " nova" : "") },
       m.tipo !== "texto" ? h("span", { class: "tipo-zap" }, TIPO_ZAP[m.tipo] || "Mensagem", m.tipo === "audio" && m.transcrito ? " (transcrito)" : "") : null,
       m.texto ? h("p", {}, textoZap(m.texto)) : null,
-      m.arquivo ? h("button", { class: "bt linha pq", type: "button", onclick: () => abrirArquivo(m) }, m.tipo === "audio" ? "Ouvir" : m.tipo === "imagem" ? "Ver foto" : m.tipo === "video" ? "Ver v\xEDdeo" : "Abrir " + (m.arquivo_nome || "arquivo"), m.tamanho ? " \xB7 " + tamanhoBR(m.tamanho) : "") : null,
-      h("span", { class: "hora" }, [m.de_mim && m.enviado_por ? "por " + m.enviado_por : null, quando].filter(Boolean).join(" \xB7 "))
+      m.arquivo ? h("button", { class: "bt linha pq", type: "button", onclick: () => abrirArquivo(m) }, m.tipo === "audio" ? "Ouvir" : m.tipo === "imagem" ? "Ver foto" : m.tipo === "video" ? "Ver v\xEDdeo" : "Abrir " + (m.arquivo_nome || "arquivo"), m.tamanho ? " \xB7 " + tamanhoBR2(m.tamanho) : "") : null,
+      m.arquivo ? TA.botaoGuardar(m) : null,
+      h("span", { class: "hora" }, [m.linha === "brunno" ? "no WhatsApp do Dr. Brunno" : null, m.de_mim && m.enviado_por ? "por " + m.enviado_por : null, quando].filter(Boolean).join(" \xB7 "))
     );
   }
   function zapDoCliente(c) {
@@ -2166,7 +3277,7 @@
         h("span", { class: "data" }, x.ult ? dataCurta(new Date(x.ult.enviado_em).toLocaleDateString("sv-SE")) : "")
       ))) : h("p", { class: "vazio" }, "Nenhum cliente com WhatsApp cadastrado.")),
       sem2 ? h("p", { class: "s bloco" }, `${sem2} cliente${sem2 > 1 ? "s" : ""} sem WhatsApp no cadastro n\xE3o aparece${sem2 > 1 ? "m" : ""} aqui.`) : null,
-      h("p", { class: "s bloco" }, "S\xF3 entram as conversas de n\xFAmeros cadastrados como cliente. As outras conversas desse WhatsApp nunca saem do PC.")
+      h("p", { class: "s bloco" }, "S\xF3 entram as conversas de n\xFAmeros cadastrados como cliente. Entram as conversas do WhatsApp do escrit\xF3rio e as do Dr. Brunno com clientes; as outras nunca saem do PC.")
     );
   }
   function pConversa(id) {
@@ -2188,7 +3299,7 @@
       texto.value = sessionStorage.getItem(chaveRasc) || "";
     } catch {
     }
-    const assinar = h("input", { type: "checkbox", id: "zap-assinar", checked: !/brunno/i.test(sou) });
+    const assinar = h("input", { type: "checkbox", id: "zap-assinar", checked: true });
     function desenhar() {
       const st = statusPonte();
       status.className = "ponte " + (st.ligada ? "ligada" : "desligada");
@@ -2242,7 +3353,7 @@ ${txt}` : txt;
           { class: "zap-compor", onsubmit: enviar },
           texto,
           h("div", { class: "linha-compor" }, h("label", { class: "check", for: "zap-assinar" }, assinar, " Assinar com meu nome"), h("button", { class: "bt ouro", type: "submit" }, "Enviar pelo WhatsApp")),
-          h("p", { class: "s" }, "Sai do n\xFAmero do Dr. Brunno, o mesmo que o cliente j\xE1 conhece. Confira antes: mensagem enviada n\xE3o volta.")
+          h("p", { class: "s" }, "Sai pelo WhatsApp do escrit\xF3rio (75 9912-9670). Confira antes: mensagem enviada n\xE3o volta.")
         )
       )
     );
@@ -2328,7 +3439,7 @@ ${txt}` : txt;
       "section",
       { class: "cartao bloco radar-cartao" },
       h("header", {}, h("h2", {}, "Radar jur\xEDdico"), h("a", { class: "bt linha pq", href: "#/radar" }, "Abrir o radar")),
-      h("p", { class: "s" }, [contaMenu("#/radar") ? `${contaMenu("#/radar")} nova${contaMenu("#/radar") > 1 ? "s" : ""} desde a sua \xFAltima visita` : null, `${recentes.length} nos \xFAltimos 7 dias`, `${comEncaixe.length} com cliente que se encaixa e ainda n\xE3o foi avisado`].filter(Boolean).join(" \xB7 ") + "." + textoColeta()),
+      h("p", { class: "s" }, [contaMenu("#/radar") ? `${contaMenu("#/radar")} nova${contaMenu("#/radar") > 1 ? "s" : ""} desde a sua \xFAltima visita` : null, `${recentes.length} nos \xFAltimos 7 dias`, `${comEncaixe.length} com cliente que se encaixa e ainda n\xE3o foi avisado`, TM.sugeridos() ? `${TM.sugeridos()} ajuste${TM.sugeridos() > 1 ? "s" : ""} sugerido${TM.sugeridos() > 1 ? "s" : ""} nos modelos do escrit\xF3rio` : null].filter(Boolean).join(" \xB7 ") + "." + textoColeta()),
       destaque.length ? h("ul", { class: "lista" }, destaque.map((i) => h("li", {}, h("span", { class: "selo fase" }, i.area), h("a", { class: "t cresce", href: "#/radar/" + i.id }, i.titulo), seloSituacao(i)))) : h("p", { class: "vazio" }, "Sem novidades de impacto alto por enquanto.")
     );
   }
@@ -2437,7 +3548,7 @@ ${txt}` : txt;
     if (id) {
       const i = todos.find((x) => x.id === id);
       if (!i) return pNaoAchei();
-      return moldura("#/radar", cabecalho("Radar jur\xEDdico", i.titulo, null, h("a", { class: "bt linha", href: "#/radar" }, "Todas as novidades")), cartaoItem(i));
+      return moldura("#/radar", cabecalho("Radar jur\xEDdico", i.titulo, null, h("a", { class: "bt linha", href: "#/radar" }, "Todas as novidades")), cartaoItem(i), TM.modelosAfetados(i));
     }
     const conta = { novidades: todos.filter((i) => i.estado !== "descartado" && i.estado !== "salvo").length, biblioteca: todos.filter((i) => i.estado === "salvo").length, descartadas: todos.filter((i) => i.estado === "descartado").length };
     const daAba = (i) => FR.aba === "biblioteca" ? i.estado === "salvo" : FR.aba === "descartadas" ? i.estado === "descartado" : i.estado !== "descartado" && i.estado !== "salvo";
@@ -2449,7 +3560,7 @@ ${txt}` : txt;
     } }, op.map(([v, l]) => h("option", { value: v, selected: FR[k] === v }, l)));
     moldura(
       "#/radar",
-      cabecalho("Radar jur\xEDdico", "Novidades que viram oportunidade", `Fontes oficiais (STJ, STF, TST, Receita, INSS, Planalto e outras) com o que mudou, como captar e quais clientes se encaixam.${textoColeta()}${novos ? ` ${novos} nova${novos > 1 ? "s" : ""} desde a sua \xFAltima visita.` : ""}`),
+      cabecalho("Radar jur\xEDdico", "Novidades que viram oportunidade", `Fontes oficiais (STJ, STF, TST, Receita, INSS, Planalto e outras) com o que mudou, como captar e quais clientes se encaixam.${textoColeta()}${novos ? ` ${novos} nova${novos > 1 ? "s" : ""} desde a sua \xFAltima visita.` : ""}`, TM.botaoRadar()),
       h(
         "div",
         { class: "filtros vista" },
@@ -2510,67 +3621,6 @@ ${txt}` : txt;
     );
   }
   var mesHon = hojeISO().slice(0, 7);
-  function pHonorarios() {
-    const d = E.dados, hoje = hojeISO();
-    const ini = mesHon + "-01", fim = somarDias(somarDias(ini, 32).slice(0, 7) + "-01", -1);
-    const doMes = d.honorarios.filter((x) => x.vencimento && x.vencimento >= ini && x.vencimento <= fim || x.pago_em && x.pago_em >= ini && x.pago_em <= fim);
-    const recebido = d.honorarios.filter((x) => x.pago_em && x.pago_em >= ini && x.pago_em <= fim).reduce((s, x) => s + Number(x.valor), 0);
-    const aReceber = doMes.filter((x) => !x.pago_em).reduce((s, x) => s + Number(x.valor), 0);
-    const atrasados = d.honorarios.filter((x) => !x.pago_em && x.vencimento && x.vencimento < hoje);
-    const semData = d.honorarios.filter((x) => !x.pago_em && !x.vencimento);
-    const div = divisaoHonorarios(d, ini, fim);
-    const pct = d.config.divisao;
-    const [a, m] = mesHon.split("-").map(Number);
-    const nomeMes = new Date(Date.UTC(a, m - 1, 1)).toLocaleDateString("pt-BR", { month: "long", year: "numeric", timeZone: "UTC" });
-    moldura(
-      "#/honorarios",
-      cabecalho(
-        "Honor\xE1rios",
-        ["Honor\xE1rios de ", h("i", {}, nomeMes)],
-        "Recebido, a receber, atrasado e a divis\xE3o entre os s\xF3cios.",
-        h("input", { type: "month", value: mesHon, "aria-label": "M\xEAs", class: "bt linha", onchange: (e) => {
-          if (e.target.value) {
-            mesHon = e.target.value;
-            pHonorarios();
-          }
-        } }),
-        h("button", { class: "bt ouro", type: "button", onclick: () => escolherCaso("Honor\xE1rio de qual caso?", (id) => novoHonorario(id)) }, "Lan\xE7ar honor\xE1rio")
-      ),
-      h(
-        "div",
-        { class: "grade g4" },
-        numero(moeda(recebido), "Recebido no m\xEAs", "#/honorarios"),
-        numero(moeda(aReceber), "A receber no m\xEAs", "#/honorarios"),
-        numero(moeda(atrasados.reduce((s, x) => s + Number(x.valor), 0)), "Atrasado (total)", "#/honorarios", atrasados.length > 0),
-        numero(semData.length, "\xCAxitos sem data", "#/honorarios")
-      ),
-      h(
-        "div",
-        { class: "grade g2 bloco" },
-        h(
-          "section",
-          { class: "cartao" },
-          h("header", {}, h("h2", {}, "Lan\xE7amentos do m\xEAs")),
-          doMes.length ? h("ul", { class: "lista" }, doMes.sort((x, y) => (x.vencimento || "").localeCompare(y.vencimento || "")).map((x) => itemHonorario(x, true))) : h("p", { class: "vazio" }, "Nada neste m\xEAs."),
-          atrasados.length ? [h("h3", { class: "bloco-tit" }, "Atrasados de todos os meses"), h("ul", { class: "lista" }, atrasados.map((x) => itemHonorario(x, true)))] : null
-        ),
-        h(
-          "section",
-          { class: "cartao escuro" },
-          h("header", {}, h("h2", {}, "Divis\xE3o do que entrou")),
-          h("p", { class: "s" }, `Regra atual: ${pct.captou}% para quem trouxe, ${pct.conduziu}% para quem conduziu e ${pct.escritorio}% para o caixa do escrit\xF3rio.`),
-          h("table", { class: "tab tab-escura" }, h(
-            "tbody",
-            {},
-            Object.entries(div.porMembro).sort((x, y) => y[1] - x[1]).map(([mid, v]) => h("tr", {}, h("td", {}, nomeMembro(mid) || "S\xF3cio removido"), h("td", { class: "n" }, moeda(v)))),
-            h("tr", {}, h("td", {}, "Caixa do escrit\xF3rio" + (div.semDono ? ` (inclui ${moeda(div.semDono)} de casos sem dono)` : "")), h("td", { class: "n" }, moeda(div.caixa))),
-            h("tr", {}, h("td", {}, h("b", {}, "Total recebido")), h("td", { class: "n" }, h("b", {}, moeda(div.total))))
-          )),
-          h("p", { class: "s" }, "Muda a regra em Configura\xE7\xE3o.")
-        )
-      )
-    );
-  }
   function pPublicacoes() {
     const d = E.dados;
     const texto = h("textarea", { class: "msg", placeholder: "Cole aqui o texto da intima\xE7\xE3o, do despacho ou da decis\xE3o.", "aria-label": "Texto da publica\xE7\xE3o", maxlength: 5e4 });
@@ -2876,8 +3926,7 @@ ${txt}` : txt;
     });
     baixarCSV("casos-silva-santos.csv", ordemEscritorio(casos.map((x, i) => ({ ...x, fase: d.casos[i].fase, _f: x.fase })), (x) => x.cliente).map(({ fase, _f, ...x }) => ({ ...x, fase: _f })));
     baixarCSV("prazos-silva-santos.csv", d.prazos.map((p) => ({ cliente: cliente(caso(p.caso_id)?.cliente_id)?.nome, titulo: p.titulo, vence: dataBR(p.vencimento), hora: p.hora, feito: p.feito ? "sim" : "n\xE3o", responsavel: nomeMembro(p.responsavel) })));
-    baixarCSV("honorarios-silva-santos.csv", d.honorarios.map((x) => ({ cliente: cliente(caso(x.caso_id)?.cliente_id)?.nome, descricao: x.descricao, valor: String(x.valor).replace(".", ","), vencimento: dataBR(x.vencimento), pago_em: dataBR(x.pago_em), forma: x.forma })));
-    aviso("3 planilhas baixadas (casos, prazos e honor\xE1rios). Abrem no Excel e no Google Planilhas.");
+    aviso("2 planilhas baixadas (casos e prazos). Abrem no Excel e no Google Planilhas.");
   }
   function secaoIntegracoes() {
     const links = Array.isArray(E.dados.config.links) ? E.dados.config.links : [];
@@ -2970,8 +4019,9 @@ ${txt}` : txt;
     folha("Mais", [
       { ic: "conversa", t: "Conversas" + (contaMenu("#/conversas") ? ` (${contaMenu("#/conversas")} novas)` : ""), s: "WhatsApp dos clientes: ler, ver documentos e responder", href: "#/conversas" },
       { ic: "radar", t: "Radar jur\xEDdico" + (contaMenu("#/radar") ? ` (${contaMenu("#/radar")} novas)` : ""), s: "Novidades, capta\xE7\xE3o e clientes que se encaixam", href: "#/radar" },
-      { ic: "dinheiro", t: "Honor\xE1rios", s: "Recebido, a receber e divis\xE3o entre os s\xF3cios", href: "#/honorarios" },
+      { ic: "papel", t: TM.rotuloMais(), s: "Pe\xE7as do Drive e ajustes sugeridos pelo radar", href: "#/modelos" },
       { ic: "papel", t: "Publica\xE7\xF5es", s: "Cole a intima\xE7\xE3o e o prazo sai pronto", href: "#/publicacoes" },
+      { ic: "dinheiro", t: "Dashboard de honor\xE1rios", s: "Recebido, a receber, atrasados e divis\xE3o entre os s\xF3cios", href: "honorarios.html" },
       { ic: "engrenagem", t: "Configura\xE7\xE3o", s: "S\xF3cios, regras e integra\xE7\xF5es", href: "#/config" },
       pedidoInstalar ? { ic: "instalar", t: "Instalar app", fn: instalar } : null,
       { ic: "sair", t: "Sair", fn: () => sairAgora() }
@@ -2995,7 +4045,6 @@ ${txt}` : txt;
       { ic: "casos", t: "Novo caso", s: "Cliente novo ou que j\xE1 existe", fn: () => novoCaso() },
       { ic: "cliente", t: "Novo cliente", fn: () => editarCliente() },
       { ic: "prazo", t: "Novo prazo ou per\xEDcia", s: "Conta os dias \xFAteis sozinho", fn: () => escolherCaso("Prazo de qual caso?", (id) => novoPrazo(id)) },
-      { ic: "dinheiro", t: "Lan\xE7ar honor\xE1rio", s: "\xC0 vista ou parcelado", fn: () => escolherCaso("Honor\xE1rio de qual caso?", (id) => novoHonorario(id)) },
       { ic: "papel", t: "Ler publica\xE7\xE3o", s: "Cole o texto da intima\xE7\xE3o", href: "#/publicacoes" },
       { ic: "busca", t: "Buscar", s: "Cliente, CPF, processo ou telefone", fn: buscaGlobal }
     ]);
@@ -3185,6 +4234,8 @@ ${txt}` : txt;
   function pNaoAchei() {
     moldura("", cabecalho("Ops", "N\xE3o encontrei", "O registro pode ter sido apagado.", h("a", { class: "bt ouro", href: "#/painel" }, "Voltar ao painel")));
   }
+  var TM = telaModelos({ h, moldura, cabecalho, formulario, confirma, tenta, aviso, recarregar, rotear: () => rotear(), E, D: dados_exports, R: regras_exports, RD: radar_exports, LINK_EXT, nomeMembro, pNaoAchei });
+  var TA = telaArquivos({ h, formulario, confirma, tenta, aviso, recarregar, rotear: () => rotear(), E, D: dados_exports, R: regras_exports, nomeMembro });
   function rotear() {
     if (!E.dados) return;
     const p = (location.hash || "").replace(/^#\/?/, "").split("/");
@@ -3197,17 +4248,21 @@ ${txt}` : txt;
       case "clientes":
         return pClientes();
       case "cliente":
-        return pCliente(p[1]);
+        return pCliente(p[1], p[2]);
       case "agenda":
         return pAgenda();
       case "radar":
         return pRadar(p[1]);
+      case "modelos":
+        return TM.pModelos();
       case "conversas":
         return pConversas();
       case "conversa":
         return pConversa(p[1]);
       case "honorarios":
-        return pHonorarios();
+        location.href = "honorarios.html";
+        return;
+      // honorários ficam no dashboard próprio
       case "publicacoes":
         return pPublicacoes();
       case "config":
