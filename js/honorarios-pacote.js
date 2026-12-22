@@ -184,6 +184,19 @@
       return true;
     });
   }
+  function totalGeral(linhas) {
+    const rec = linhas.filter((l) => l.sit === "recebido"), aberto = linhas.filter((l) => l.sit === "areceber" || l.sit === "atrasado");
+    const datas = rec.map((l) => l.pago_em).sort();
+    return {
+      recebido: soma(rec),
+      n: rec.length,
+      clientes: new Set(rec.map((l) => l.cliente_id)).size,
+      desde: datas[0] || null,
+      ultimo: datas[datas.length - 1] || null,
+      emAberto: soma(aberto),
+      nAberto: aberto.length
+    };
+  }
   function numeros(linhasPer) {
     const rec = linhasPer.filter((l) => l.sit === "recebido"), atr = linhasPer.filter((l) => l.sit === "atrasado");
     const are = linhasPer.filter((l) => l.sit === "areceber"), exi = linhasPer.filter((l) => l.sit === "exito");
@@ -1402,6 +1415,25 @@ ${xref}
       )
     );
     const prevTxt = prev.porMes.filter((m) => m.valor).map((m) => `${MESES_CURTOS[Number(m.am.slice(5, 7)) - 1]} ${moeda(m.valor)}`).join(" \xB7 ");
+    const tg = totalGeral(filtradas);
+    const totalGeral2 = h(
+      "section",
+      { class: "cartao total-geral", id: "total-geral", "aria-label": "Total recebido at\xE9 agora" },
+      h(
+        "div",
+        { class: "tg-principal" },
+        h("div", { class: "r" }, "Total recebido at\xE9 agora"),
+        h("div", { class: "v" }, moeda(tg.recebido)),
+        h("div", { class: "d" }, tg.n ? `${pl(tg.n, "pagamento", "pagamentos")} de ${pl(tg.clientes, "cliente", "clientes")}, desde ${dataBR(tg.desde)}` + (filtros.length ? ". Com o filtro aplicado." : ". Soma de tudo, sem depender do per\xEDodo.") : "Nenhum pagamento lan\xE7ado ainda.")
+      ),
+      h(
+        "div",
+        { class: "tg-lado" },
+        h("div", { class: "r" }, "Em aberto"),
+        h("div", { class: "v2" }, moeda(tg.emAberto)),
+        h("div", { class: "d" }, tg.nAberto ? pl(tg.nAberto, "lan\xE7amento a receber ou atrasado", "lan\xE7amentos a receber ou atrasados") : "Nada em aberto.")
+      )
+    );
     const kpis = h(
       "div",
       { class: "kpis", "aria-label": "N\xFAmeros do per\xEDodo" },
@@ -1466,6 +1498,7 @@ ${xref}
         cab,
         linhaFiltros(),
         h("p", { class: "filtro-ativo", "aria-live": "polite" }, `${pl(doPer.length, "lan\xE7amento", "lan\xE7amentos")} em ${per.rotulo}` + (filtros.length ? ` \xB7 Filtro: ${filtros.join(" \xB7 ")}` : "") + "."),
+        totalGeral2,
         kpis,
         h("div", { class: "graficos" }, gMeses, gDiv, gArea, gCli, gIdade),
         secTab

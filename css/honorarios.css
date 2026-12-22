@@ -36,6 +36,13 @@ main.hon{padding-top:24px}
 .filtro-ativo{font-size:.86rem;color:var(--cinza);margin:0 0 16px}
 
 /* números do período */
+.total-geral{display:flex;justify-content:space-between;align-items:center;gap:24px;flex-wrap:wrap;padding:20px 24px;margin-bottom:14px;border-left:5px solid var(--ouro)}
+.total-geral .r{font-size:.78rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--cinza)}
+.total-geral .v{font-family:var(--corpo);font-weight:800;font-size:3.2rem;line-height:1.1;margin-top:4px;color:var(--tinta);letter-spacing:-.01em;overflow-wrap:anywhere}
+.total-geral .v2{font-family:var(--corpo);font-weight:700;font-size:1.6rem;margin-top:4px;color:var(--tinta)}
+.total-geral .d{font-size:.85rem;color:var(--cinza);margin-top:6px}
+.total-geral .tg-lado{text-align:right;padding-left:24px;border-left:1px solid var(--linha,rgba(0,0,0,.1))}
+@media (max-width:640px){.total-geral{padding:16px 18px}.total-geral .v{font-size:2.3rem}.total-geral .tg-lado{text-align:left;padding-left:0;border-left:0}}
 .kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:18px}
 .kpi{border-top:3px solid var(--ouro);padding:16px 18px}
 .kpi .r{font-size:.74rem;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--cinza)}
