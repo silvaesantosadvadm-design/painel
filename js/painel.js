@@ -552,8 +552,172 @@
     return campos.some((c) => semAcento(c).includes(t) || dig.length >= 3 && String(c || "").replace(/\D/g, "").includes(dig));
   }
 
+  // js/radar.js
+  var AREAS2 = ["Previdenci\xE1rio", "Trabalhista", "Tribut\xE1rio", "Empresarial", "Consumidor", "Fam\xEDlia e sucess\xF5es", "Imobili\xE1rio", "Criminal", "Administrativo", "Tr\xE2nsito", "Operacional"];
+  var SITUACOES = {
+    tese_firmada: "Tese firmada",
+    tema_afetado: "Tema afetado, sem tese",
+    em_julgamento: "Em julgamento",
+    lei_vigor: "Em vigor",
+    lei_a_vigorar: "A vigorar",
+    prazo: "Prazo correndo",
+    noticia: "Not\xEDcia"
+  };
+  var IMPACTOS = { alto: "Impacto alto", medio: "Impacto m\xE9dio", baixo: "Impacto baixo" };
+  var ACOES = { avisado: "Avisado", virou_caso: "Virou caso", nao_se_aplica: "N\xE3o se aplica" };
+  var REGIMES = { mei: "MEI", simples: "Simples Nacional", presumido: "Lucro presumido", real: "Lucro real" };
+  var norm = (s) => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+  var anos = (de, ate) => {
+    const a = /* @__PURE__ */ new Date(de + "T12:00:00"), b = /* @__PURE__ */ new Date(ate + "T12:00:00");
+    let n = b.getFullYear() - a.getFullYear();
+    if (b.getMonth() < a.getMonth() || b.getMonth() === a.getMonth() && b.getDate() < a.getDate()) n--;
+    return n;
+  };
+  var dataBR2 = (iso) => iso ? iso.slice(8, 10) + "/" + iso.slice(5, 7) + "/" + iso.slice(0, 4) : "";
+  var lista = (v) => Array.isArray(v) ? v.filter((x) => x != null && x !== "") : [];
+  var faixa = (v) => Array.isArray(v) && v.length === 2 ? [v[0] ?? 0, v[1] ?? 999] : null;
+  function encaixe(item, cli, casos, hoje) {
+    const c = item?.criterios || {};
+    const motivos = [], falta = [];
+    let nao = false, algum = false;
+    const ks = (casos || []).filter((k) => k.cliente_id === cli.id);
+    const areas = lista(c.areas);
+    if (areas.length) {
+      algum = true;
+      const k = ks.find((k2) => areas.some((a) => norm(k2.area) === norm(a)));
+      if (k) motivos.push("tem caso de " + k.area);
+      else nao = true;
+    }
+    const tipos = lista(c.tipos_caso);
+    if (tipos.length) {
+      algum = true;
+      const k = ks.find((k2) => tipos.some((t) => norm(k2.tipo).includes(norm(t))));
+      if (k) motivos.push("caso de " + k.tipo);
+      else if (ks.length && ks.every((k2) => !k2.tipo)) falta.push("tipo do caso");
+      else nao = true;
+    }
+    const dib = faixa(c.dib_anos);
+    if (dib) {
+      algum = true;
+      const com = ks.filter((k) => k.dib);
+      if (!com.length) falta.push("data de in\xEDcio do benef\xEDcio (DIB)");
+      else {
+        const k = com.find((k2) => {
+          const n = anos(k2.dib, hoje);
+          return n >= dib[0] && n <= dib[1];
+        });
+        if (k) motivos.push("benef\xEDcio iniciado em " + dataBR2(k.dib));
+        else nao = true;
+      }
+    }
+    const idade = faixa(c.idade);
+    if (idade) {
+      algum = true;
+      if (!cli.nascimento) falta.push("data de nascimento");
+      else {
+        const n = anos(cli.nascimento, hoje);
+        if (n >= idade[0] && n <= idade[1]) motivos.push(n + " anos");
+        else nao = true;
+      }
+    }
+    if (c.pcd === true) {
+      algum = true;
+      if (cli.pcd === true) motivos.push("pessoa com defici\xEAncia");
+      else if (cli.pcd == null) falta.push("se \xE9 pessoa com defici\xEAncia");
+      else nao = true;
+    }
+    const prof = lista(c.profissoes);
+    if (prof.length) {
+      algum = true;
+      if (!cli.profissao) falta.push("profiss\xE3o");
+      else if (prof.some((p) => norm(cli.profissao).includes(norm(p)))) motivos.push("profiss\xE3o: " + cli.profissao);
+      else nao = true;
+    }
+    const regimes = lista(c.regimes);
+    if (regimes.length) {
+      algum = true;
+      if (!cli.regime_tributario) falta.push("regime tribut\xE1rio");
+      else if (regimes.includes(cli.regime_tributario)) motivos.push(REGIMES[cli.regime_tributario] || cli.regime_tributario);
+      else nao = true;
+    }
+    const cidades = lista(c.cidades);
+    if (cidades.length) {
+      algum = true;
+      if (!cli.cidade) falta.push("cidade");
+      else if (cidades.some((x) => norm(cli.cidade) === norm(x))) motivos.push(cli.cidade);
+      else nao = true;
+    }
+    if (!algum || nao) return { grau: "nao", motivos: [], falta: [] };
+    if (!falta.length) return { grau: "encaixa", motivos, falta };
+    return motivos.length ? { grau: "talvez", motivos, falta } : { grau: "nao", motivos: [], falta: [] };
+  }
+  function encaixesDoItem(item, clientes, casos, acoes, hoje) {
+    const out = [];
+    for (const cli of clientes) {
+      const acao = (acoes || []).find((a) => a.item_id === item.id && a.cliente_id === cli.id);
+      if (acao?.situacao === "nao_se_aplica") continue;
+      const e = encaixe(item, cli, casos, hoje);
+      if (e.grau !== "nao") out.push({ cliente: cli, ...e, acao: acao || null });
+    }
+    return out.sort((a, b) => a.grau === b.grau ? a.cliente.nome.localeCompare(b.cliente.nome) : a.grau === "encaixa" ? -1 : 1);
+  }
+  function itensDoCliente(cli, itens, casos, acoes, hoje) {
+    return itens.filter((i) => i.estado !== "descartado").map((i) => {
+      const acao = (acoes || []).find((a) => a.item_id === i.id && a.cliente_id === cli.id);
+      return { item: i, acao, ...encaixe(i, cli, casos, hoje) };
+    }).filter((x) => x.grau !== "nao" && x.acao?.situacao !== "nao_se_aplica");
+  }
+  var ordemRadar = (a, b) => String(b.publicado_em || b.criado_em || "").localeCompare(String(a.publicado_em || a.criado_em || "")) || { alto: 0, medio: 1, baixo: 2 }[a.impacto] - { alto: 0, medio: 1, baixo: 2 }[b.impacto];
+  var AMOSTRA_DEMO = [
+    {
+      url: "https://processo.stj.jus.br/repetitivos/temas_repetitivos/pesquisa.jsp?novaConsulta=true&tipo_pesquisa=T&cod_tema_inicial=1370&cod_tema_final=1370",
+      fonte: "STJ",
+      titulo: "STJ fixa prazo \xFAnico de 10 anos para revisar benef\xEDcio",
+      identificacao: "Tema 1.370 (repetitivo)",
+      publicado_em: "2026-12-03",
+      area: "Previdenci\xE1rio",
+      situacao: "tese_firmada",
+      impacto: "alto",
+      confianca: "oficial",
+      conhecimento: "O prazo para revisar a concess\xE3o \xE9 de 10 anos, contados do 1\xBA dia do m\xEAs seguinte ao 1\xBA pagamento. Pedido no INSS n\xE3o suspende, n\xE3o interrompe e n\xE3o renova o prazo.",
+      captacao: "Quem se aposentou no fim de 2016 ou em 2017 est\xE1 com o prazo acabando: conte\xFAdo de urg\xEAncia e revis\xE3o da carta de concess\xE3o.",
+      carteira: "Revisar primeiro quem tem benef\xEDcio com 8 a 10 anos.",
+      conteudo: "Aposentou em 2016 ou 2017? O prazo para revisar o seu benef\xEDcio est\xE1 acabando.",
+      criterios: { areas: ["Previdenci\xE1rio"], dib_anos: [8, 10] }
+    },
+    {
+      url: "https://portal.stf.jus.br/jurisprudenciaRepercussao/tema.asp?num=1497",
+      fonte: "STF",
+      titulo: "STF vai decidir o c\xE1lculo da aposentadoria da pessoa com defici\xEAncia ap\xF3s a reforma",
+      identificacao: "Tema 1.497 (repercuss\xE3o geral)",
+      publicado_em: "2026-12-09",
+      area: "Previdenci\xE1rio",
+      situacao: "tema_afetado",
+      impacto: "medio",
+      confianca: "oficial",
+      conhecimento: "O STF vai decidir se a m\xE9dia usa todos os sal\xE1rios (EC 103) ou descarta os 20% menores (LC 142). Ainda n\xE3o h\xE1 tese.",
+      captacao: "Pessoa com defici\xEAncia aposentada depois de 13/11/2019: lista de interessados, sem prometer resultado.",
+      carteira: "Marcar clientes PcD aposentados ap\xF3s a reforma para acompanhar.",
+      criterios: { areas: ["Previdenci\xE1rio"], pcd: true }
+    },
+    {
+      url: "https://www.gov.br/receitafederal/pt-br/assuntos/noticias/2026/dezembro/receita-federal-e-comite-gestor-ampliam-prazo-para-pagar-cbs-e-ibs-de-janeiro-a-outubro-de-2027",
+      fonte: "Receita Federal",
+      titulo: "Prazos novos para pagar CBS e IBS de janeiro a outubro de 2027",
+      identificacao: "Ato Conjunto RFB/CGIBS 15/2026",
+      publicado_em: "2026-12-16",
+      area: "Tribut\xE1rio",
+      situacao: "lei_vigor",
+      impacto: "alto",
+      confianca: "oficial",
+      conhecimento: "Regime transit\xF3rio: paga-se um valor estimado no m\xEAs seguinte e o saldo definitivo no 2\xBA m\xEAs seguinte. N\xE3o muda al\xEDquota.",
+      captacao: "Pacote de adapta\xE7\xE3o \xE0 reforma em 2027 para empresas do com\xE9rcio local.",
+      criterios: { regimes: ["presumido", "real"] }
+    }
+  ];
+
   // js/dados.js
-  var TABELAS = ["clientes", "casos", "prazos", "documentos", "honorarios", "andamentos", "publicacoes", "integracoes"];
+  var TABELAS = ["clientes", "casos", "prazos", "documentos", "honorarios", "andamentos", "publicacoes", "integracoes", "radar_itens", "radar_acoes"];
   var modo = SUPABASE_URL && SUPABASE_ANON_KEY ? "supabase" : "demo";
   var sb = null;
   if (modo === "supabase") {
@@ -610,6 +774,7 @@
     ];
     return { membros: MEMBROS_DEMO, clientes: cli, casos, prazos, documentos: docs, honorarios: hon, andamentos: and, publicacoes: [], config: {}, usuario: null };
   }
+  var radarDemo = () => AMOSTRA_DEMO.map((x, i) => ({ ...x, id: novoId(), estado: "novo", origem: "amostra", criado_em: new Date(Date.now() - i * 6e4).toISOString() }));
   var lerDemo = () => {
     let db;
     try {
@@ -618,6 +783,10 @@
       db = semente();
     }
     for (const t of [...TABELAS, "eventos"]) db[t] || (db[t] = []);
+    if (!db.radar_itens.length && !db.radar_semeado) {
+      db.radar_itens = radarDemo();
+      db.radar_semeado = true;
+    }
     return db;
   };
   var gravarDemo = (db) => localStorage.setItem(CHAVE, JSON.stringify(db));
@@ -709,14 +878,14 @@
     if (error) falha(error);
     return data;
   }
-  async function inserirVarios(tabela, lista) {
-    if (!lista.length) return [];
+  async function inserirVarios(tabela, lista2) {
+    if (!lista2.length) return [];
     if (modo === "demo") {
       const out = [];
-      for (const o of lista) out.push(await inserir(tabela, o));
+      for (const o of lista2) out.push(await inserir(tabela, o));
       return out;
     }
-    const { data, error } = await sb.from(tabela).insert(lista.map(LIMPA)).select();
+    const { data, error } = await sb.from(tabela).insert(lista2.map(LIMPA)).select();
     if (error) falha(error);
     return data;
   }
@@ -739,7 +908,7 @@
     if (modo === "demo") {
       const db = lerDemo();
       const papel = MEMBROS_DEMO.find((m) => m.user_id === db.usuario)?.papel;
-      if (papel !== "admin" && !["documentos", "andamentos"].includes(tabela)) throw new Error(traduz("row-level security"));
+      if (papel !== "admin" && !["documentos", "andamentos", "radar_acoes"].includes(tabela)) throw new Error(traduz("row-level security"));
       if (tabela === "clientes" && db.casos.some((c) => c.cliente_id === id)) throw new Error(traduz("violates foreign key casos"));
       db[tabela] = db[tabela].filter((x) => x.id !== id);
       if (tabela === "casos") for (const t of ["prazos", "documentos", "honorarios", "andamentos"]) db[t] = db[t].filter((x) => x.caso_id !== id);
@@ -917,7 +1086,7 @@
     E.dados = await carregarTudo();
     E.membro = E.dados.membros.find((m) => m.user_id === E.eu.id) || null;
   }
-  var MENU = [["#/painel", "Painel"], ["#/casos", "Casos"], ["#/clientes", "Clientes"], ["#/agenda", "Agenda"], ["#/honorarios", "Honor\xE1rios"], ["#/publicacoes", "Publica\xE7\xF5es"], ["#/config", "Configura\xE7\xE3o"]];
+  var MENU = [["#/painel", "Painel"], ["#/casos", "Casos"], ["#/clientes", "Clientes"], ["#/agenda", "Agenda"], ["#/radar", "Radar"], ["#/honorarios", "Honor\xE1rios"], ["#/publicacoes", "Publica\xE7\xF5es"], ["#/config", "Configura\xE7\xE3o"]];
   function moldura(rotaAtiva, ...conteudo) {
     const r = raiz();
     r.replaceChildren(...[
@@ -944,7 +1113,7 @@
         "nav",
         { class: "baixo", "aria-label": "Navega\xE7\xE3o" },
         BAIXO.map(([href, nome, ic]) => h("a", { href, "aria-current": rotaAtiva === href ? "page" : null }, icone(ic), nome)),
-        h("button", { type: "button", onclick: menuMais, "aria-current": ["#/honorarios", "#/publicacoes", "#/config"].includes(rotaAtiva) ? "page" : null }, icone("mais"), "Mais")
+        h("button", { type: "button", onclick: menuMais, "aria-current": ["#/radar", "#/honorarios", "#/publicacoes", "#/config"].includes(rotaAtiva) ? "page" : null }, icone("mais"), "Mais")
       ),
       h("button", { class: "fab", type: "button", "aria-label": "A\xE7\xE3o r\xE1pida", title: "A\xE7\xE3o r\xE1pida: novo caso, prazo, cliente, honor\xE1rio", onclick: acaoRapida }, icone("somar"))
     ].filter(Boolean));
@@ -1115,7 +1284,8 @@
             k ? h("a", { class: "bt zap pq", href: "#/caso/" + k.id + "/mensagem" }, "Mandar not\xEDcia") : null
           );
         })) : h("p", { class: "vazio" }, "Todos os clientes com caso ativo receberam not\xEDcia recentemente.")
-      ))
+      )),
+      cartaoRadar()
     );
     document.querySelectorAll("#conteudo>.grade").forEach((g) => g.classList.add("bloco"));
   }
@@ -1163,7 +1333,7 @@
   var seloFase = (k) => h("span", { class: "selo " + (pesoOrdem(k) === 0 ? "ok" : k.fase === "desistencia" ? "cinza" : "fase") }, nomeFase(k.trilha, k.fase));
   function pCasos() {
     const d = E.dados;
-    const lista = () => {
+    const lista2 = () => {
       const b = hojeISO();
       const termo = F.busca.toLowerCase();
       let rows = d.casos.filter((k) => (!F.status || k.status === F.status) && (!F.fase || k.fase === F.fase) && (!F.resp || k.responsavel === F.resp) && (!F.area || k.area === F.area) && (!F.carteira || (k.carteira || "escritorio") === F.carteira) && (!F.esfera || esferaDe(k) === F.esfera)).filter((k) => {
@@ -1213,7 +1383,7 @@
     const fases = [...new Map(Object.values(TRILHAS).flatMap((t) => t.fases)).entries()];
     const sel = (k, op, rot) => h("select", { "aria-label": rot, onchange: (e) => {
       F[k] = e.target.value;
-      lista();
+      lista2();
     } }, op.map(([v, l]) => h("option", { value: v, selected: F[k] === v }, l)));
     moldura(
       "#/casos",
@@ -1229,7 +1399,7 @@
         { class: "filtros" },
         h("input", { type: "search", placeholder: "Buscar por cliente, processo, protocolo ou telefone", "aria-label": "Buscar", value: F.busca, oninput: (e) => {
           F.busca = e.target.value;
-          lista();
+          lista2();
         } }),
         sel("ordem", [["escritorio", "Ordem do escrit\xF3rio"], ["prazo", "Por pr\xF3ximo passo"]], "Ordem"),
         sel("esfera", [["", "Administrativo e judicial"], ["administrativo", "Administrativo"], ["judicial", "Judicial"]], "Aba"),
@@ -1242,7 +1412,7 @@
       h("div", { class: "filtros vista" }, seg, chipMeus, F.vista === "quadro" ? h("span", { class: "s" }, matchMedia("(pointer: coarse)").matches ? "Toque no cart\xE3o para abrir o caso e mudar a fase." : "Arraste o cart\xE3o para outra coluna para mudar a fase.") : null),
       area
     );
-    lista();
+    lista2();
   }
   function novoCaso(clienteId) {
     const d = E.dados;
@@ -1271,8 +1441,8 @@
       }
       const tipo = o.trilha === "prev" ? o.tipo : o.tipo_livre || o.tipo;
       const k = await inserir("casos", { cliente_id: cid, area: o.area, trilha: o.trilha, tipo: tipo || null, fase: o.fase || "analise", fase_desde: hojeISO(), status: "ativo", responsavel: o.responsavel, captado_por: o.captado_por, carteira: o.carteira || "escritorio", proximo_passo: o.proximo_passo || null, proximo_passo_data: o.proximo_passo_data, fatos: o.fatos || null });
-      const lista = DOCUMENTOS[tipo] || (o.trilha !== "prev" ? DOCUMENTOS.Outro : []);
-      await inserirVarios("documentos", lista.map((nome, i) => ({ caso_id: k.id, nome, recebido: false, ordem: i })));
+      const lista2 = DOCUMENTOS[tipo] || (o.trilha !== "prev" ? DOCUMENTOS.Outro : []);
+      await inserirVarios("documentos", lista2.map((nome, i) => ({ caso_id: k.id, nome, recebido: false, ordem: i })));
       await inserir("andamentos", { caso_id: k.id, tipo: "fase", texto: "Caso aberto em " + nomeFase(o.trilha, o.fase || "analise") + "." });
       await recarregar();
       aviso("Caso criado.");
@@ -1467,6 +1637,7 @@
       { k: "numero_processo", l: "N\xFAmero do processo", ph: "0000000-00.0000.0.00.0000" },
       { k: "protocolo_inss", l: "Protocolo do INSS" },
       { k: "der", l: "DER (data do pedido)", t: "date" },
+      { k: "dib", l: "In\xEDcio do benef\xEDcio (DIB)", t: "date", ajuda: "Se j\xE1 recebe. O Radar usa para prazos de revis\xE3o." },
       { k: "orgao", l: "Vara, juizado ou ag\xEAncia" },
       { k: "status", l: "Situa\xE7\xE3o", t: "select", op: [["ativo", "Ativo"], ["encerrado", "Encerrado"]] },
       { k: "carteira", l: "Carteira", t: "select", op: [["escritorio", "Escrit\xF3rio"], ["parceria", "Parceria"]] },
@@ -1570,7 +1741,7 @@
       { k: "obs", l: "Observa\xE7\xE3o", largo: true, ph: "Ex.: \xEAxito de 30% dos atrasados, definido quando sair" }
     ], { parcelas: 1, vencimento: hojeISO() }, async (o) => {
       const n = Math.max(1, Math.min(60, Number(o.parcelas || 1)));
-      const lista = [];
+      const lista2 = [];
       for (let i = 0; i < n; i++) {
         let venc = o.vencimento;
         if (venc && i) {
@@ -1580,9 +1751,9 @@
           dt.setUTCDate(Math.min(d, ult));
           venc = dt.toISOString().slice(0, 10);
         }
-        lista.push({ caso_id: casoId, descricao: n > 1 ? `${o.descricao} (${i + 1} de ${n})` : o.descricao, valor: o.valor, vencimento: venc, forma: o.forma || null, obs: o.obs || null });
+        lista2.push({ caso_id: casoId, descricao: n > 1 ? `${o.descricao} (${i + 1} de ${n})` : o.descricao, valor: o.valor, vencimento: venc, forma: o.forma || null, obs: o.obs || null });
       }
-      await inserirVarios("honorarios", lista);
+      await inserirVarios("honorarios", lista2);
       await recarregar();
       rotear();
       aviso(n > 1 ? `${n} parcelas lan\xE7adas.` : "Honor\xE1rio lan\xE7ado.");
@@ -1650,10 +1821,14 @@
       { k: "pasta_drive", l: "Pasta no Drive (link)", t: "url", largo: true, ph: "https://drive.google.com/..." },
       { k: "cidade", l: "Cidade" },
       { k: "origem", l: "Como chegou", ph: "Indica\xE7\xE3o, Instagram, Google..." },
+      { k: "profissao", l: "Profiss\xE3o ou ramo", ph: "Ex.: balconista de farm\xE1cia, com\xE9rcio", ajuda: "Usado pelo Radar para achar novidades que servem para ele." },
+      { k: "pcd", l: "Pessoa com defici\xEAncia?", t: "select", op: [["", "N\xE3o informado"], ["sim", "Sim"], ["nao", "N\xE3o"]] },
+      { k: "regime_tributario", l: "Regime tribut\xE1rio (se empresa)", t: "select", op: [["", "N\xE3o se aplica"], ...Object.entries(REGIMES)] },
       { k: "responsavel", l: "Respons\xE1vel pelo contato", t: "select", op: opcoesMembros() },
       { k: "obs", l: "Observa\xE7\xF5es", t: "textarea" }
-    ], c || { responsavel: E.eu.id }, async (o) => {
+    ], c ? { ...c, pcd: c.pcd === true ? "sim" : c.pcd === false ? "nao" : "" } : { responsavel: E.eu.id }, async (o) => {
       const dados = Object.fromEntries(Object.entries(o).map(([k, v]) => [k, v === "" ? null : v]));
+      dados.pcd = o.pcd === "sim" ? true : o.pcd === "nao" ? false : null;
       if (c) {
         await alterar("clientes", c.id, dados);
         await recarregar();
@@ -1742,7 +1917,154 @@
             h("span", { class: "selo " + (k.status === "ativo" ? "fase" : "cinza") }, k.status === "ativo" ? nomeFase(k.trilha, k.fase) : "Encerrado")
           ))) : h("p", { class: "vazio" }, "Nenhum caso.")
         )
+      ),
+      radarDoCliente(c)
+    );
+  }
+  var FR = { aba: "novidades", area: "", situacao: "", alto: false };
+  var radarItens = () => (E.dados.radar_itens || []).slice().sort(ordemRadar);
+  var LINK_EXT = { target: "_blank", rel: "noopener noreferrer" };
+  function seloSituacao(i) {
+    return h("span", { class: "selo " + (i.situacao === "tese_firmada" || i.situacao === "lei_vigor" ? "ok" : i.situacao === "prazo" ? "urgente" : "fase") }, SITUACOES[i.situacao] || i.situacao);
+  }
+  function cartaoRadar() {
+    const d = E.dados, hoje = hojeISO();
+    const itens = radarItens().filter((i) => i.estado !== "descartado");
+    const recentes = itens.filter((i) => diasEntre(String(i.criado_em).slice(0, 10), hoje) <= 7);
+    const comEncaixe = itens.filter((i) => encaixesDoItem(i, d.clientes, d.casos, d.radar_acoes, hoje).some((x) => !x.acao));
+    const destaque = itens.filter((i) => i.impacto === "alto").slice(0, 3);
+    return h(
+      "section",
+      { class: "cartao bloco radar-cartao" },
+      h("header", {}, h("h2", {}, "Radar jur\xEDdico"), h("a", { class: "bt linha pq", href: "#/radar" }, "Abrir o radar")),
+      h("p", { class: "s" }, `${recentes.length} novidade${recentes.length === 1 ? "" : "s"} nos \xFAltimos 7 dias \xB7 ${comEncaixe.length} com cliente que se encaixa e ainda n\xE3o foi avisado`),
+      destaque.length ? h("ul", { class: "lista" }, destaque.map((i) => h("li", {}, h("span", { class: "selo fase" }, i.area), h("a", { class: "t cresce", href: "#/radar/" + i.id }, i.titulo), seloSituacao(i)))) : h("p", { class: "vazio" }, "Sem novidades de impacto alto por enquanto.")
+    );
+  }
+  function radarDoCliente(c) {
+    const d = E.dados, hoje = hojeISO();
+    const lst = itensDoCliente(c, radarItens(), d.casos, d.radar_acoes, hoje);
+    const perfilVazio = !c.profissao && c.pcd == null && !c.regime_tributario && !d.casos.some((k) => k.cliente_id === c.id && k.dib);
+    return h(
+      "section",
+      { class: "cartao bloco", id: "radar-cliente" },
+      h("header", {}, h("h2", {}, "O que pode servir para este cliente"), h("a", { class: "bt linha pq", href: "#/radar" }, "Radar")),
+      lst.length ? h("ul", { class: "lista" }, lst.map((x) => h(
+        "li",
+        {},
+        h("span", { class: "selo " + (x.grau === "encaixa" ? "ok" : "atencao") }, x.grau === "encaixa" ? "Encaixa" : "Talvez"),
+        h(
+          "div",
+          { class: "cresce" },
+          h("a", { class: "t", href: "#/radar/" + x.item.id }, x.item.titulo),
+          h("div", { class: "s" }, [x.motivos.join(", "), x.falta.length ? "falta: " + x.falta.join(", ") : null].filter(Boolean).join(" \xB7 "))
+        ),
+        x.acao ? h("span", { class: "selo cinza" }, ACOES[x.acao.situacao]) : null
+      ))) : h("p", { class: "vazio" }, "Nenhuma novidade do radar encaixa neste cliente agora."),
+      perfilVazio ? h("p", { class: "s" }, "Dica: preencha profiss\xE3o, defici\xEAncia, regime tribut\xE1rio (em Editar) e o in\xEDcio do benef\xEDcio (no caso). Quanto mais completo, mais o radar acha.") : null
+    );
+  }
+  async function marcarItem(i, estado) {
+    await tenta(() => alterar("radar_itens", i.id, { estado }), estado === "salvo" ? "Salvo na biblioteca." : estado === "descartado" ? "Descartado." : "Pronto.");
+    await recarregar();
+    pRadar(location.hash.split("/")[2]);
+  }
+  async function acaoCliente(i, cli, situacao, atual) {
+    if (atual && atual.situacao === situacao) await tenta(() => apagar("radar_acoes", atual.id), "Marca\xE7\xE3o desfeita.");
+    else if (atual) await tenta(() => alterar("radar_acoes", atual.id, { situacao }), "Marcado: " + ACOES[situacao] + ".");
+    else await tenta(() => inserir("radar_acoes", { item_id: i.id, cliente_id: cli.id, situacao }), "Marcado: " + ACOES[situacao] + ".");
+    await recarregar();
+    pRadar(location.hash.split("/")[2]);
+  }
+  function cartaoItem(i) {
+    const d = E.dados, hoje = hojeISO();
+    const enc = encaixesDoItem(i, d.clientes, d.casos, d.radar_acoes, hoje);
+    const parte = (titulo, txt) => txt ? h("div", { class: "parte" }, h("h4", {}, titulo), h("p", {}, txt)) : null;
+    return h(
+      "article",
+      { class: "cartao radar-item", id: "item-" + i.id },
+      h(
+        "div",
+        { class: "selos" },
+        h("span", { class: "selo fase" }, i.area),
+        seloSituacao(i),
+        h("span", { class: "selo " + (i.impacto === "alto" ? "urgente" : i.impacto === "medio" ? "atencao" : "cinza") }, IMPACTOS[i.impacto]),
+        h("span", { class: "selo " + (i.confianca === "oficial" ? "ok" : "atencao") }, i.confianca === "oficial" ? "Fonte oficial" : "Fonte secund\xE1ria"),
+        i.estado === "salvo" ? h("span", { class: "selo ok" }, "Na biblioteca") : null,
+        h("span", { class: "s data-item" }, [i.fonte, dataBR(i.publicado_em)].filter(Boolean).join(" \xB7 "))
+      ),
+      h("h3", {}, h("a", { href: "#/radar/" + i.id }, i.titulo)),
+      i.identificacao ? h("p", { class: "s" }, i.identificacao) : null,
+      i.conflito ? h("p", { class: "alerta-radar", role: "note" }, h("b", {}, "Aten\xE7\xE3o: "), i.conflito) : null,
+      h("div", { class: "partes" }, parte("O que mudou", i.conhecimento), parte("Capta\xE7\xE3o", i.captacao), parte("Com os clientes", i.carteira)),
+      enc.length ? h(
+        "div",
+        { class: "encaixes" },
+        h("h4", {}, `Clientes que se encaixam (${enc.length})`),
+        h("ul", { class: "lista" }, enc.map((x) => h(
+          "li",
+          {},
+          h("span", { class: "selo " + (x.grau === "encaixa" ? "ok" : "atencao") }, x.grau === "encaixa" ? "Encaixa" : "Talvez"),
+          h(
+            "div",
+            { class: "cresce" },
+            h("a", { class: "t", href: "#/cliente/" + x.cliente.id }, x.cliente.nome),
+            h("div", { class: "s" }, [x.motivos.join(", "), x.falta.length ? "falta: " + x.falta.join(", ") : null].filter(Boolean).join(" \xB7 "))
+          ),
+          h("div", { class: "acoes-cli" }, ["avisado", "virou_caso", "nao_se_aplica"].map((sit) => h("button", { type: "button", class: "chip pq", "aria-pressed": String(x.acao?.situacao === sit), onclick: () => acaoCliente(i, x.cliente, sit, x.acao) }, ACOES[sit])))
+        )))
+      ) : null,
+      h(
+        "div",
+        { class: "acoes" },
+        h("a", { class: "bt linha pq", href: i.url, ...LINK_EXT }, i.confianca === "oficial" ? "Abrir fonte oficial" : "Abrir fonte"),
+        i.conteudo ? h("button", { class: "bt linha pq", type: "button", onclick: async () => {
+          await navigator.clipboard.writeText(i.conteudo);
+          aviso("Ideia de post copiada.");
+        } }, "Copiar ideia de post") : null,
+        i.estado === "salvo" ? h("button", { class: "bt linha pq", type: "button", onclick: () => marcarItem(i, "novo") }, "Tirar da biblioteca") : h("button", { class: "bt ouro pq", type: "button", onclick: () => marcarItem(i, "salvo") }, "Salvar na biblioteca"),
+        i.estado === "descartado" ? h("button", { class: "bt linha pq", type: "button", onclick: () => marcarItem(i, "novo") }, "Restaurar") : h("button", { class: "bt linha pq", type: "button", onclick: () => marcarItem(i, "descartado") }, "Descartar")
       )
+    );
+  }
+  function pRadar(id) {
+    const d = E.dados, todos = radarItens();
+    if (id) {
+      const i = todos.find((x) => x.id === id);
+      if (!i) return pNaoAchei();
+      return moldura("#/radar", cabecalho("Radar jur\xEDdico", i.titulo, null, h("a", { class: "bt linha", href: "#/radar" }, "Todas as novidades")), cartaoItem(i));
+    }
+    const conta = { novidades: todos.filter((i) => i.estado !== "descartado" && i.estado !== "salvo").length, biblioteca: todos.filter((i) => i.estado === "salvo").length, descartadas: todos.filter((i) => i.estado === "descartado").length };
+    const daAba = (i) => FR.aba === "biblioteca" ? i.estado === "salvo" : FR.aba === "descartadas" ? i.estado === "descartado" : i.estado !== "descartado" && i.estado !== "salvo";
+    const rows = todos.filter((i) => daAba(i) && (!FR.area || i.area === FR.area) && (!FR.situacao || i.situacao === FR.situacao) && (!FR.alto || i.impacto === "alto"));
+    const ultima = todos.length ? dataBR(todos.map((i) => String(i.criado_em).slice(0, 10)).sort().pop()) : null;
+    const selR = (k, op, rot) => h("select", { "aria-label": rot, onchange: (e) => {
+      FR[k] = e.target.value;
+      pRadar();
+    } }, op.map(([v, l]) => h("option", { value: v, selected: FR[k] === v }, l)));
+    moldura(
+      "#/radar",
+      cabecalho("Radar jur\xEDdico", "Novidades que viram oportunidade", `Fontes oficiais (STJ, STF, TST, Receita, INSS, Planalto e outras) com o que mudou, como captar e quais clientes se encaixam.${ultima ? " \xDAltima coleta: " + ultima + "." : ""}`),
+      h(
+        "div",
+        { class: "filtros vista" },
+        h("div", { class: "seg", role: "group", "aria-label": "Ver" }, [["novidades", "Novidades"], ["biblioteca", "Biblioteca"], ["descartadas", "Descartadas"]].map(([v, l]) => h("button", { type: "button", "aria-pressed": String(FR.aba === v), onclick: () => {
+          FR.aba = v;
+          pRadar();
+        } }, `${l} (${conta[v]})`))),
+        h("button", { type: "button", class: "chip", "aria-pressed": String(FR.alto), onclick: () => {
+          FR.alto = !FR.alto;
+          pRadar();
+        } }, "S\xF3 impacto alto")
+      ),
+      h(
+        "div",
+        { class: "filtros" },
+        selR("area", [["", "Todas as \xE1reas"], ...AREAS2.map((a) => [a, a])], "\xC1rea"),
+        selR("situacao", [["", "Toda situa\xE7\xE3o"], ...Object.entries(SITUACOES)], "Situa\xE7\xE3o")
+      ),
+      rows.length ? h("div", { class: "radar-lista" }, rows.map(cartaoItem)) : h("div", { class: "cartao" }, h("p", { class: "vazio" }, FR.aba === "biblioteca" ? 'A biblioteca est\xE1 vazia. Use "Salvar na biblioteca" nas novidades que valem guardar.' : "Nenhuma novidade com esses filtros.")),
+      h("p", { class: "s bloco" }, "O radar faz triagem, n\xE3o parecer: confira a fonte antes de falar com o cliente ou publicar. Tema afetado ou em julgamento ainda n\xE3o \xE9 tese.")
     );
   }
   var soMeus = false;
@@ -1779,7 +2101,7 @@
         } }), "S\xF3 os meus"),
         h("button", { class: "bt azul", type: "button", onclick: baixar }, "Baixar para o Google Agenda")
       ),
-      grupos.size ? [...grupos.entries()].map(([dia, lista]) => h("section", { class: "cartao bloco" }, h("header", {}, h("h2", {}, dia), h("span", { class: "s" }, lista.length === 1 ? "1 item" : lista.length + " itens")), h("ul", { class: "lista" }, lista.map((p) => itemPrazo(p, true))))) : h("div", { class: "cartao" }, h("p", { class: "vazio" }, "Nada na agenda."))
+      grupos.size ? [...grupos.entries()].map(([dia, lista2]) => h("section", { class: "cartao bloco" }, h("header", {}, h("h2", {}, dia), h("span", { class: "s" }, lista2.length === 1 ? "1 item" : lista2.length + " itens")), h("ul", { class: "lista" }, lista2.map((p) => itemPrazo(p, true))))) : h("div", { class: "cartao" }, h("p", { class: "vazio" }, "Nada na agenda."))
     );
   }
   var mesHon = hojeISO().slice(0, 7);
@@ -2130,6 +2452,7 @@
   }
   var ICONES = {
     painel: "M3 11l9-7 9 7M5 10v10h14V10",
+    radar: "M3 12a9 9 0 1 0 18 0a9 9 0 1 0-18 0M7.5 12a4.5 4.5 0 1 0 9 0a4.5 4.5 0 1 0-9 0M12 12l6-6",
     casos: "M3 7h6l2 2h10v10H3z",
     agenda: "M4 6h16v14H4zM4 10h16M9 3v5M15 3v5",
     clientes: "M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM3 20c0-3 3-5 6-5s6 2 6 5M16 5a3 3 0 0 1 0 6M21 20c0-2.5-1.5-4.2-4-4.8",
@@ -2178,6 +2501,7 @@
   }
   function menuMais() {
     folha("Mais", [
+      { ic: "radar", t: "Radar jur\xEDdico", s: "Novidades, capta\xE7\xE3o e clientes que se encaixam", href: "#/radar" },
       { ic: "dinheiro", t: "Honor\xE1rios", s: "Recebido, a receber e divis\xE3o entre os s\xF3cios", href: "#/honorarios" },
       { ic: "papel", t: "Publica\xE7\xF5es", s: "Cole a intima\xE7\xE3o e o prazo sai pronto", href: "#/publicacoes" },
       { ic: "engrenagem", t: "Configura\xE7\xE3o", s: "S\xF3cios, regras e integra\xE7\xF5es", href: "#/config" },
@@ -2411,6 +2735,8 @@
         return pCliente(p[1]);
       case "agenda":
         return pAgenda();
+      case "radar":
+        return pRadar(p[1]);
       case "honorarios":
         return pHonorarios();
       case "publicacoes":

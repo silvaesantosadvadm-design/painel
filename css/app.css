@@ -278,3 +278,29 @@ dialog.busca{margin:9vh auto auto;width:min(640px,100% - 24px)}
 .card .barras.mini .barra{display:block;height:100%;background:var(--ok);border-radius:0 3px 3px 0}
 .lista>li>.ico{color:var(--ouro4);margin-top:2px}
 @media (max-width:760px){dialog.folha{max-width:100%;width:100%}}
+
+/* radar jurídico (22/12/2026) */
+.radar-lista{display:grid;gap:16px}
+.radar-item .selos{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:10px}
+.radar-item .data-item{margin-left:auto}
+.radar-item h3{font-family:var(--titulo);font-size:1.45rem;font-weight:600;line-height:1.2;color:var(--tinta);margin-bottom:4px}
+.radar-item h3 a{text-decoration:none}
+.radar-item h3 a:hover{text-decoration:underline;text-decoration-color:var(--ouro)}
+.partes{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:14px 0}
+.parte{background:var(--papel);border-left:3px solid var(--ouro);border-radius:var(--raio);padding:10px 12px}
+.parte h4,.encaixes h4{font-family:var(--corpo);font-size:.72rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--ouro4);margin-bottom:4px}
+.parte p{font-size:.92rem;color:var(--tinta)}
+.encaixes{border-top:1px solid var(--papel2);padding-top:12px;margin-bottom:10px}
+.acoes-cli{display:flex;gap:6px;flex-wrap:wrap}
+.chip.pq{padding:4px 10px;font-size:.76rem}
+.alerta-radar{background:var(--atencao-bg);color:var(--atencao);border-radius:var(--raio);padding:8px 12px;margin:8px 0;font-size:.9rem}
+.radar-cartao .lista li{align-items:center}
+@media (max-width:760px){
+  .partes{grid-template-columns:1fr}
+  .radar-item .data-item{margin-left:0;width:100%}
+  .encaixes .lista li{flex-wrap:wrap}
+  .acoes-cli{width:100%}
+}
+
+/* notebook pequeno: o menu do topo (8 itens) cabe inteiro sem rolar */
+@media (min-width:981px) and (max-width:1279px){.topo .c{gap:14px}.menu a{padding:8px 9px;font-size:.84rem}.quem .nome-eu,.quem .bt-busca kbd{display:none}}
