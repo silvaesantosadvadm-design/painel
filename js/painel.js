@@ -1839,7 +1839,7 @@
               aviso("Acesso atualizado.");
             }) }, "Mudar") : null
           ))),
-          h("p", { class: "s" }, adm ? "S\xF3cio novo: crie o usu\xE1rio no Supabase (Authentication > Users > Invite). Ele aparece aqui como Aguardando at\xE9 voc\xEA liberar." : "")
+          h("p", { class: "s" }, adm ? 'S\xF3cio novo: ele abre o link, toca em "Primeiro acesso: criar meu login" e aparece aqui como Aguardando. Toque em Mudar e marque Acesso liberado.' : "")
         ),
         h(
           "section",
