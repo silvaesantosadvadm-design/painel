@@ -242,3 +242,11 @@ footer.aviso-legal{margin:28px auto 36px;text-align:center}
   .hon-topo-acoes .bt-tema,.hon-topo-acoes .voltar{min-height:44px}
   .hon .cab .acoes .bt.ouro{flex:1 1 100%;min-height:48px}
 }
+
+/* v19: no celular, agrupar e ordenar em linhas inteiras (o texto da ordem não corta) e "Ver mais" depois dos 20 primeiros */
+.lancamentos .mostrando{margin:6px 0 8px}
+.lancamentos .ver-mais{width:100%;min-height:44px;justify-content:center}
+@media (max-width:760px){
+  .ferramentas select{flex:1 1 100%}
+}
+@media print{.lancamentos .ver-mais,.lancamentos .mostrando{display:none!important}}

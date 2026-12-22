@@ -13,6 +13,8 @@ body{font-family:var(--corpo);background:var(--papel);color:var(--tinta2);font-s
 a{color:inherit}
 button,input,select,textarea{font:inherit;color:inherit}
 img{display:block;max-width:100%}
+/* hidden sempre esconde (o .campo{display:flex} ganhava do atributo e mostrava campo condicional, v19) */
+[hidden]{display:none!important}
 .oculto{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 :focus-visible{outline:2px solid var(--ouro);outline-offset:2px}
 
@@ -229,6 +231,14 @@ dialog.busca{margin:9vh auto auto;width:min(640px,100% - 24px)}
 .seg{display:inline-flex;border:1px solid var(--borda2);border-radius:6px;overflow:hidden;background:var(--campo)}
 .seg button{border:0;background:none;padding:8px 16px;font-weight:700;font-size:.85rem;cursor:pointer;color:var(--tinta2)}
 .seg button[aria-pressed=true]{background:var(--azul);color:var(--ouro2)}
+/* abas de Modelos do escritório (Peças | Mensagens ao cliente): links com endereço próprio (v19) */
+.abas-modelos{display:flex;width:max-content;max-width:100%;margin:0 0 14px}
+.seg a{display:flex;align-items:center;padding:8px 16px;font-weight:700;font-size:.85rem;color:var(--tinta2);text-decoration:none;white-space:nowrap}
+.seg a+a{border-left:1px solid var(--borda2)}
+.seg a:hover{background:var(--hover)}
+.seg a[aria-current=page]{background:var(--azul);color:var(--ouro2)}
+/* "Editar modelo": link discreto dentro do texto (cartão Lembrar o cliente, aviso de fase, portal) */
+.editar-modelo{background:none;border:0;padding:0;font:inherit;font-weight:700;color:var(--tinta);text-decoration:underline;text-underline-offset:2px;cursor:pointer}
 .chip{border:1px solid var(--borda2);border-radius:99px;padding:7px 14px;background:var(--campo);font-weight:700;font-size:.84rem;cursor:pointer;color:var(--tinta2)}
 .chip[aria-pressed=true]{background:var(--ouro);border-color:var(--ouro);color:var(--noite)}
 .filtros.vista{align-items:center}
@@ -325,6 +335,7 @@ html[data-tema=escuro] img.logo-claro{filter:brightness(1.1)}
 html[data-tema=escuro] ::placeholder{color:#7D869A}
 .tema-opcoes{display:flex;gap:8px;flex-wrap:wrap}
 html[data-tema=escuro] .seg button[aria-pressed=true]{background:var(--ouro);color:var(--noite)}
+html[data-tema=escuro] .seg a[aria-current=page]{background:var(--ouro);color:var(--noite)}
 html[data-tema=escuro] .chip[aria-pressed=true]{color:var(--noite)}
 html[data-tema=escuro]{--cartao-fundo:rgba(21,29,48,.95)}
 html[data-tema=escuro] .bt.azul{background:var(--azul-tema);color:var(--sobre-escuro);border-color:#34477A}
@@ -571,3 +582,14 @@ dialog.gaveta[open]::backdrop{animation:fundo-entra .2s ease-out}
 @media (max-width:760px){
   dialog:not(.folha){top:var(--vv-topo,0px);bottom:max(var(--teclado,0px),env(safe-area-inset-bottom));max-height:calc(100dvh - var(--teclado,0px) - var(--vv-topo,0px) - env(safe-area-inset-bottom) - 16px)}
 }
+@media (max-width:760px){.seg a{min-height:44px}.abas-modelos{width:100%}.abas-modelos a{flex:1 1 auto;justify-content:center;padding:8px 10px}.editar-modelo{display:inline-block;min-height:24px}}
+
+/* v19 fase 2: rótulo visível da fase no caso, bloco Avançado da Configuração, lista Hoje, telefone no escuro */
+.rotulo-fase{display:flex;flex-direction:column;gap:4px;font-size:.72rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--sobre-escuro2)}
+.rotulo-fase select{font-size:.95rem;letter-spacing:0;text-transform:none}
+details.avancado{border:1px solid var(--borda2);border-radius:var(--raio);padding:10px 14px}
+details.avancado>summary{cursor:pointer;font-weight:700;color:var(--tinta);min-height:32px;display:flex;align-items:center}
+details.avancado[open]>summary{margin-bottom:8px}
+#hoje .lista.hoje>li .data{min-width:64px}
+html[data-tema=escuro] .zap-link{color:var(--ok)}
+@media (max-width:760px){.rotulo-fase{width:100%}.rotulo-fase select{width:100%}details.avancado>summary{min-height:44px}#hoje .acoes .bt,#hoje .bt.pq{min-height:44px}}
