@@ -580,6 +580,10 @@ dialog.gaveta[open]::backdrop{animation:fundo-entra .2s ease-out}
 /* faixa discreta no alto enquanto o aparelho está sem internet */
 .faixa-rede{position:fixed;top:calc(8px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:120;max-width:calc(100% - 24px);padding:6px 14px;border-radius:999px;background:var(--atencao-bg);color:var(--atencao);border:1px solid var(--atencao);font-size:.8rem;font-weight:700;line-height:1.35;text-align:center;box-shadow:var(--sombra)}
 .faixa-rede[hidden]{display:none}
+/* tempo real: chegou novidade enquanto havia janela aberta ou texto digitado (js/tempo-real.js) */
+.faixa-novidades{position:fixed;top:calc(8px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:119;max-width:calc(100% - 24px);display:flex;align-items:center;gap:10px;padding:6px 8px 6px 14px;border-radius:999px;background:var(--azul);color:var(--sobre-escuro);font-size:.85rem;font-weight:700;box-shadow:var(--sombra)}
+.faixa-novidades .bt{background:transparent;color:inherit;border-color:currentColor}
+html[data-tema=escuro] .faixa-novidades{background:var(--azul-tema);border:1px solid var(--linha)}
 /* sem conexão dentro da janela: tom de atenção (não é erro de quem digitou) */
 .erro.rede{background:var(--atencao-bg);color:var(--atencao)}
 /* "Recuperar o que você estava escrevendo?" no alto da janela */
@@ -604,3 +608,63 @@ details.avancado[open]>summary{margin-bottom:8px}
 #hoje .lista.hoje>li .data{min-width:64px}
 html[data-tema=escuro] .zap-link{color:var(--ok)}
 @media (max-width:760px){.rotulo-fase{width:100%}.rotulo-fase select{width:100%}details.avancado>summary{min-height:44px}#hoje .acoes .bt,#hoje .bt.pq{min-height:44px}}
+
+/* Modelos do escritório: categorias recolhíveis, filtro por área e botão Abrir modelo (22/12/2026, v20) */
+details.cat{border-top:1px solid var(--borda);padding:2px 0}
+details.cat[hidden]{display:none}
+details.cat>summary{display:flex;align-items:center;gap:10px;min-height:44px;padding:6px 2px;cursor:pointer;list-style:none}
+details.cat>summary::-webkit-details-marker{display:none}
+details.cat>summary::before{content:"";flex:none;width:8px;height:8px;margin:0 4px;border-right:2px solid var(--tinta2);border-bottom:2px solid var(--tinta2);transform:rotate(-45deg);transition:transform .15s}
+details.cat[open]>summary::before{transform:rotate(45deg)}
+details.cat>summary:hover{background:var(--hover)}
+.cat-tit{margin:0;font-size:1rem;font-weight:700;color:var(--tinta);overflow-wrap:anywhere}
+.cat-n{flex:none;font-size:.78rem;font-weight:700;background:var(--fase-bg);color:var(--fase-tx);border-radius:99px;padding:1px 9px}
+details.cat[open]>summary{margin-bottom:4px}
+details.cat>.lista{margin-bottom:10px}
+details.cat>p.s{margin:0 0 10px}
+.chips-area{align-items:center}
+.chips-area .rotulo{font-size:.84rem;font-weight:700;color:var(--tinta2)}
+.vazio-ensina{display:flex;flex-direction:column;gap:8px;align-items:flex-start;padding:6px 0}
+.vazio-ensina .s{max-width:60ch}
+#catalogo .tipo-antigo{font-style:italic}
+@media (max-width:760px){.chips-area{gap:6px}.chips-area .chip{min-height:44px;display:inline-flex;align-items:center}}
+@media (prefers-reduced-motion:reduce){details.cat>summary::before{transition:none}}
+/* Modelos: cadastro guiado em 2 passos, versões e atalhos (22/12/2026, v20) */
+dialog.dlg-cat{width:min(760px,100% - 24px);max-height:92dvh;overflow-y:auto}
+.passo-cat{padding:24px}
+.passo{font-size:.74rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--tinta2);margin-bottom:2px}
+.grupo-tit{margin:16px 0 8px;font-size:.78rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--tinta2)}
+#catalogo .grupo-cat{margin-top:6px}
+#catalogo .grupo-cat[hidden]{display:none}
+.grade-cat{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+.cartao-cat{display:flex;align-items:flex-start;gap:10px;text-align:left;padding:12px;min-height:64px;border:1px solid var(--borda2);border-radius:8px;background:var(--campo);color:var(--tinta2);cursor:pointer;font:inherit}
+.cartao-cat:hover{background:var(--hover);border-color:var(--ouro)}
+.cartao-cat b{display:block;color:var(--tinta);font-size:.92rem;line-height:1.25}
+.cartao-cat .s{display:block;font-size:.78rem;margin-top:2px}
+.ico-cat{display:inline-grid;place-items:center;flex:none;width:36px;height:36px;border-radius:8px;background:var(--fase-bg);color:var(--fase-tx)}
+.ico-cat .ico{width:20px;height:20px}
+.passo2-cat{display:flex;align-items:center;gap:10px;margin:-4px 0 16px;padding:10px 12px;border:1px solid var(--borda);border-radius:8px;background:var(--hover)}
+.passo2-cat b{display:block;color:var(--tinta)}
+.passo2-cat .s{display:block;font-size:.74rem}
+.versoes-form{border:1px solid var(--borda2);border-radius:8px;padding:12px 14px 14px;margin:16px 0 0;min-width:0}
+.versoes-form legend{padding:0 6px;font-size:.78rem;font-weight:800;letter-spacing:.03em;color:var(--tinta)}
+.bloco-arq{display:flex;flex-direction:column;gap:6px;align-items:flex-start;margin-top:14px}
+.bloco-arq .ajuda{font-size:.78rem;color:var(--cinza)}
+.bloco-arq .lista{width:100%}
+.oculto-arq{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.bloco-arq label.bt:has(+ .oculto-arq:focus-visible){outline:3px solid var(--ouro);outline-offset:2px}
+.mais-detalhes{margin-top:16px;border-top:1px solid var(--borda);padding-top:10px}
+.mais-detalhes>summary{cursor:pointer;font-weight:700;color:var(--tinta);min-height:44px;display:flex;align-items:center}
+.mais-detalhes[open]>summary{margin-bottom:10px}
+#catalogo>header{flex-wrap:wrap;gap:10px}
+.acoes-cat{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#catalogo .lista>li>.acoes{display:flex;flex-wrap:wrap;gap:6px}
+#catalogo .add-cat{margin:0 0 12px}
+#catalogo .quando{font-style:italic}
+.faltam{margin-top:14px;border-top:1px solid var(--borda);padding-top:8px}
+.faltam>summary{cursor:pointer;font-weight:700;color:var(--tinta2);min-height:44px;display:flex;align-items:center}
+.botoes-faltam{display:flex;flex-wrap:wrap;gap:8px;padding-bottom:6px}
+.botoes-faltam .bt{display:inline-flex;align-items:center;gap:6px}
+.botoes-faltam .ico{width:16px;height:16px}
+html[data-tema=escuro] .cartao-cat{background:var(--hover2)}
+@media (max-width:760px){.grade-cat{grid-template-columns:1fr}.acoes-cat{width:100%}.acoes-cat .bt{flex:1 1 auto}#catalogo .lista>li>.acoes .bt{flex:1 1 auto}.versoes-form .campos{grid-template-columns:1fr}.botoes-faltam .bt{width:100%}}
