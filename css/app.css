@@ -7,6 +7,7 @@
   --zap:#177F45; --urgente:#A3262A; --urgente-bg:#F8E7E5; --atencao:#85653F; --atencao-bg:#F5EEDF; --ok:#1E6B47; --ok-bg:#E4F1E9;
   --titulo:"Cormorant Garamond",Georgia,serif; --marca:"Cinzel",Georgia,serif; --corpo:"Manrope",system-ui,sans-serif;
   --raio:6px; --sombra:0 1px 2px rgba(24,34,58,.06),0 6px 20px rgba(24,34,58,.06);
+  --qr-fundo:#fff; /* QR Code do WhatsApp: fundo branco nos dois temas (o celular lê melhor) */
 }
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:var(--corpo);background:var(--papel);color:var(--tinta2);font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased}
@@ -332,7 +333,7 @@ dialog.busca{margin:9vh auto auto;width:min(640px,100% - 24px)}
 @media (min-width:981px) and (max-width:1179px){.topo .c:has(.bt-instalar:not([hidden])){gap:10px}.topo .c:has(.bt-instalar:not([hidden])) .menu a{padding:8px 8px;font-size:.84rem}.quem:has(.bt-instalar:not([hidden])) .nome-eu,.quem:has(.bt-instalar:not([hidden])) .bt-busca kbd{display:none}}
 
 /* ===== tema escuro (Configuração › Aparência). Mesma marca: noite, dourado e creme. ===== */
-html[data-tema=escuro]{color-scheme:dark;
+html[data-tema=escuro]{color-scheme:dark; --qr-fundo:#fff;
   --papel:#0E1422; --papel2:#1B2438; --branco:#151D30; --campo:#10182A; --tinta:#F1ECE2; --tinta2:#C9CFDC; --cinza:#98A1B4;
   --borda:#27314A; --borda2:#334063; --borda3:#212A40; --hover:#1A2337; --hover2:#1E2840; --linha:rgba(201,162,101,.32);
   --fase-bg:#22304F; --fase-tx:#DCE4F5; --cinza-bg:#262F44; --cinza-tx:#C2C8D4; --trilho:#232C42; --trilho2:#262F45; --trilho-feito:#7A6540;
@@ -454,7 +455,7 @@ dialog progress[hidden]{display:none}
 .conflito li{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .conflito li .cresce{flex:1;min-width:140px;overflow-wrap:anywhere}
 .conflito .s{color:var(--tinta2)}
-@media (max-width:760px){.lista.arquivos .acoes-arq{width:100%}.lista.arquivos .acoes-arq .bt,.item-arq .bt,.conflito .bt{min-height:44px}.dl.pessoais{grid-template-columns:1fr;gap:2px}.dl.pessoais dd{margin-bottom:8px}.escolhidos select{flex:1}}
+@media (max-width:760px){.lista.arquivos .acoes-arq{width:100%}.lista.arquivos .acoes-arq .bt,.item-arq .bt,.conflito .bt{min-height:44px}.dl.pessoais,.dl.empilha{grid-template-columns:1fr;gap:2px}.dl.pessoais dd,.dl.empilha dd{margin-bottom:8px}.escolhidos select{flex:1}}
 @media (hover:none),(max-width:760px){.dica-soltar{display:none}}
 #documentos-cliente h2 .selo{margin-left:8px;vertical-align:middle}
 
@@ -856,3 +857,11 @@ html[data-tema=escuro] .vazio-area{background:var(--hover2)}
 /* Modelos por área (v22), cont.: áreas logo abaixo das abas, fora do cartão do catálogo */
 .ajustes-fora{margin:10px 0 0}
 @media (max-width:760px){.areas-modelos{margin:0 0 14px}}
+
+/* Conectar WhatsApp do escritório no servidor (QR Code ao vivo, js/conexao-zap.js, 22/12) */
+.zap-conexao{margin-top:12px}
+.zap-conexao-estado .selo{margin-right:4px}
+.zap-qr{display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start;margin:12px 0}
+.zap-qr-img{box-sizing:border-box;width:296px;max-width:100%;height:auto;padding:16px;background:var(--qr-fundo);border:1px solid var(--borda);border-radius:var(--raio);image-rendering:pixelated}
+.zap-qr > div{flex:1 1 240px;min-width:0}
+.zap-qr-passos{margin:0 0 8px;padding-left:20px;line-height:1.55}
