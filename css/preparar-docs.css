@@ -1,0 +1,67 @@
+/* "Preparar documentos do cliente" (23/12/2026, js/tela-preparar-docs.js). Só variáveis de css/app.css (os dois temas). */
+dialog.prep-docs{width:min(920px,100% - 24px)}
+.prep-corpo{padding:24px}
+.prep-corpo > form.prep-form{padding:0}
+@media (max-width:640px){.prep-corpo{padding:18px 16px 24px}dialog.prep-docs .prep-corpo .rodape-form{margin-left:-16px;margin-right:-16px;padding-left:16px;padding-right:16px}}
+.prep-docs h2{margin-bottom:2px}
+.prep-docs .bloco-tit{margin:18px 0 6px;font-size:.95rem}
+.prep-passos{display:flex;gap:4px;list-style:none;padding:0;margin:12px 0 14px;flex-wrap:wrap}
+.prep-passos li{display:flex;align-items:center;gap:6px;padding:4px 10px 4px 4px;border-radius:999px;background:var(--cinza-bg);color:var(--cinza-tx);font-size:.8rem;font-weight:700}
+.prep-passos .n{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--branco);color:var(--tinta2);font-size:.75rem}
+.prep-passos li.feito{background:var(--ok-bg);color:var(--ok)}
+.prep-passos li.atual{background:var(--ouro);color:var(--noite)}
+.prep-nota{background:var(--fase-bg);color:var(--fase-tx);border-radius:var(--raio);padding:10px 14px;margin:0 0 10px;font-size:.9rem}
+.prep-lista{margin:0}
+.prep-arq label{display:flex;align-items:center;gap:12px;width:100%;min-height:44px;cursor:pointer}
+.prep-arq input[type=checkbox],.prep-gravar input{width:22px;height:22px;flex:none;accent-color:var(--ouro)}
+.prep-arq .t,.prep-lendo .t{font-weight:700;display:block;overflow-wrap:anywhere}
+.prep-arq .s{display:block}
+.prep-arq.desab{opacity:.6}
+.prep-arq.desab label{cursor:default}
+.prep-cont{margin-right:auto;align-self:center;font-weight:700;color:var(--tinta2)}
+.prep-lendo{display:grid;grid-template-columns:1fr;gap:4px}
+.prep-lendo progress{width:100%;height:8px;accent-color:var(--ouro)}
+.prep-lendo.ok .prep-est{color:var(--ok);font-weight:700}
+.prep-lendo.fraco .prep-est{color:var(--atencao);font-weight:700}
+.prep-lendo.falhou .prep-est{color:var(--urgente);font-weight:700}
+.prep-campos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 18px}
+.prep-campos .largo{grid-column:1/-1}
+.prep-campo{border:1px solid var(--borda);border-radius:var(--raio);padding:10px 12px;margin:0}
+.prep-campo > label:first-child{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-weight:700}
+.prep-selo{font-size:.68rem;letter-spacing:.02em;padding:1px 7px}
+.prep-linha{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center}
+.prep-linha > :only-child{grid-column:1/-1}
+.prep-linha input,.prep-linha select{width:100%;min-width:0}
+.prep-arq .cresce{flex:1;min-width:0}
+.prep-campo input.sens.mascara{-webkit-text-security:disc;text-security:disc}
+.prep-docs .bt.mini{min-height:44px;padding:6px 10px;font-size:.8rem;white-space:nowrap}
+.prep-dicas{display:flex;flex-direction:column;gap:2px;margin-top:6px;font-size:.82rem;color:var(--tinta2)}
+.prep-dicas b{overflow-wrap:anywhere}
+.prep-docs .lk{background:none;border:0;padding:6px 2px;min-height:32px;color:var(--azul-tema);text-decoration:underline;font:inherit;cursor:pointer}
+.prep-gravar{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:.85rem;font-weight:700;min-height:32px;cursor:pointer}
+.prep-avisos{background:var(--atencao-bg);color:var(--atencao);border-radius:var(--raio);padding:10px 14px 10px 30px;margin:0 0 12px;font-weight:700;font-size:.9rem}
+.prep-modelos-res{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:8px}
+.prep-modelos-res > li{display:flex;flex-wrap:wrap;align-items:center;gap:8px;border:1px solid var(--borda);border-radius:var(--raio);padding:8px 12px}
+.prep-modelos-res .t{font-weight:700;overflow-wrap:anywhere}
+.prep-modelos-res .selo{white-space:normal;max-width:100%}
+.prep-modelos-res .s{flex-basis:100%;font-size:.82rem}
+.prep-previa{flex-basis:100%}
+.prep-previa summary{cursor:pointer;min-height:32px;display:flex;align-items:center;font-size:.85rem;color:var(--azul-tema)}
+.prep-texto{white-space:pre-wrap;font-size:.82rem;line-height:1.45;max-height:260px;overflow:auto;background:var(--campo);border:1px solid var(--borda);border-radius:var(--raio);padding:10px 12px;overflow-wrap:anywhere}
+.prep-docs textarea.msg{width:100%;margin-bottom:8px}
+.doc-pend-lista .t{font-weight:700}
+.doc-pend{display:flex;align-items:center;gap:10px}
+/* quadro "Falta assinar" do Painel */
+.doc-falta-assinar h2 .selo{margin-left:6px;vertical-align:middle}
+.doc-falta-assinar .doc-acoes{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.doc-falta-assinar .cresce{min-width:0}
+.doc-falta-assinar .s{overflow-wrap:anywhere}
+@media (max-width:640px){
+  .prep-campos{grid-template-columns:1fr}
+  .prep-passos .t{display:none}
+  .prep-passos li.atual .t{display:inline}
+  .prep-cont{flex-basis:100%}
+  .doc-pend{flex-wrap:wrap}
+  .doc-falta-assinar .doc-acoes{flex-basis:100%;justify-content:stretch}
+  .doc-falta-assinar .doc-acoes .bt{flex:1 1 0}
+}

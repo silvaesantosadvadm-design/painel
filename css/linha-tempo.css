@@ -1,0 +1,78 @@
+/* Linha do tempo do cliente (23/12/2026, js/linha-tempo.js, PADROES.md seção 37). Só variáveis que já existem em css/app.css,
+   definidas nos dois temas (claro e escuro). Prefixo lt- para não colidir com o ul.linha-tempo dos andamentos do caso. */
+.lt-raiz{display:grid;gap:8px;min-width:0}
+
+/* "Agora": fase, próximo passo e responsável */
+.lt-agora{display:-webkit-box;-webkit-line-clamp:2;line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:.84rem;line-height:1.4;color:var(--tinta2);text-decoration:none;overflow-wrap:anywhere}
+.lt-agora b{color:var(--tinta)}
+a.lt-agora[href]:hover{text-decoration:underline}
+.lt-agora.atrasado{color:var(--urgente)}
+.lt-completa .lt-agora{-webkit-line-clamp:3;line-clamp:3;font-size:.9rem}
+
+/* próximo compromisso, em destaque */
+.lt-proximo{display:flex;align-items:center;gap:8px;min-width:0;padding:7px 10px;border-radius:8px;background:var(--atencao-bg);color:var(--tinta);font-weight:700;font-size:.84rem;text-decoration:none}
+.lt-proximo[hidden]{display:none}
+.lt-proximo .ico{width:16px;height:16px;color:var(--atencao)}
+.lt-proximo .tx{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lt-proximo .quando{flex:none;font-weight:600;font-size:.76rem;color:var(--tinta2);white-space:nowrap}
+.lt-proximo.perto{background:var(--urgente-bg)}
+.lt-proximo.perto .ico{color:var(--urgente)}
+.lt-proximo:hover{text-decoration:underline}
+
+/* o fio */
+.lt-fio{list-style:none;display:grid;gap:1px;margin:0;padding:0;min-width:0}
+.lt-fio>li{min-width:0}
+.lt-item{display:flex;align-items:center;gap:8px;width:100%;min-width:0;min-height:32px;padding:4px 6px;border:0;border-radius:6px;background:none;color:var(--tinta2);font:inherit;font-size:.84rem;text-align:left;text-decoration:none;cursor:pointer}
+div.lt-item{cursor:default}
+a.lt-item:hover,button.lt-item:hover{background:var(--hover)}
+.lt-ico{flex:none;width:24px;height:24px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:var(--cinza-bg);color:var(--cinza-tx)}
+.lt-ico .ico{width:14px;height:14px;stroke-width:2}
+.lt-tx{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--tinta)}
+.lt-quem{color:var(--cinza);font-size:.78rem}
+.lt-quando{flex:none;color:var(--cinza);font-size:.74rem;white-space:nowrap}
+.lt-item.n-urgente .lt-tx{color:var(--urgente);font-weight:700}
+.lt-item.n-atencao .lt-tx{font-weight:700}
+.lt-g-caso{background:var(--fase-bg);color:var(--fase-tx)}
+.lt-g-tribunal{background:var(--etq-azul-bg);color:var(--etq-azul-tx)}
+.lt-g-agenda{background:var(--atencao-bg);color:var(--atencao)}
+.lt-g-documentos{background:var(--etq-amarelo-bg);color:var(--etq-amarelo-tx)}
+.lt-g-tarefas{background:var(--ok-bg);color:var(--ok)}
+.lt-g-notas{background:var(--alvo);color:var(--tinta)}
+.lt-g-ligacoes,.lt-g-financeiro{background:var(--etq-verde-bg);color:var(--etq-verde-tx)}
+.lt-g-mensagens{background:var(--etq-azul-bg);color:var(--etq-azul-tx)}
+.lt-g-planilha{background:var(--cinza-bg);color:var(--cinza-tx)}
+.lt-vazio{padding:2px 0}
+.lt-rodape{display:flex;gap:8px;flex-wrap:wrap}
+.lt-rodape:empty{display:none}
+
+/* completa: filtros, busca, pela frente */
+.lt-barra{display:grid;gap:8px;min-width:0}
+.lt-filtros{display:flex;flex-wrap:wrap;gap:6px;min-width:0}
+.lt-chip[hidden]{display:none}
+.lt-chip{display:inline-flex;align-items:center;gap:.3em}
+.lt-chip .n{font-weight:600;opacity:.85}
+.lt-busca{width:100%;max-width:420px;min-width:0;min-height:36px;padding:7px 12px;border:1px solid var(--borda2);border-radius:8px;background:var(--campo);color:var(--tinta);font:inherit;font-size:.86rem}
+.lt-busca:focus-visible{outline:2px solid var(--ouro);outline-offset:1px}
+.lt-conta{margin:0}
+.lt-futuro{display:grid;gap:6px}
+.lt-futuro[hidden]{display:none}
+.lt-subtit{font-size:.8rem;text-transform:uppercase;letter-spacing:.04em;color:var(--cinza);margin:2px 0 0}
+.lt-futuro-lista .lt-proximo{background:var(--hover);font-weight:600}
+.lt-futuro-lista .lt-proximo.perto{background:var(--urgente-bg)}
+.lt-ocultos{font-size:.78rem}
+
+/* janela "Ver tudo"; aba "Linha do tempo" do painel de detalhes do Atendimento (js/atend-encaixes.js) */
+dialog.lt-janela{width:min(720px,100%)}
+.lt-janela-topo{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:8px}
+.lt-janela-topo .s{margin:0}
+.lt-na-aba{padding:10px 0}
+
+/* toque: alvo de 44 px */
+@media (pointer:coarse),(max-width:760px){
+  .lt-item{min-height:44px}
+  .lt-proximo{min-height:44px}
+  .lt-filtros .chip{min-height:44px}
+  .lt-busca{min-height:44px;max-width:none}
+  .lt-agora{padding:4px 0}
+}
+@media (prefers-reduced-motion:reduce){.lt-item{transition:none}}

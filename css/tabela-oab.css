@@ -1,76 +1,211 @@
-/* Aba "Tabela OAB e sugestão de honorários" do Dashboard de Honorários (23/12/2026). Só variáveis de css/app.css (os dois temas). */
+/* Aba "Tabela de honorários" do Dashboard de Honorários (v2, 23/12/2026). Só variáveis de css/app.css (os dois temas). */
 
-/* abas do dashboard: Resumo | Tabela OAB e sugestões */
+/* abas do dashboard: Resumo | Cobrança | Tabela OAB e sugestões (vale para as três abas) */
 .abas-hon{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 16px;border-bottom:1px solid var(--borda);padding-bottom:0}
 .abas-hon a{display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;text-decoration:none;font-weight:700;font-size:.9rem;color:var(--tinta2);
   border:1px solid transparent;border-bottom:none;border-radius:var(--raio) var(--raio) 0 0;margin-bottom:-1px}
 .abas-hon a:hover{background:var(--hover)}
 .abas-hon a[aria-current=page]{background:var(--branco);color:var(--tinta);border-color:var(--borda);border-bottom:1px solid var(--branco);box-shadow:inset 0 3px 0 var(--ouro)}
 
+.oab .cab{margin-bottom:18px}
 .oab .cab .acoes{display:flex;gap:8px;flex-wrap:wrap}
 .oab-aviso{background:var(--atencao-bg);color:var(--atencao);border-radius:var(--raio);padding:10px 14px;font-weight:700;margin:0 0 14px}
-.oab-fonte{margin-bottom:14px;border-left:5px solid var(--ouro)}
+.oab .s{color:var(--cinza);font-size:.8rem}
+.oab .r{font-size:.7rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--cinza)}
+
+/* ---------- resumo: 4 números que filtram ---------- */
+.oab-resumo{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:0 0 14px}
+.oab-num{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:12px 14px;min-height:68px;cursor:pointer;
+  background:var(--branco);border:1px solid var(--borda);border-radius:var(--raio);box-shadow:var(--sombra);color:var(--tinta2);font:inherit}
+.oab-num b{font-family:var(--titulo);font-size:1.9rem;line-height:1;color:var(--tinta);font-variant-numeric:tabular-nums}
+.oab-num span{font-size:.8rem;font-weight:600;line-height:1.25}
+.oab-num:hover{border-color:var(--ouro3)}
+.oab-num[aria-pressed=true]{border-color:var(--ouro);box-shadow:inset 0 -3px 0 var(--ouro),var(--sombra)}
+.oab-num.alerta b{color:var(--urgente)}
+.oab-num.ok b{color:var(--ok)}
+
+/* ---------- grupos que encolhem (fonte, área, subárea) ---------- */
+.oab-grupo-cab{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap}
+.oab-grupo-tit{cursor:pointer;margin:0;flex:1 1 auto;min-width:0}
+.oab-grupo-tit:focus{outline:none}
+.oab-grupo-cab .bt-encolher-quadro{margin-left:auto}
+.oab-conta-grupo{font-size:.82rem;color:var(--cinza);font-weight:600;font-variant-numeric:tabular-nums}
+.oab-grupo.recolhido>.oab-grupo-corpo{display:none}
+.oab-grupo.recolhido>.oab-grupo-cab .seta-recolher{transform:rotate(-45deg) translate(-1px,1px)}
+
+.oab-fonte{background:var(--branco);border:1px solid var(--borda);border-left:4px solid var(--ouro);border-radius:var(--raio);padding:12px 16px;margin:0 0 14px}
+.oab-fonte>.oab-grupo-cab .oab-grupo-tit{font-family:var(--corpo);font-size:.95rem;font-weight:800;color:var(--tinta)}
+.oab-fonte>.oab-grupo-corpo{margin-top:12px}
 .oab-dl{display:grid;grid-template-columns:minmax(120px,auto) 1fr;gap:6px 14px;margin:0}
-.oab-dl dt{font-size:.74rem;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--cinza);padding-top:2px}
+.oab-dl dt{font-size:.72rem;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--cinza);padding-top:2px}
 .oab-dl dd{margin:0;color:var(--tinta);overflow-wrap:anywhere}
 .oab-dl a{color:var(--tinta);font-weight:700}
 .oab-nota{font-size:.86rem;color:var(--tinta2);margin:12px 0 0}
 .oab-det{margin-top:10px;border-top:1px solid var(--borda3);padding-top:8px}
-.oab-det summary{cursor:pointer;font-weight:700;color:var(--tinta);min-height:32px;display:flex;align-items:center}
+.oab-det summary{cursor:pointer;font-weight:700;color:var(--tinta);min-height:36px;display:flex;align-items:center}
 .oab-det ul{margin:6px 0 0 18px;display:grid;gap:6px;font-size:.88rem;color:var(--tinta2)}
 .oab-det b{color:var(--tinta)}
 
-.oab-ferramentas{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin:0 0 14px;padding:10px;background:var(--cartao-fundo,rgba(255,255,255,.94));border:1px solid var(--borda);border-radius:var(--raio)}
+/* ---------- busca e filtros ---------- */
+.oab-ferramentas{display:grid;gap:10px;margin:0 0 10px;padding:12px;background:var(--cartao-fundo,rgba(255,255,255,.94));border:1px solid var(--borda);border-radius:var(--raio)}
 html[data-tema=escuro] .oab-ferramentas{background:var(--branco)}
-.oab-ferramentas input[type=search]{flex:1 1 260px;min-width:0;padding:9px 12px;border:1px solid var(--borda2);border-radius:4px;background:var(--campo);color:var(--tinta);min-height:44px}
-.oab-conta{font-size:.86rem;color:var(--cinza);margin:0}
-.oab-indice{display:flex;flex-wrap:wrap;gap:6px;flex-basis:100%}
+.oab-linha-busca{display:flex;gap:8px;flex-wrap:wrap}
+.oab-ferramentas input[type=search]{flex:1 1 280px;min-width:0;padding:9px 12px;border:1px solid var(--borda2);border-radius:4px;background:var(--campo);color:var(--tinta);min-height:44px}
+.oab-sel{flex:0 1 250px;min-width:0;padding:9px 12px;border:1px solid var(--borda2);border-radius:4px;background:var(--campo);color:var(--tinta);min-height:44px;font:inherit;font-size:.9rem}
+.oab-chips{display:flex;flex-wrap:wrap;gap:6px}
+.oab-chip{display:inline-flex;align-items:center;gap:8px;min-height:38px;padding:6px 12px;border:1px solid var(--borda2);border-radius:999px;background:var(--campo);color:var(--tinta);
+  font:inherit;font-size:.86rem;font-weight:700;cursor:pointer}
+.oab-chip .n{font-size:.76rem;font-weight:800;color:var(--tinta2);background:var(--hover2);border-radius:999px;padding:1px 8px;font-variant-numeric:tabular-nums}
+.oab-chip:hover{border-color:var(--ouro3)}
+.oab-chip[aria-pressed=true]{background:var(--azul);border-color:var(--azul);color:var(--ouro2)}
+.oab-chip[aria-pressed=true] .n{background:rgba(255,255,255,.14);color:var(--sobre-escuro)}
+html[data-tema=escuro] .oab-chip[aria-pressed=true]{background:var(--ouro);border-color:var(--ouro);color:var(--fundo-forte)}
+html[data-tema=escuro] .oab-chip[aria-pressed=true] .n{background:rgba(10,15,27,.18);color:var(--fundo-forte)}
+.oab-linha-conta{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.oab-contagem{font-size:.86rem;color:var(--cinza);margin:0}
+.oab-abrir-fechar{display:flex;gap:6px}
+.oab-sem-area{font-size:.84rem;color:var(--cinza);margin:0 0 14px}
 
+/* ---------- lista: área > subárea > serviço ---------- */
 .oab-lista{display:grid;gap:14px}
-.oab-area>header h2{font-family:var(--titulo);font-size:1.5rem;color:var(--tinta)}
-.oab-area>header h2:focus{outline:none}
-.oab-area>header .s{font-size:.84rem;color:var(--cinza)}
-.oab-produto{border-top:1px solid var(--borda);padding:16px 0 4px}
-.oab-produto:first-of-type{border-top:none;padding-top:0}
-.oab-produto>header{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin-bottom:10px}
-.oab-produto h3{font-size:1.08rem;color:var(--tinta);margin:0}
-.oab-produto .selo{white-space:normal}
-.oab-colunas{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:14px}
-.oab-oficial,.oab-sugestao{border:1px solid var(--borda);border-radius:var(--raio);padding:12px;min-width:0}
+.oab-area{background:var(--branco);border:1px solid var(--borda);border-radius:var(--raio);box-shadow:var(--sombra);padding:14px 16px 6px}
+.oab-area.recolhido{padding-bottom:14px}
+.oab-area>.oab-grupo-cab .oab-grupo-tit{font-family:var(--titulo);font-size:1.5rem;font-weight:600;color:var(--tinta);line-height:1.15}
+.oab-area>.oab-grupo-corpo{margin-top:10px;display:grid;gap:4px}
+.oab-sub{border-top:1px solid var(--borda);padding:10px 0 6px}
+.oab-sub:first-child{border-top:none;padding-top:2px}
+.oab-sub>.oab-grupo-cab{padding-left:10px;border-left:3px solid var(--ouro)}
+.oab-sub>.oab-grupo-cab .oab-grupo-tit{font-family:var(--corpo);font-size:.82rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--tinta)}
+.oab-sub>.oab-grupo-cab .oab-conta-grupo{min-width:26px;text-align:center;font-size:.74rem;font-weight:800;color:var(--tinta2);background:var(--hover2);border-radius:999px;padding:2px 8px}
+.oab-sub>.oab-grupo-cab .bt-encolher-quadro{width:32px;height:32px}
+.oab-sub>.oab-grupo-corpo{margin-top:6px}
+
+/* colunas (PC): serviço | mínimo OAB | escritório | situação */
+.oab-colcab,.oab-item-linha{display:grid;grid-template-columns:minmax(0,1fr) 168px 176px 148px;gap:4px 16px;align-items:center}
+.oab-colcab{padding:6px 10px 4px;font-size:.68rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--cinza)}
+.oab-colcab .num{text-align:right}
+.oab-colcab .num,.oab-sim-tab .num{border-top:0} /* o .num do app.css (cartão de número) põe borda dourada */
+.oab-item{border-top:1px solid var(--borda3)}
+.oab-item-linha{padding:6px 10px;border-radius:4px}
+.oab-item-linha:hover{background:var(--hover)}
+.oab-item.aberto>.oab-item-linha{background:var(--hover)}
+.oab-item-tit{margin:0;font-size:inherit;font-weight:inherit;min-width:0}
+.oab-item-bt{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:4px 0;background:none;border:0;cursor:pointer;text-align:left;font:inherit;color:var(--tinta)}
+.oab-item-nome{font-weight:700;font-size:.95rem;line-height:1.3;overflow-wrap:anywhere}
+.oab-item-bt .seta-recolher{flex:none;color:var(--cinza)}
+.oab-item-bt[aria-expanded=false] .seta-recolher{transform:rotate(-45deg) translate(-1px,1px)}
+.oab-item-bt:focus-visible{outline:2px solid var(--ouro);outline-offset:2px;border-radius:3px}
+.oab-cel{display:flex;flex-direction:column;align-items:flex-end;text-align:right;min-width:0}
+.oab-cel .r{display:none}
+.oab-cel .v{font-weight:700;color:var(--tinta);font-variant-numeric:tabular-nums;white-space:nowrap}
+.oab-cel .v.vazio-v{color:var(--cinza);font-weight:600}
+.oab-cel .s{font-size:.74rem;color:var(--cinza);line-height:1.3}
+.oab-cel-sit{align-items:flex-start;text-align:left}
+.oab-cel-sit .selo{white-space:nowrap}
+
+/* detalhes do serviço */
+.oab-item-det{padding:6px 10px 14px}
+.oab-det-grade{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.oab-bloco{border:1px solid var(--borda);border-radius:var(--raio);padding:12px;min-width:0;background:var(--branco)}
 .oab-oficial{background:var(--hover)}
-.oab-oficial h4,.oab-sugestao h4{font-size:.8rem;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--tinta);margin:0 0 8px}
-.oab-sugestao h4 .s{font-weight:600;text-transform:none;letter-spacing:0;color:var(--cinza)}
+.oab-bloco h5{font-size:.74rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--tinta);margin:0 0 8px}
 .oab-itens{list-style:none;margin:0;padding:0;display:grid;gap:10px}
 .oab-itens li{display:grid;gap:2px;font-size:.88rem}
 .oab-it-cab{display:flex;gap:8px;align-items:baseline}
 .oab-it-cab b{color:var(--tinta)}
-.oab-itens .s,.oab-produto .s{color:var(--cinza);font-size:.8rem}
 .oab-desc{color:var(--tinta2)}
 .oab-val{display:flex;flex-wrap:wrap;gap:2px 14px;color:var(--tinta2)}
-.oab-val b{color:var(--tinta)}
-.oab-sugestao .oab-dl{grid-template-columns:minmax(110px,auto) 1fr;font-size:.9rem}
+.oab-val b{color:var(--tinta);font-variant-numeric:tabular-nums}
+.oab-esc .oab-dl{grid-template-columns:minmax(96px,auto) 1fr;font-size:.9rem}
+.oab-bloco-acoes{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .oab-alertas{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px;font-size:.86rem;color:var(--tinta2)}
 .oab-ok{margin:10px 0 0;font-size:.86rem;color:var(--tinta2)}
-.oab-contrato{margin-top:10px;padding-top:8px;border-top:1px dashed var(--borda2);display:flex;flex-wrap:wrap;gap:4px 10px;font-size:.88rem;color:var(--tinta2)}
-.oab-contrato .r{font-size:.74rem;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--cinza)}
+.oab-sugestao{border-top:1px dashed var(--borda2)}
+.oab-sugestao .oab-dl{margin-top:6px;font-size:.88rem}
+.oab-contrato{margin-top:10px;display:flex;flex-wrap:wrap;gap:4px 10px;font-size:.88rem;color:var(--tinta2)}
 .oab-contrato b{color:var(--tinta)}
 .oab-contrato a{color:var(--tinta);font-weight:700}
-.oab-acoes{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.oab-acoes{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.oab-vazio{background:var(--branco);border:1px dashed var(--borda2);border-radius:var(--raio);padding:28px 16px;display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center}
+.oab-vazio .vazio{margin:0}
 
+/* janelas: valor do escritório, histórico e simulador */
+.oab-cmp{display:grid;gap:6px;margin-top:10px}
+.oab-cmp-l{margin:0;font-size:.86rem;color:var(--tinta2)}
+.oab-hist{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.oab-hist li{border-left:3px solid var(--ouro);padding:4px 0 4px 12px;color:var(--tinta2);font-size:.9rem;display:grid;gap:2px}
+.oab-hist b{color:var(--tinta)}
+.oab-hist-cab{display:flex;gap:8px;align-items:baseline}
+dialog.oab-sim{width:min(780px,100% - 24px)}
+.oab-sim-ref{margin:12px 0 4px;padding:10px 12px;background:var(--hover);border:1px solid var(--borda);border-radius:var(--raio);font-size:.9rem;color:var(--tinta2)}
+.oab-sim-ref p{margin:0}
+.oab-sim-ref b{color:var(--tinta)}
+.oab-mods{border:0;padding:0;margin:12px 0 6px;display:flex;flex-wrap:wrap;gap:6px}
+.oab-mods legend{font-size:.78rem;font-weight:800;letter-spacing:.03em;color:var(--tinta);margin-bottom:6px;padding:0}
+.oab-mod{position:relative;display:inline-flex}
+.oab-mod input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.oab-mod span{display:inline-flex;align-items:center;min-height:40px;padding:6px 14px;border:1px solid var(--borda2);border-radius:999px;background:var(--campo);color:var(--tinta);font-weight:700;font-size:.86rem}
+.oab-mod input:checked+span{background:var(--azul);border-color:var(--azul);color:var(--ouro2)}
+html[data-tema=escuro] .oab-mod input:checked+span{background:var(--ouro);border-color:var(--ouro);color:var(--fundo-forte)}
+.oab-mod input:focus-visible+span{outline:2px solid var(--ouro);outline-offset:2px}
+.oab-sim-origem{margin:0 0 10px}
+.oab-sim-res{margin-top:14px;display:grid;gap:10px}
+.oab-sim-falta{margin:0;padding:10px 12px;border-radius:4px;background:var(--hover);color:var(--tinta2);font-weight:600}
+.oab-sim-total{display:flex;flex-wrap:wrap;gap:8px 28px;padding:12px 14px;background:var(--hover);border:1px solid var(--borda);border-radius:var(--raio)}
+.oab-sim-total>div{display:flex;flex-direction:column;gap:2px}
+.oab-sim-total b{font-family:var(--titulo);font-size:1.6rem;line-height:1.1;color:var(--tinta);font-variant-numeric:tabular-nums}
+.oab-sim-tab{width:100%;border-collapse:collapse;font-size:.88rem}
+.oab-sim-tab th,.oab-sim-tab td{padding:6px 8px;border-bottom:1px solid var(--borda3);text-align:left;color:var(--tinta2)}
+.oab-sim-tab th{font-size:.7rem;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--cinza)}
+.oab-sim-tab .num{text-align:right;font-variant-numeric:tabular-nums;color:var(--tinta);font-weight:700}
+.oab-sim-texto{border-left:3px solid var(--ouro);padding:4px 0 4px 12px}
+.oab-sim-texto p{margin:4px 0 0;color:var(--tinta);font-size:.92rem}
+.oab-sim-rodape{flex-wrap:wrap}
+
+/* ---------- celular ---------- */
+@media (max-width:900px){
+  .oab-colcab,.oab-item-linha{grid-template-columns:minmax(0,1fr) 140px 150px}
+  .oab-colcab span:last-child{display:none}
+  .oab-cel-sit{grid-column:1/-1;flex-direction:row}
+}
 @media (max-width:760px){
-  .oab-colunas{grid-template-columns:1fr}
-  .oab-dl,.oab-sugestao .oab-dl{grid-template-columns:1fr;gap:2px}
+  .oab-resumo{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .oab-num{min-height:64px;padding:10px 12px}
+  .oab-num b{font-size:1.6rem}
+  .oab-area{padding:12px 12px 4px}
+  .oab-area>.oab-grupo-cab .oab-grupo-tit{font-size:1.32rem}
+  .oab-sub>.oab-grupo-cab .bt-encolher-quadro{width:44px;height:44px}
+  .oab-colcab{display:none}
+  .oab-item-linha{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px 12px;padding:8px 4px}
+  .oab-item-tit{grid-column:1/-1}
+  .oab-cel{align-items:flex-start;text-align:left}
+  .oab-cel .r{display:block}
+  .oab-cel .v{white-space:normal}
+  .oab-cel-sit{grid-column:1/-1}
+  .oab-item-det{padding:4px 2px 12px}
+  .oab-det-grade{grid-template-columns:1fr}
+  .oab-dl,.oab-esc .oab-dl,.oab-sugestao .oab-dl{grid-template-columns:1fr;gap:2px}
   .oab-dl dd{margin-bottom:6px}
   .abas-hon a{flex:1 1 auto;justify-content:center}
-  .oab-acoes .bt{flex:1 1 100%}
+  .oab-acoes .bt,.oab-bloco-acoes .bt{flex:1 1 calc(50% - 8px)}
+  .oab-sel{flex:1 1 100%}
+  .oab-chip{min-height:44px}
+  .oab-abrir-fechar{width:100%}
+  .oab-abrir-fechar .bt{flex:1}
+  .oab-mods{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .oab-mods legend{grid-column:1/-1}
+  .oab-mod span{min-height:44px;width:100%;justify-content:center;text-align:center;padding:6px 8px;font-size:.82rem;line-height:1.2}
+  dialog.oab-sim .oab-sim-rodape{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  dialog.oab-sim .oab-sim-rodape .bt{width:100%;min-width:0;margin:0;padding-left:8px;padding-right:8px}
 }
 
 @media print{
-  .abas-hon,.oab-ferramentas,.oab-acoes,.oab-aviso{display:none!important}
-  .oab-area{break-inside:auto}
-  .oab-produto{break-inside:avoid}
-  .oab-colunas{grid-template-columns:1fr 1.2fr;gap:8px}
-  .oab-oficial,.oab-sugestao{padding:8px}
-  .oab-itens li,.oab-sugestao .oab-dl,.oab-alertas{font-size:10.5px}
+  .abas-hon,.oab-ferramentas,.oab-acoes,.oab-bloco-acoes,.oab-aviso,.oab-resumo,.oab-sem-area,.bt-encolher-quadro,.oab-item-bt .seta-recolher{display:none!important}
+  .oab-grupo>.oab-grupo-corpo{display:block!important}
+  .oab-area{box-shadow:none;break-inside:auto}
+  .oab-item{break-inside:avoid}
+  .oab-item-linha{grid-template-columns:minmax(0,1fr) 120px 130px 110px;font-size:10.5px;padding:3px 6px}
+  .oab-item-bt{min-height:0}
+  .oab-item-det[hidden]{display:none!important}
   .oab-det summary{min-height:0}
 }

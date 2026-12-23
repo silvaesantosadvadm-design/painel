@@ -1,0 +1,4 @@
+Leitura dos documentos do cliente (Painel Silva & Santos), copiado em 2026-12-23 por testes/vendorizar_leitura.mjs
+tesseract.js 7.0.0 (Apache-2.0) https://github.com/naptha/tesseract.js
+tesseract.js-core 7.0.0 (Apache-2.0) https://github.com/naptha/tesseract.js-core
+@tesseract.js-data/por 1.0.0: por.traineddata 4.0.0_best_int (Apache-2.0, tessdata do projeto Tesseract)

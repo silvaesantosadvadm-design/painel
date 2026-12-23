@@ -1,0 +1,4 @@
+pizzip 3.3.0 MIT
+docxtemplater 3.71.3 MIT
+@xmldom/xmldom 0.9.12 MIT
+Gerado por testes/vendorizar_docx.mjs em 2026-12-23

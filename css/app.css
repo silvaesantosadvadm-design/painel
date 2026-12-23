@@ -1009,9 +1009,20 @@ dialog.atend-foto .acoes{display:flex;gap:8px;justify-content:flex-end}
   .bt-enviar .rot{display:none}
 }
 @media (max-width:560px){.atend-conversa{height:calc(100dvh - 230px);min-height:400px}.atend-compor > .s{display:none}.compor-barra .assinar{font-size:.8rem}}
-/* Configuração: quadros que encolhem pela seta do título (23/12) */
-section.cartao>header:has(.bt-encolher-quadro){display:flex;align-items:center;gap:8px}
-section.cartao>header .tit-recolher{cursor:pointer;flex:1}
+/* Quadros que encolhem pela seta do título (23/12; componente único js/encolher.js, vale para todas as telas) */
+section.cartao>header:has(.bt-encolher-quadro){display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+section.cartao>header .tit-recolher{cursor:pointer;flex:1;min-width:0}
+/* título dentro do bloco de título (Indicadores, gráficos de Honorários): o bloco ocupa o espaço e a seta fica no fim */
+section.cartao>header:has(.bt-encolher-quadro)>div:first-child:has(.tit-recolher){flex:1;min-width:0}
+section.cartao>header>div>.tit-recolher{flex:none}
+section.cartao>header>.bt-encolher-quadro{order:9}
+@media (max-width:760px){
+  /* celular: título e seta na primeira linha; os botões do cabeçalho descem para a linha de baixo */
+  section.cartao>header:has(.bt-encolher-quadro)>h2{flex:1 0 calc(100% - 60px);order:0}
+  section.cartao>header>.bt-encolher-quadro{order:1}
+  section.cartao>header:has(.bt-encolher-quadro)>div:first-child:has(.tit-recolher){flex:1 0 calc(100% - 60px);order:0}
+  section.cartao>header:has(.bt-encolher-quadro)>:not(h2):not(div:first-child):not(.bt-encolher-quadro):not(.bt-ajuda-quadro){order:2}
+}
 .bt-encolher-quadro{margin-left:auto;background:none;border:1px solid var(--borda2);border-radius:999px;width:34px;height:34px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;color:var(--tinta);flex:none}
 .bt-encolher-quadro:hover{border-color:var(--ouro,currentColor)}
 .bt-encolher-quadro:focus-visible{outline:2px solid var(--ouro,currentColor);outline-offset:2px}
@@ -1019,6 +1030,8 @@ section.cartao>header .tit-recolher{cursor:pointer;flex:1}
 section.cartao.recolhido .seta-recolher{transform:rotate(-45deg) translate(-1px,1px)}
 section.cartao.recolhido>:not(header){display:none!important}
 section.cartao.recolhido>header{margin-bottom:0}
+section.cartao.recolhido>header>div:first-child>p.s{display:none}
+.grade>section.cartao.recolhido,.graficos>section.cartao.recolhido{align-self:start}
 @media (max-width:760px){.bt-encolher-quadro{width:44px;height:44px}}
 @media (prefers-reduced-motion:reduce){.seta-recolher{transition:none}}
 /* Atendimento no celular com a conversa aberta: sem o cabeçalho da página, a faixa da ponte fina, a conversa até a barra de baixo */
@@ -1372,6 +1385,10 @@ button.ind-linha{cursor:pointer;min-height:44px}
 .codigo-demo .selo{margin:0 4px 0 0}
 .codigo-demo b{font-family:"Courier New",Courier,monospace;letter-spacing:.18em;color:var(--ouro2);font-size:1rem}
 .aparelho-novo h2{font-family:var(--titulo);color:var(--sobre-escuro);font-size:1.65rem;font-weight:600;margin:6px 0 8px;text-align:center;line-height:1.2}
+/* cadastro só por convite (23/12, js/tela-convites.js): título da tela "Definir sua senha" e botões do convite pendente */
+.convite-senha h2{font-family:var(--titulo);color:var(--sobre-escuro);font-size:1.65rem;font-weight:600;margin:6px 0 10px;text-align:center;line-height:1.2}
+.convites-pendentes h3{margin:14px 0 4px}
+.convites-pendentes li .acoes{margin-top:6px}
 .aparelho-novo>.explica-login{text-align:center;margin-bottom:12px}
 .selo-escudo{width:58px;height:58px;margin:0 auto 4px;border-radius:50%;display:grid;place-items:center;background:rgba(201,162,101,.14);border:1px solid var(--linha)}
 .selo-escudo .ico.escudo{width:30px;height:30px;fill:var(--ouro2);stroke:none}
@@ -1574,4 +1591,334 @@ dialog.seq-editor{width:min(760px,100% - 24px);max-height:94dvh;overflow-y:auto}
   .topo .c:has(.quem) .bt-menu .ico{width:20px;height:20px}
   .topo .c:has(.quem) .bt-menu .ponto-novo{position:absolute;top:6px;right:6px;width:8px;height:8px;border-radius:50%;background:var(--ouro2);box-shadow:0 0 0 2px var(--noite)}
   .topo .c:has(.quem) .menu a:is([href$="#/indicadores"],[href$="#/radar"],[href$="#/config"]):not([aria-current=page]){display:none}
+}
+
+/* ===== Atendimento: notas internas, tickets, etiquetas e atalhos dentro da conversa (js/tela-atend-extras.js, sql/31, 23/12/2026) =====
+   Faixa logo abaixo do topo da conversa (nota fixada + atalhos, rolagem lateral só dentro dela) e blocos do painel lateral. */
+.conv-faixa{display:grid;gap:6px;padding:8px 14px;border-bottom:1px solid var(--borda3);background:var(--branco);min-width:0}
+.faixa-fixada{display:flex;gap:6px;align-items:baseline;width:100%;min-width:0;text-align:left;border:1px solid var(--etq-amarelo-bg);background:var(--etq-amarelo-bg);color:var(--etq-amarelo-tx);border-radius:8px;padding:6px 10px;font:inherit;font-size:.84rem;cursor:pointer}
+.faixa-fixada b{flex:none}
+.faixa-fixada .tx{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.faixa-fixada[aria-expanded=true] .tx{white-space:pre-wrap;overflow-wrap:anywhere}
+.faixa-atalhos{display:flex;gap:6px;overflow-x:auto;scrollbar-width:thin;padding-bottom:2px;min-width:0}
+.faixa-atalhos .chip{flex:none;min-height:34px;display:inline-flex;align-items:center}
+.faixa-atalhos .chip.tem-ticket{border-color:var(--etq-laranja-tx);background:var(--etq-laranja-bg);color:var(--etq-laranja-tx)}
+.selo-mini.t-ticket{background:var(--etq-laranja-bg);color:var(--etq-laranja-tx)}
+.conv-l3 .etq{font-size:.66rem;padding:0 7px;max-width:120px}
+ul.lista.tickets{margin:0}
+ul.lista.tickets>li.ticket{display:flex;gap:8px;align-items:flex-start;padding:8px 0}
+.link-ticket{display:grid;gap:2px;flex:1;min-width:0;text-align:left;border:0;background:none;padding:0;cursor:pointer;color:var(--tinta);font:inherit}
+.link-ticket .t{font-weight:700;font-size:.88rem;overflow-wrap:anywhere}
+.link-ticket .s{font-size:.76rem;color:var(--cinza)}
+.link-ticket:hover .t{text-decoration:underline}
+.link-ticket:focus-visible{outline:2px solid var(--ouro);outline-offset:2px;border-radius:4px}
+li.ticket.resolvido .t{color:var(--cinza)}
+li.ticket .selo{flex:none}
+.tickets-resolvidos summary{cursor:pointer;font-size:.84rem;font-weight:700;color:var(--tinta2);min-height:32px;display:flex;align-items:center}
+.det-notas-int .lista.notas>li{flex-wrap:wrap;padding:8px 0}
+.det-notas-int .lista.notas>li.fixada{padding:8px 10px}
+.det-notas-int .lista.notas>li>.acoes{width:100%;flex-wrap:wrap}
+.det-notas-int .t-nota{font-size:.88rem;overflow-wrap:anywhere}
+.det-etiquetas .barra-etq{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+dialog.ticket-det .corpo{padding:24px}
+dialog.ticket-det .cab-cartao{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+dialog.ticket-det .cab-cartao h2{margin-bottom:6px;overflow-wrap:anywhere}
+dialog.ticket-det .bt-fechar{flex:none;width:44px;height:44px;border:1px solid var(--borda);border-radius:8px;background:var(--campo);color:var(--tinta);font-size:1.5rem;line-height:1;cursor:pointer}
+dialog.ticket-det .seg-ticket{display:flex;flex-wrap:wrap;margin:8px 0 4px}
+dialog.ticket-det .seg-ticket button{flex:1 1 auto;min-height:40px}
+dialog.ticket-det .atraso{color:var(--urgente);font-weight:700}
+.hist-ticket>li{padding:6px 0}
+@media (max-width:760px){
+  .conv-faixa{padding:6px 10px}
+  .faixa-atalhos .chip{min-height:44px}
+  .link-ticket{min-height:44px}
+  .tickets-resolvidos summary{min-height:44px}
+  dialog.ticket-det .corpo{padding:20px}
+  dialog.ticket-det .seg-ticket button{min-height:44px}
+}
+/* ===== Configuração em seções, "?" das explicações e integrações claras (23/12/2026, js/config-organiza.js, js/encolher.js, js/tela-integracoes.js) ===== */
+.cfg-layout{display:grid;gap:14px;margin-top:6px;min-width:0}
+.cfg-nav{min-width:0}
+.cfg-nav-lista{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 8px;scrollbar-width:thin}
+.cfg-nav-bt{display:inline-flex;align-items:center;gap:8px;flex:none;min-height:44px;padding:8px 14px;border:1px solid var(--borda2);border-radius:999px;background:var(--campo);color:var(--tinta2);font:inherit;font-weight:700;font-size:.86rem;cursor:pointer;white-space:nowrap;text-align:left}
+.cfg-nav-bt .ico{width:18px;height:18px;color:var(--ouro4)}
+.cfg-nav-bt:hover{border-color:var(--ouro)}
+.cfg-nav-bt[aria-current=true]{background:var(--azul);color:var(--ouro2);border-color:var(--azul)}
+.cfg-nav-bt[aria-current=true] .ico{color:var(--ouro2)}
+.cfg-nav-todos{display:none}
+@media (min-width:1100px){
+  .cfg-layout{grid-template-columns:220px minmax(0,1fr);align-items:start;gap:28px}
+  .cfg-nav{position:sticky;top:84px;padding:10px;border:1px solid var(--borda);border-radius:var(--raio);background:var(--cartao-fundo,var(--branco))}
+  .cfg-nav-lista{flex-direction:column;overflow:visible;padding:0;gap:2px}
+  .cfg-nav-bt{width:100%;min-height:40px;border-radius:6px;border-color:transparent;background:none;white-space:normal}
+  .cfg-nav-bt:hover{background:var(--hover);border-color:transparent}
+  .cfg-nav-todos{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;padding-top:10px;border-top:1px solid var(--borda)}
+}
+.cfg-grupo{min-width:0;margin-bottom:30px;scroll-margin-top:84px}
+.cfg-grupo-cab{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:0 2px 10px;margin-bottom:14px;border-bottom:1px solid var(--borda2)}
+.cfg-grupo-tit{display:flex;align-items:center;gap:10px;flex:1;min-width:0;font-size:1.6rem;cursor:pointer}
+.cfg-grupo-tit .ico{width:22px;height:22px;color:var(--ouro4)}
+.cfg-grupo-cab>.bt-encolher-quadro{order:2}
+.cfg-grupo-sub{order:3;flex-basis:100%;margin:0}
+.cfg-grupo-corpo{display:grid;gap:16px;min-width:0}
+.cfg-grupo-corpo>.bloco,.cfg-grupo-corpo>.grade{margin-top:0}
+.cfg-grupo.recolhido>:not(header){display:none!important}
+.cfg-grupo.recolhido>.cfg-grupo-cab{margin-bottom:0}
+.cfg-grupo.recolhido>header .seta-recolher{transform:rotate(-45deg) translate(-1px,1px)}
+/* "?" do cabeçalho: a explicação comprida fica escondida até o toque */
+.bt-ajuda-quadro{flex:none;width:28px;height:28px;padding:0;border-radius:50%;border:1px solid var(--borda2);background:var(--campo);color:var(--tinta2);font:inherit;font-weight:800;font-size:.84rem;line-height:1;cursor:pointer;display:inline-grid;place-items:center}
+.bt-ajuda-quadro:hover{border-color:var(--ouro)}
+.bt-ajuda-quadro[aria-expanded=true]{background:var(--azul);color:var(--ouro2);border-color:var(--azul)}
+section.cartao>header:has(.bt-ajuda-quadro)>h2{flex:0 1 auto}
+section.cartao>header>.bt-ajuda-quadro{margin-right:auto}
+section.cartao>header:has(.bt-ajuda-quadro)>.bt-encolher-quadro{margin-left:0}
+p.cfg-ajuda{background:var(--hover);border-left:3px solid var(--ouro);border-radius:6px;padding:8px 12px;margin:-4px 0 12px;color:var(--tinta2)}
+@media (max-width:760px){
+  .bt-ajuda-quadro{width:44px;height:44px}
+  section.cartao>header:has(.bt-ajuda-quadro):has(.bt-encolher-quadro)>h2{flex:1 0 calc(100% - 116px)}
+  section.cartao>header>.bt-ajuda-quadro{order:1;margin-right:0}
+  section.cartao>header:has(.bt-encolher-quadro)>:not(h2):not(.bt-encolher-quadro):not(.bt-ajuda-quadro){order:2}
+}
+/* "Ver detalhes": o que é técnico ou comprido fica a um toque */
+details.cfg-mais{margin-top:10px;border-top:1px dashed var(--borda2);padding-top:6px;min-width:0}
+details.cfg-mais>summary{cursor:pointer;font-weight:700;font-size:.85rem;color:var(--tinta2);min-height:34px;display:flex;align-items:center;gap:8px;list-style:none}
+details.cfg-mais>summary::-webkit-details-marker{display:none}
+details.cfg-mais>summary::before{content:"";width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg);transition:transform .15s;flex:none}
+details.cfg-mais[open]>summary::before{transform:rotate(45deg)}
+details.cfg-mais>summary:hover{color:var(--tinta)}
+details.cfg-mais[open]>summary{margin-bottom:6px}
+@media (max-width:760px){details.cfg-mais>summary{min-height:44px}}
+/* Integrações: ícone, nome, estado em palavras simples, o que faz em uma frase, último funcionamento e um botão principal */
+.integ-card{gap:10px}
+.integ-topo{align-items:center;gap:10px}
+.integ-ico{flex:none;width:38px;height:38px;border-radius:8px;display:grid;place-items:center;background:var(--hover2);border:1px solid var(--borda);color:var(--ouro4)}
+.integ-ico .ico{width:20px;height:20px}
+.integ-topo h3{flex:1;min-width:0;font-family:var(--corpo);font-size:.96rem;font-weight:800;line-height:1.25;color:var(--tinta)}
+/* nome em cima e estado embaixo, ao lado do ícone: o nome não espreme em 4 linhas ao lado do selo */
+.integ-topo{display:grid;grid-template-columns:38px minmax(0,1fr);column-gap:10px;row-gap:4px;align-items:center}
+.integ-topo>.integ-ico{grid-row:1 / span 2;align-self:start}
+.integ-topo>h3,.integ-topo>.selo{grid-column:2}
+.integ-topo>.selo{justify-self:start}
+.integ-card p.integ-faz{color:var(--tinta2);font-size:.86rem;margin:0}
+.integ-card p.integ-quando{font-size:.8rem;color:var(--cinza);margin:0}
+.integ-card p.integ-passo{font-size:.84rem;margin:0;padding:8px 10px;border-radius:6px;background:var(--atencao-bg);color:var(--tinta)}
+.integ-card p.integ-passo b{color:var(--tinta)}
+.integ-card[data-est=ativo]{border-left:3px solid var(--ok)}
+.integ-card:is([data-est=erro],[data-est=verificar]){border-left:3px solid var(--urgente)}
+.integ-card:is([data-est=configurar],[data-est=aguardando]){border-left:3px solid var(--ouro)}
+.integ-card .acoes{margin-top:auto}
+.integ-card details.cfg-mais{margin-top:0}
+.integ-resumo{font-size:.8rem;font-weight:700;color:var(--cinza)}
+/* "Avançado: ligar outro sistema" com a mesma setinha dos "Ver detalhes" (um só jeito de abrir e fechar) */
+details.avancado>summary{list-style:none;gap:8px}
+details.avancado>summary::-webkit-details-marker{display:none}
+details.avancado>summary::before{content:"";width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg);transition:transform .15s;flex:none}
+details.avancado[open]>summary::before{transform:rotate(45deg)}
+@media (prefers-reduced-motion:reduce){details.cfg-mais>summary::before{transition:none}}
+
+/* ===== Onda 1 de navegação (23/12/2026): barra de baixo com Atendimento, busca que acha tudo, atalhos e Atendimento no PC ===== */
+/* barra de baixo: o selo do Atendimento fica no ícone, como no botão Mais */
+.baixo a{position:relative}
+/* busca: grupos por tipo, opção marcada pelas setas, Esc e fechar, contagem para o leitor de tela */
+dialog.busca{display:flex;flex-direction:column;max-height:84vh;overflow:hidden}
+dialog.busca:not([open]){display:none}
+.busca .campo-busca{flex:none}
+.busca .campo-busca .ico{flex:none}
+.busca input::-webkit-search-cancel-button{display:none}
+.busca .busca-esc{font:inherit;font-size:.68rem;border:1px solid var(--borda2);border-radius:3px;padding:1px 6px;color:var(--cinza)}
+.busca .busca-fechar{flex:none;width:36px;height:36px;border:1px solid var(--borda2);border-radius:8px;background:var(--campo);color:var(--tinta);font-size:1.35rem;line-height:1;cursor:pointer}
+.busca .busca-fechar:hover{border-color:var(--ouro)}
+.busca .res{flex:1 1 auto;max-height:none;min-height:0}
+.busca .grupo-busca{padding:2px 0 6px}
+.busca .grupo-busca+.grupo-busca{border-top:1px solid var(--borda3);padding-top:6px}
+.busca .rot-busca{display:flex;justify-content:space-between;gap:8px;margin:6px 12px 4px;font-size:.68rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--cinza)}
+.busca .rot-busca .n{font-weight:600;letter-spacing:0;text-transform:none}
+.busca .res [role=option]{display:flex;gap:12px;align-items:center;width:100%;padding:9px 12px;border:0;border-radius:8px;background:none;color:var(--tinta);font:inherit;text-align:left;text-decoration:none;cursor:pointer}
+.busca .res [role=option] .cresce{min-width:0}
+.busca .res [role=option] b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.busca .res [role=option] .s{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.busca .res [role=option][aria-selected=true]{background:var(--hover2);box-shadow:inset 3px 0 0 var(--ouro)}
+.busca .res .mais-busca{justify-content:center;color:var(--ouro4);font-size:.84rem;font-weight:700}
+.busca .tipo{min-width:78px}
+.busca .busca-conta{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.busca .busca-pe{flex:none;display:flex;flex-wrap:wrap;gap:14px;margin:0;padding:8px 16px;border-top:1px solid var(--borda3);font-size:.74rem;color:var(--cinza)}
+.busca .busca-pe kbd,.atalhos-lista kbd{font:inherit;font-size:.7rem;border:1px solid var(--borda2);border-radius:3px;padding:0 5px;margin-right:2px;color:var(--tinta)}
+@media (max-width:760px){
+  dialog.busca{margin:0;width:100%;max-width:100%;height:100dvh;max-height:100dvh;border-radius:0}
+  .busca .busca-esc,.busca .busca-pe{display:none}
+  .busca .busca-fechar{width:44px;height:44px}
+  .busca .res [role=option]{min-height:48px}
+  .busca .tipo{min-width:64px}
+}
+/* lista de atalhos (tecla ?) */
+dialog.atalhos-dlg{padding:22px 24px}
+.atalhos-lista{display:grid;grid-template-columns:auto 1fr;gap:8px 16px;margin:14px 0 4px;align-items:center}
+.atalhos-lista dd{margin:0;color:var(--tinta2)}
+dialog.atalhos-dlg .rodape-form{display:flex;justify-content:flex-end;margin-top:14px}
+/* Atendimento no PC (981 px ou mais; js/atend-pc.js): uma linha de topo, caixa na altura da janela, sem rolagem dupla */
+.atend-ponte .atend-ponto,.atend-ponte .atend-ponte-curto{display:none}
+@media (min-width:981px){
+  main.c.atend-tela{display:grid;grid-template-columns:auto auto minmax(0,1fr);align-items:center;column-gap:14px;width:calc(100% - 32px);padding:12px 0 10px}
+  main.atend-tela>*{grid-column:1/-1}
+  main.atend-tela>.alerta-acesso{order:-4}
+  main.atend-tela>.cab{display:contents}
+  main.atend-tela>.cab>div:first-child{order:-3;grid-column:1}
+  main.atend-tela>.cab .pre,main.atend-tela>.cab>div:first-child>p:not(.pre){display:none}
+  main.atend-tela>.cab h1{font-size:1.5rem;line-height:1.2;margin:0}
+  main.atend-tela>.atend-ponte{order:-2;grid-column:2;justify-self:start;display:inline-flex;align-items:center;gap:8px;margin:0;padding:5px 12px;border-radius:999px;font-size:.82rem;max-width:min(560px,100%)}
+  main.atend-tela>.atend-ponte .atend-ponto{display:block;width:9px;height:9px;border-radius:50%;background:currentColor;flex:none}
+  main.atend-tela>.atend-ponte.desligada .atend-ponto{background:var(--urgente)}
+  main.atend-tela>.atend-ponte.ligada .atend-ponte-curto{display:inline;font-weight:700}
+  main.atend-tela>.atend-ponte.ligada .atend-ponte-txt{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  main.atend-tela>.cab>.acoes{order:-1;grid-column:3;justify-self:end;margin:0;display:flex;flex-wrap:wrap;gap:8px}
+  main.atend-tela>.erro{order:0}
+  main.atend-tela>.atend{margin-top:10px;min-height:360px}
+  main.atend-tela>footer.aviso-legal{margin-top:6px;padding:0;font-size:.68rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  /* tela cheia: sem barra lateral nem barra de cima (sai pelo botão ou com Esc) */
+  html.atend-cheia .topo,html.atend-cheia .barra-sec{display:none}
+  html.atend-cheia #app:has(> header.topo){padding-left:0}
+  html.atend-cheia main.c.atend-tela{width:calc(100% - 24px)}
+}
+@media (min-width:981px) and (max-width:1279px){main.atend-tela .bt-cheia .rot{display:none}main.atend-tela .bt-cheia{min-width:40px;justify-content:center}}
+@media print{html.atend-cheia .topo{display:none}}
+/* lupa do Dashboard de Honorários (abaixo de 1180 px; na barra lateral vira uma linha como Tema escuro e Sair) */
+.hon-topo-acoes .bt-busca-hon{display:inline-flex;align-items:center;gap:6px;background:none;border:1px solid var(--linha);color:var(--ouro2);padding:7px 12px;border-radius:4px;cursor:pointer;font-weight:600;font-size:.82rem;white-space:nowrap;min-height:36px}
+.hon-topo-acoes .bt-busca-hon:hover{background:rgba(255,255,255,.06)}
+@media (max-width:980px){.hon-topo-acoes .bt-busca-hon .rot-menu{display:none}.hon-topo-acoes .bt-busca-hon{min-width:44px;min-height:44px;justify-content:center;padding:6px}}
+@media (max-width:560px){.hon-topo-acoes .bt-tema{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;padding:6px}.hon-topo-acoes .bt-tema .rot-menu{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}} /* com a lupa, o topo cabe em 360 px: tema só com ícone (o nome continua para o leitor de tela) */
+.busca .grupo-busca:not(.misto) [role=option] .tipo{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;min-width:0}
+
+/* Onda 1 de Casos (23/12/2026): visões salvas e "Mais filtros" (js/tela-casos-filtros.js), conta do prazo (js/tela-prazo-conta.js),
+   tarefa ligada ao prazo e números do funil (js/tela-funil.js). Cor só por variável, nos dois temas. */
+.visoes-casos{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+.visoes-casos .visao{display:inline-flex;align-items:center;gap:2px}
+.visao-bt{display:inline-flex;align-items:center;gap:7px}
+.visao-bt .n{display:inline-block;min-width:22px;padding:0 6px;border-radius:99px;background:var(--papel2);color:var(--tinta);font-size:.74rem;text-align:center}
+.visao-bt[aria-pressed=true] .n{background:var(--noite);color:var(--ouro2)}
+.visao-x{border:0;background:none;color:var(--cinza);cursor:pointer;font-size:1.05rem;line-height:1;min-width:28px;min-height:28px;border-radius:99px}
+.visao-x:hover{background:var(--hover);color:var(--urgente)}
+.bt-mais-filtros .n-mais .selo{margin-left:6px}
+.filtros-mais{margin-top:-4px}
+.filtros-mais[hidden]{display:none!important}
+.filtros-acoes{display:inline-flex;flex-wrap:wrap;gap:8px;align-items:center}
+.extra-ligado{border-style:dashed}
+.conta-prazo{margin:8px 0 0;padding:10px 12px;border:1px solid var(--borda);border-left:3px solid var(--ouro);border-radius:var(--raio);background:var(--hover);color:var(--tinta2);font-size:.88rem}
+.conta-rotulo{margin:0 0 4px;color:var(--tinta)}
+.conta-det summary{cursor:pointer;font-weight:700;color:var(--tinta);min-height:28px;display:list-item}
+.conta-linhas{margin:6px 0 0 20px;display:flex;flex-direction:column;gap:3px}
+.sugs-prazo{display:flex;flex-direction:column;gap:10px}
+.sug-prazo{padding:10px 12px;border:1px solid var(--borda);border-radius:var(--raio);background:var(--campo)}
+.sug-prazo .conta-det{margin-top:6px}
+.prazo-ligado{display:block;color:var(--tinta2)}
+.prazo-ligado.atraso{color:var(--urgente);font-weight:700}
+.funil-resumo{display:flex;flex-wrap:wrap;gap:10px;align-items:stretch;margin:0 0 14px}
+.funil-num{display:flex;flex-direction:column;gap:2px;min-width:120px;padding:10px 14px;border:1px solid var(--borda);border-radius:10px;background:var(--campo);color:var(--tinta2);text-align:left;font:inherit}
+button.funil-num{cursor:pointer}
+button.funil-num:hover{background:var(--hover)}
+button.funil-num[aria-pressed=true]{border-color:var(--urgente);box-shadow:inset 0 0 0 1px var(--urgente)}
+.funil-num .v{font-family:var(--corpo);font-variant-numeric:tabular-nums;font-size:1.3rem;font-weight:800;line-height:1.1;color:var(--tinta)}
+.funil-num .r{font-size:.76rem;font-weight:700}
+.funil-num.alerta .v{color:var(--urgente)}
+.funil-num.ok .v{color:var(--ok)}
+.funil-num.cinza .v{color:var(--cinza)}
+.funil-aj{align-self:center;position:relative}
+.funil-aj summary{list-style:none;cursor:pointer;width:32px;height:32px;border-radius:99px;border:1px solid var(--borda2);display:flex;align-items:center;justify-content:center;font-weight:800;color:var(--tinta)}
+.funil-aj summary::-webkit-details-marker{display:none}
+.funil-aj[open] p{position:absolute;z-index:20;top:38px;right:0;width:min(340px,80vw);padding:10px 12px;border:1px solid var(--borda2);border-radius:var(--raio);background:var(--campo);color:var(--tinta2);font-size:.82rem;box-shadow:var(--sombra)}
+.funil-aviso{flex-basis:100%;margin:0}
+.col-num{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:0 14px 9px;font-size:.76rem;color:var(--tinta2)}
+.col-num .nc-valor{font-weight:800;color:var(--tinta)}
+.card-funil{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px}
+.card-funil:empty{display:none}
+.card-valor{font-size:.78rem;font-weight:800;color:var(--tinta)}
+@media (max-width:640px){
+  .visoes-casos{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;scrollbar-width:thin}
+  .visoes-casos .visao{flex:none}
+  .visao-bt,.bt-mais-filtros{min-height:44px}
+  .visao-x{min-width:44px;min-height:44px}
+  .funil-aj summary{width:44px;height:44px}
+  .funil-num{min-width:calc(50% - 5px);flex:1 1 calc(50% - 5px)}
+  .conta-det summary{min-height:44px;display:flex;align-items:center}
+}
+
+/* ===== Onda 1 de navegação (23/12): encaixes da conversa do Atendimento (js/atend-encaixes.js) ===== */
+.conv-cab-acoes{display:flex;align-items:center;gap:6px;flex:none}
+.conv-cab-acoes:empty{display:none}
+.det-abas{display:flex;flex-direction:column;min-height:0;min-width:0;max-width:100%}
+.det-abas-barra{display:flex;gap:0;min-width:0;padding:6px 6px 0;border-bottom:1px solid var(--borda3);overflow-x:auto;scrollbar-width:thin;position:sticky;top:0;background:var(--branco);z-index:1}
+.det-aba{flex:none;min-height:40px;padding:8px 9px;border:0;border-bottom:3px solid transparent;background:none;color:var(--cinza);font:inherit;font-size:.84rem;font-weight:700;cursor:pointer;white-space:nowrap}
+.det-aba:hover{color:var(--tinta)}
+.det-aba[aria-selected=true]{color:var(--tinta);border-bottom-color:var(--ouro)}
+.det-aba:focus-visible{outline:2px solid var(--ouro);outline-offset:-2px}
+.det-aba-painel{min-width:0}
+.det-aba-painel:not([data-aba-painel=detalhes]){padding:14px}
+dialog.atend-det-janela .det-abas-barra{padding:0;margin:0 -4px}
+@media (max-width:760px){.det-aba{min-height:44px}}
+@media (min-width:1400px){.atend.com-conversa.com-detalhes:has(.det-abas){grid-template-columns:minmax(250px,320px) minmax(0,1fr) minmax(250px,360px)}}
+/* PC de 761 a 1279 px: os detalhes abrem numa gaveta à direita, e a conversa continua visível ao lado */
+@media (min-width:761px) and (max-width:1279px){
+  dialog.folha.atend-det-janela{margin:0 0 0 auto;width:min(400px,92vw);height:100dvh;max-height:100dvh;border-radius:0;border-left:1px solid var(--borda)}
+}
+
+/* ===== Preencher qualquer modelo e "Arquivos do cliente" (23/12/2026, js/tela-preencher.js, sql/37) ===== */
+dialog.pre-pedido,dialog.pre-resultado,dialog.pre-envio,dialog.pre-cliente,dialog.pre-historico,dialog.pre-pacote{width:min(720px,100% - 24px);max-height:94dvh;overflow-y:auto}
+dialog.pre-marcar,dialog.pre-editar,dialog.pre-analise{width:min(960px,100% - 24px);max-height:94dvh;overflow-y:auto}
+dialog.pre-espera form,dialog.pre-espera p{padding:24px;margin:0}
+.linha-add{display:flex;gap:8px;align-items:stretch;flex-wrap:wrap;min-width:0}
+.linha-add>input,.linha-add>select{flex:1 1 200px;min-width:0;min-height:44px}
+.pre-frase{font-weight:700;color:var(--tinta);margin:14px 0 8px}
+.pre-chips{list-style:none;margin:0 0 10px;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.chip-pre{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--ouro);background:var(--hover2);color:var(--tinta);border-radius:999px;padding:4px 4px 4px 12px;font-size:.85rem;max-width:100%}
+.chip-pre>span:first-child{overflow-wrap:anywhere}
+.chip-x{border:0;background:transparent;color:var(--tinta2);font-size:1.15rem;line-height:1;width:36px;height:36px;border-radius:999px;cursor:pointer;flex:none}
+.chip-x:hover,.chip-x:focus-visible{background:var(--borda3);color:var(--urgente)}
+.pre-pergunta,.pre-desconhecido{border:1px solid var(--borda);border-radius:var(--raio);padding:10px 12px;margin:8px 0;background:var(--hover)}
+.pre-pergunta p{margin:0 0 6px}
+.pre-desconhecido{border-color:var(--borda-perigo);background:var(--urgente-bg);color:var(--tinta)}
+.pre-desconhecido .acoes{margin-top:6px}
+.pre-add{margin-top:12px}
+.pre-add>label{display:block;margin-bottom:4px}
+.pre-fonte{font-size:.78rem}
+.pre-lista .acoes,.pre-arq .acoes{flex-wrap:wrap}
+.pre-lista>li.pre-item{flex-wrap:wrap;align-items:flex-start;gap:6px 10px}
+.pre-lista>li.pre-item .cresce{flex:1 1 220px;min-width:0}
+.pre-lista>li.pre-item .doc-acoes{width:100%;display:flex;gap:6px}
+.bt.bt-gdocs.em-breve{opacity:.75;cursor:not-allowed}
+.pre-arquivos{display:flex;flex-direction:column;gap:12px;min-width:0}
+.pre-caixa{border:1px solid var(--ouro);border-radius:var(--raio);padding:10px 12px;background:var(--hover2)}
+.pre-caixa>.t{display:block;font-weight:700;color:var(--tinta);margin-bottom:6px}
+.pre-filtros{display:flex;flex-direction:column;gap:8px}
+.pre-busca{width:100%;min-height:44px}
+.pre-topo{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.pre-grupo h3{font-size:.95rem;margin:4px 0 6px;color:var(--tinta);display:flex;align-items:center;gap:6px}
+.pre-grupo .lista>li.pre-arq{flex-wrap:wrap;align-items:flex-start;gap:6px 10px}
+.pre-arq .cresce{min-width:0;flex:1 1 160px}
+.pre-arq .t{overflow-wrap:anywhere}
+.pre-arq.arquivado{opacity:.7}
+.pre-arq .doc-acoes{width:100%;display:flex;gap:6px}
+.pre-secao .pre-arquivos{margin-top:8px}
+.pre-previa{border:1px solid var(--borda);border-radius:var(--raio);padding:12px 14px;background:var(--campo);color:var(--tinta);max-height:46vh;overflow-y:auto;font-family:"Times New Roman",Georgia,serif;line-height:1.5}
+.pre-previa p{margin:0 0 8px;overflow-wrap:anywhere}
+.pre-previa p.centro{text-align:center;font-weight:700}
+.pre-previa .tem-vazio,.pre-pars textarea.tem-vazio{background:var(--atencao-bg)}
+.pre-marcavel{user-select:text;-webkit-user-select:text;cursor:text}
+.pre-marcar-barra{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch}
+.pre-marcar-barra>select,.pre-marcar-barra>input{flex:1 1 200px;min-width:0;min-height:44px}
+.pre-sug>li,.pre-man>li{flex-wrap:wrap;gap:8px;align-items:center}
+.pre-sug>li select{flex:1 1 200px;min-width:0;min-height:44px}
+.pre-sug>li input[type=checkbox]{width:24px;height:24px;flex:none}
+.pre-pars{display:flex;flex-direction:column;gap:8px;margin:10px 0}
+.pre-pars textarea{width:100%;font-family:"Times New Roman",Georgia,serif;font-size:.95rem}
+.pre-modelos-pac{border:1px solid var(--borda);border-radius:var(--raio);padding:8px 12px;margin:10px 0;display:flex;flex-direction:column;gap:4px}
+.pre-modelos-pac .check{display:flex;align-items:center;gap:8px;min-height:40px}
+.pre-modelos-pac .check input{width:22px;height:22px}
+.pre-clientes>li .bt{width:100%;justify-content:flex-start}
+.pre-nao{max-width:260px}
+.pre-contagem{font-weight:700;color:var(--tinta)}
+.pre-apelido{margin-top:8px}
+@media (max-width:760px){
+  .pre-arq .doc-acoes .bt,.pre-lista .acoes .bt,.chip-x{min-height:44px}
+  .chip-x{width:44px;height:44px}
+  .pre-arq .doc-acoes .bt{flex:1 1 auto}
+  dialog.pre-marcar .pre-previa{max-height:40vh}
 }
