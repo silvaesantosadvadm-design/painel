@@ -1,6 +1,8 @@
 // Service worker do Painel: guarda as telas para abrir rápido e sem internet. Dados (Supabase) nunca ficam no cache.
-const VERSAO = "painel-2026-12-23-23a";
-const TELAS = ["./", "index.html", "css/app.css", "css/fontes.css", "js/painel.js", "js/vendor/supabase-2.121.0.js", "img/logo-simbolo.webp", "img/favicon.png", "img/icone-192.png", "manifest.webmanifest", "honorarios.html", "css/honorarios.css", "js/honorarios-pacote.js"];
+const VERSAO = "painel-2026-12-23-24";
+const TELAS = ["./", "index.html", "css/app.css", "css/fontes.css", "js/painel.js", "js/vendor/supabase-2.121.0.js", "img/logo-simbolo.webp", "img/favicon.png", "img/icone-192.png", "manifest.webmanifest", "honorarios.html", "css/honorarios.css", "js/honorarios-pacote.js",
+  // v24 (23/12): CSS novos das telas (cadastro por área, tabela da OAB), ícones da entrada e os geradores de PDF (relatório e documentos automáticos)
+  "css/cadastro.css", "css/tabela-oab.css", "img/google-g.svg", "img/apple-touch-icon.png", "js/vendor/relatorios-pdf.js", "js/vendor/documentos-pdf.js"];
 // Guarda cada tela sem o redirecionamento (o Cloudflare manda /x.html para /x): resposta redirecionada não serve para abrir a página sem internet.
 const limpa = (r) => (r.redirected ? new Response(r.body, { status: r.status, statusText: r.statusText, headers: r.headers }) : r);
 self.addEventListener("install", (e) => { e.waitUntil(caches.open(VERSAO).then((c) => Promise.all(TELAS.map((t) => fetch(t, { cache: "no-cache" }).then((r) => { if (!r.ok) throw new Error("falhou " + t); return c.put(t, limpa(r)); })))).then(() => self.skipWaiting())); });

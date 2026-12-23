@@ -1,0 +1,76 @@
+/* Aba "Tabela OAB e sugestão de honorários" do Dashboard de Honorários (23/12/2026). Só variáveis de css/app.css (os dois temas). */
+
+/* abas do dashboard: Resumo | Tabela OAB e sugestões */
+.abas-hon{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 16px;border-bottom:1px solid var(--borda);padding-bottom:0}
+.abas-hon a{display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;text-decoration:none;font-weight:700;font-size:.9rem;color:var(--tinta2);
+  border:1px solid transparent;border-bottom:none;border-radius:var(--raio) var(--raio) 0 0;margin-bottom:-1px}
+.abas-hon a:hover{background:var(--hover)}
+.abas-hon a[aria-current=page]{background:var(--branco);color:var(--tinta);border-color:var(--borda);border-bottom:1px solid var(--branco);box-shadow:inset 0 3px 0 var(--ouro)}
+
+.oab .cab .acoes{display:flex;gap:8px;flex-wrap:wrap}
+.oab-aviso{background:var(--atencao-bg);color:var(--atencao);border-radius:var(--raio);padding:10px 14px;font-weight:700;margin:0 0 14px}
+.oab-fonte{margin-bottom:14px;border-left:5px solid var(--ouro)}
+.oab-dl{display:grid;grid-template-columns:minmax(120px,auto) 1fr;gap:6px 14px;margin:0}
+.oab-dl dt{font-size:.74rem;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--cinza);padding-top:2px}
+.oab-dl dd{margin:0;color:var(--tinta);overflow-wrap:anywhere}
+.oab-dl a{color:var(--tinta);font-weight:700}
+.oab-nota{font-size:.86rem;color:var(--tinta2);margin:12px 0 0}
+.oab-det{margin-top:10px;border-top:1px solid var(--borda3);padding-top:8px}
+.oab-det summary{cursor:pointer;font-weight:700;color:var(--tinta);min-height:32px;display:flex;align-items:center}
+.oab-det ul{margin:6px 0 0 18px;display:grid;gap:6px;font-size:.88rem;color:var(--tinta2)}
+.oab-det b{color:var(--tinta)}
+
+.oab-ferramentas{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin:0 0 14px;padding:10px;background:var(--cartao-fundo,rgba(255,255,255,.94));border:1px solid var(--borda);border-radius:var(--raio)}
+html[data-tema=escuro] .oab-ferramentas{background:var(--branco)}
+.oab-ferramentas input[type=search]{flex:1 1 260px;min-width:0;padding:9px 12px;border:1px solid var(--borda2);border-radius:4px;background:var(--campo);color:var(--tinta);min-height:44px}
+.oab-conta{font-size:.86rem;color:var(--cinza);margin:0}
+.oab-indice{display:flex;flex-wrap:wrap;gap:6px;flex-basis:100%}
+
+.oab-lista{display:grid;gap:14px}
+.oab-area>header h2{font-family:var(--titulo);font-size:1.5rem;color:var(--tinta)}
+.oab-area>header h2:focus{outline:none}
+.oab-area>header .s{font-size:.84rem;color:var(--cinza)}
+.oab-produto{border-top:1px solid var(--borda);padding:16px 0 4px}
+.oab-produto:first-of-type{border-top:none;padding-top:0}
+.oab-produto>header{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin-bottom:10px}
+.oab-produto h3{font-size:1.08rem;color:var(--tinta);margin:0}
+.oab-produto .selo{white-space:normal}
+.oab-colunas{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:14px}
+.oab-oficial,.oab-sugestao{border:1px solid var(--borda);border-radius:var(--raio);padding:12px;min-width:0}
+.oab-oficial{background:var(--hover)}
+.oab-oficial h4,.oab-sugestao h4{font-size:.8rem;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--tinta);margin:0 0 8px}
+.oab-sugestao h4 .s{font-weight:600;text-transform:none;letter-spacing:0;color:var(--cinza)}
+.oab-itens{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.oab-itens li{display:grid;gap:2px;font-size:.88rem}
+.oab-it-cab{display:flex;gap:8px;align-items:baseline}
+.oab-it-cab b{color:var(--tinta)}
+.oab-itens .s,.oab-produto .s{color:var(--cinza);font-size:.8rem}
+.oab-desc{color:var(--tinta2)}
+.oab-val{display:flex;flex-wrap:wrap;gap:2px 14px;color:var(--tinta2)}
+.oab-val b{color:var(--tinta)}
+.oab-sugestao .oab-dl{grid-template-columns:minmax(110px,auto) 1fr;font-size:.9rem}
+.oab-alertas{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px;font-size:.86rem;color:var(--tinta2)}
+.oab-ok{margin:10px 0 0;font-size:.86rem;color:var(--tinta2)}
+.oab-contrato{margin-top:10px;padding-top:8px;border-top:1px dashed var(--borda2);display:flex;flex-wrap:wrap;gap:4px 10px;font-size:.88rem;color:var(--tinta2)}
+.oab-contrato .r{font-size:.74rem;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--cinza)}
+.oab-contrato b{color:var(--tinta)}
+.oab-contrato a{color:var(--tinta);font-weight:700}
+.oab-acoes{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+
+@media (max-width:760px){
+  .oab-colunas{grid-template-columns:1fr}
+  .oab-dl,.oab-sugestao .oab-dl{grid-template-columns:1fr;gap:2px}
+  .oab-dl dd{margin-bottom:6px}
+  .abas-hon a{flex:1 1 auto;justify-content:center}
+  .oab-acoes .bt{flex:1 1 100%}
+}
+
+@media print{
+  .abas-hon,.oab-ferramentas,.oab-acoes,.oab-aviso{display:none!important}
+  .oab-area{break-inside:auto}
+  .oab-produto{break-inside:avoid}
+  .oab-colunas{grid-template-columns:1fr 1.2fr;gap:8px}
+  .oab-oficial,.oab-sugestao{padding:8px}
+  .oab-itens li,.oab-sugestao .oab-dl,.oab-alertas{font-size:10.5px}
+  .oab-det summary{min-height:0}
+}
