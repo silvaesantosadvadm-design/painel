@@ -1,0 +1,167 @@
+/* v30 (24/12/2026): ajustes pedidos depois da v29 no ar. Fica por último no painel-fonte.css. Só tokens do app, salvo as cores novas das
+   notas internas (par claro/escuro com contraste conferido em RELATORIO da v30).
+   1. Lateral aberta: o símbolo à esquerda do bloco "Silva & Santos / traço / Advocacia Especializada", no MESMO lugar da recolhida
+      (23 px da borda: não pula), com a altura do bloco de texto; o texto entra e sai com fade.
+   7. Lateral: abre em 200 ms e fecha em 150 ms com curva suave (cubic-bezier(.22,1,.36,1)); a sombra cresce junto; os nomes entram com
+      fade e um deslize curto depois do painel. "Reduzir movimento": nada anima.
+   3. Agenda: vista Hoje, botão + em cada dia, dia livre clicável, compromisso do app editável.
+   4. Perfil: sem filtro na foto ao passar o mouse (o filtro rasterizava a foto e borrava).
+   5. Atendimento: notas internas e "Resumo automático" com amarelo bem claro e quente (no escuro, âmbar escuro e sem saturação).
+   6. Ficha > Arquivos do cliente: uma linha compacta por documento, agrupada por categoria, ações em ícone e menu "...". */
+
+/* ---------- 1 e 7. Barra lateral (1180 px ou mais) ---------- */
+@media (min-width:1180px){
+  /* marca: símbolo 26 x 37 px nas duas larguras; aberta, o bloco de texto (37 px de altura) fica à direita, centrado em si */
+  .topo .logo>img,html[data-lateral=recolhida] .topo .logo>img,html:not([data-lateral=recolhida]) .topo .logo>img{display:block;width:26px;height:37px;flex:none;object-fit:contain}
+  html:not([data-lateral=recolhida]) .topo .logo{justify-content:flex-start;gap:12px;padding:0 0 0 11px}
+  html:not([data-lateral=recolhida]) .topo .logo>.logo-nome{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;height:37px;min-width:0}
+  .topo .logo-nome b{font-size:.9375rem;letter-spacing:.06em}
+  .topo .logo-nome small{font-size:.5625rem;letter-spacing:.1em}
+  .topo .logo-traco{width:30px}
+
+  /* abrir por cima (passar o mouse): a barra desliza da esquerda (o conteúdo anda ao contrário e fica parado) e a sombra cresce junto */
+  html.lateral-flutua.lateral-abrindo .topo{animation:v30-lat-abre .2s cubic-bezier(.22,1,.36,1) both;overflow:hidden}
+  html.lateral-flutua.lateral-abrindo .topo>.c{animation:v30-lat-abre-c .2s cubic-bezier(.22,1,.36,1) both}
+  /* fechar: o mesmo caminho ao contrário, 150 ms; os nomes somem primeiro */
+  html.lateral-flutua.lateral-fechando .topo{animation:v30-lat-fecha .15s cubic-bezier(.22,1,.36,1) both;overflow:hidden}
+  html.lateral-flutua.lateral-fechando .topo>.c{animation:v30-lat-fecha-c .15s cubic-bezier(.22,1,.36,1) both}
+  html.lateral-fechando .topo :is(.rot-menu,.logo-nome,.nome-eu,.conta-menu),html.lateral-fechando .topo .bt-recolher::after{animation:v30-lat-txt-sai .09s ease-out both}
+  /* os nomes aparecem depois do painel (abrir por cima e fixar aberta) */
+  html:is(.lateral-abrindo,.lateral-anima-abre) .topo :is(.rot-menu,.logo-nome,.nome-eu),html:is(.lateral-abrindo,.lateral-anima-abre) .topo .bt-recolher::after{animation:v30-lat-txt-entra .18s cubic-bezier(.22,1,.36,1) .05s both}
+  /* fixar aberta / recolher pela seta ou Ctrl+B: a largura anima 200 ms ao abrir e 150 ms ao recolher */
+  html.lateral-anima-abre .topo{transition:width .2s cubic-bezier(.22,1,.36,1);overflow:hidden}
+  html.lateral-anima-abre #app{transition:padding-left .2s cubic-bezier(.22,1,.36,1)}
+  html.lateral-anima-fecha .topo{transition:width .15s cubic-bezier(.22,1,.36,1);overflow:hidden}
+  html.lateral-anima-fecha #app{transition:padding-left .15s cubic-bezier(.22,1,.36,1)}
+}
+@keyframes v30-lat-abre{from{transform:translateX(-160px);box-shadow:0 0 0 rgba(10,15,27,0)}to{transform:translateX(0);box-shadow:12px 0 32px rgba(10,15,27,.28)}}
+@keyframes v30-lat-abre-c{from{transform:translateX(160px)}to{transform:translateX(0)}}
+@keyframes v30-lat-fecha{from{transform:translateX(0);box-shadow:12px 0 32px rgba(10,15,27,.28)}to{transform:translateX(-160px);box-shadow:0 0 0 rgba(10,15,27,0)}}
+@keyframes v30-lat-fecha-c{from{transform:translateX(0)}to{transform:translateX(160px)}}
+@keyframes v30-lat-txt-entra{from{opacity:0;transform:translateX(-6px)}to{opacity:1;transform:translateX(0)}}
+@keyframes v30-lat-txt-sai{from{opacity:1}to{opacity:0}}
+@media (prefers-reduced-motion:reduce){
+  html .topo,html .topo>.c,html .topo *,html .topo .bt-recolher::after,html #app{animation:none!important;transition:none!important}
+}
+
+/* ---------- 5. Notas internas e Resumo automático no Atendimento ---------- */
+:root{--nota-fio-bg:#FFFAEB;--nota-fio-borda:#EBDDB4;--nota-fio-tit:#6B5310;--nota-fio-tx:#1E2738;--nota-fio-selo-bg:#F6EBCB;--nota-resumo-filete:#9DB0CF}
+html[data-tema=escuro]{--nota-fio-bg:#25221B;--nota-fio-borda:#433B29;--nota-fio-tit:#DCC896;--nota-fio-tx:#E6E3DA;--nota-fio-selo-bg:#342E21;--nota-resumo-filete:#56688A}
+.zap-fio .nota-fio .nota-fio-caixa{background:var(--nota-fio-bg);border:1px solid var(--nota-fio-borda);box-shadow:none}
+.nota-fio-tx{color:var(--nota-fio-tx)}
+.nota-fio-cab{color:var(--nota-fio-tit)}
+.nota-fio-cab b{display:inline-flex;align-items:center;padding:1px 7px;border-radius:var(--raio-pilula);background:var(--nota-fio-selo-bg);font-size:var(--fs-1);font-weight:700;letter-spacing:.02em}
+.nota-fio-linha{opacity:.7}
+.nota-fio-pe{color:var(--nota-fio-tit)}
+.zap-fio .nota-fio.resumo .nota-fio-caixa,html[data-tema=escuro] .zap-fio .nota-fio.resumo .nota-fio-caixa{box-shadow:inset 2px 0 0 var(--nota-resumo-filete)}
+.zap-fio .resumo-pendente{border-color:var(--nota-fio-borda)}
+/* nota fixada no alto da conversa: o mesmo amarelo suave */
+.faixa-fixada{border-color:var(--nota-fio-borda);background:var(--nota-fio-bg);color:var(--nota-fio-tit)}
+.faixa-fixada .tx{color:var(--nota-fio-tx)}
+/* 2. topo da lista do Atendimento numa linha só também fora da tela cheia (1280 px: o botão Tela cheia descia) */
+@media (min-width:981px){.atend-lista-cab{flex-wrap:nowrap}.atend-lista-cab .atend-titulo{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.atend-lista-cab>*{flex:none}.atend-lista-cab>.atend-titulo,.atend-lista-cab>.cresce{flex:0 1 auto}}
+.nota-fio-cab .nota-fio-fixa{border-color:var(--nota-fio-borda)}
+@media (prefers-contrast:more){:root{--nota-fio-borda:#8A6A1F}html[data-tema=escuro]{--nota-fio-borda:#B49A5C}}
+
+/* ---------- 3. Agenda ---------- */
+.ag-item .ag-item-bt{display:flex;flex-wrap:wrap;gap:0 var(--esp-1);width:100%;padding:var(--esp-1) var(--esp-2);border:0;border-left:3px solid var(--ag-tx);border-radius:var(--raio-p);
+  background:var(--ag-bg);color:var(--ag-tx);font:inherit;font-size:var(--fs-2);line-height:1.35;text-align:left;cursor:pointer;min-width:0}
+.ag-item .ag-item-bt:hover .ag-tit{text-decoration:underline}
+.ag-mes .ag-item .ag-item-bt{padding:2px var(--esp-1);font-size:var(--fs-1)}
+.ag-t-compromisso{--ag-bg:var(--etq-roxo-bg);--ag-tx:var(--etq-roxo-tx)} /* compromisso do app: roxo, para não confundir com o Google Agenda (azul) */
+.ag-dia-cab{position:relative}
+.ag-dia>.ag-mais-dia{width:100%;height:28px;margin:0;border-style:dashed;border-radius:var(--raio-p);font-size:var(--fs-3)}
+.ag-mais-dia{display:inline-grid;place-items:center;width:26px;height:26px;margin-left:auto;padding:0;border:1px solid var(--borda2);border-radius:var(--raio-pilula);background:var(--campo);
+  color:var(--tinta2);font:inherit;font-size:var(--fs-4);font-weight:700;line-height:1;cursor:pointer;opacity:.55;transition:opacity var(--dur-1,.12s)}
+.ag-dia:hover .ag-mais-dia,.ag-cel:hover .ag-mais-dia,.ag-mais-dia:focus-visible{opacity:1}
+.ag-mais-dia:hover{border-color:var(--ouro);color:var(--tinta)}
+.ag-cel{position:relative}
+.ag-cel>.ag-mais-dia{position:absolute;top:4px;right:4px;width:22px;height:22px;font-size:var(--fs-3);opacity:0}
+.ag-cel-vazia{flex:1 1 auto;min-height:40px;padding:0;border:0;background:none;cursor:pointer;border-radius:var(--raio-p)}
+.ag-cel:hover .ag-cel-vazia{background:var(--hover)}
+.ag-livre-bt{display:block;width:100%;min-height:40px;padding:var(--esp-2);border:1px dashed var(--borda2);border-radius:var(--raio-p);background:none;color:var(--cinza);font:inherit;font-size:var(--fs-2);text-align:left;cursor:pointer}
+.ag-livre-bt:hover{border-color:var(--ouro);color:var(--tinta)}
+.ag-livre-mais{opacity:0;transition:opacity var(--dur-1,.12s)}
+.ag-livre-bt:is(:hover,:focus-visible) .ag-livre-mais{opacity:1}
+.ag-dia-vista .ag-itens-dia{gap:var(--esp-2);margin:var(--esp-2) 0 var(--esp-3)}
+.ag-dia-vista .ag-itens-dia .ag-item :is(a,.ag-sem-link,.ag-item-bt){font-size:var(--fs-3);padding:var(--esp-2) var(--esp-3)}
+.ag-dia-vista>.ag-marca{display:inline-block;margin-bottom:var(--esp-2)}
+.bt-link.ag-editar{color:inherit;font-weight:inherit;text-align:left}
+@media (max-width:760px){
+  .ag-cel>.ag-mais-dia,.ag-cel-vazia{display:none}
+  .ag-mais-dia{opacity:1;width:var(--alvo-toque);height:var(--alvo-toque)}
+  .ag-item .ag-item-bt{min-height:var(--alvo-toque);align-items:center}
+  .bt-novo-comp{width:100%}
+}
+@media (prefers-reduced-motion:reduce){.ag-mais-dia,.ag-livre-mais{transition:none}}
+
+/* ---------- 4. Perfil: foto nítida (sem filtro no hover; véu por cima) ---------- */
+.pf-foto-bt .av.av-grande{transition:none}
+.pf-foto-bt:hover .av.av-grande{filter:none}
+.pf-foto-bt::after{content:"";position:absolute;inset:0;border-radius:50%;background:rgba(10,15,27,0);transition:background-color var(--dur-1,.12s);pointer-events:none}
+.pf-foto-bt:hover::after{background:rgba(10,15,27,.12)}
+.pf-foto-bt .pf-foto-cam{z-index:1}
+.av.com-foto img{image-rendering:auto}
+
+/* ---------- 6. Arquivos do cliente: uma linha por documento, por categoria ---------- */
+.arq-grupo>h3{margin-bottom:var(--esp-2)}
+.arq-filtro{display:flex;flex-wrap:wrap;gap:var(--esp-1);margin:0 0 var(--esp-3)}
+.arq-filtro button{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0 var(--esp-3);font-size:var(--fs-2)}
+.arq-filtro-n{font-size:var(--fs-1);font-weight:700;opacity:.75}
+.arq-cat{margin:0 0 var(--esp-3);border:1px solid var(--borda);border-radius:var(--raio);background:var(--campo);overflow:visible}
+.arq-cat[hidden]{display:none}
+.arq-cat-tit{display:flex;align-items:center;gap:var(--esp-2);margin:0;padding:var(--esp-2) var(--esp-3);border-bottom:1px solid var(--borda3);font-family:var(--corpo);font-size:var(--fs-2);font-weight:800;letter-spacing:.02em;color:var(--tinta2)}
+.arq-cat-n{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;border-radius:var(--raio-pilula);background:var(--cinza-bg);color:var(--tinta);font-size:var(--fs-1);font-weight:700}
+.arq-lista{margin:0}
+.arq-lista>li.arq-linha{display:flex;align-items:center;gap:var(--esp-3);padding:var(--esp-2) var(--esp-3);border-bottom:1px solid var(--borda3);flex-wrap:nowrap}
+.arq-lista>li.arq-linha:last-child{border-bottom:0}
+.arq-lista>li.arq-linha:hover{background:var(--hover)}
+.arq-tipo{display:grid;place-items:center;flex:none;width:34px;height:34px;border-radius:var(--raio);background:var(--cinza-bg);color:var(--tinta2)}
+.arq-tipo .ico{width:20px;height:20px}
+.arq-tipo-pdf{background:var(--etq-vermelho-bg);color:var(--etq-vermelho-tx)}
+.arq-tipo-imagem{background:var(--etq-azul-bg);color:var(--etq-azul-tx)}
+.arq-tipo-word{background:var(--fase-bg);color:var(--fase-tx)}
+.arq-tipo-planilha{background:var(--etq-verde-bg);color:var(--etq-verde-tx)}
+.arq-corpo{min-width:0;flex:1 1 auto;display:grid;gap:2px}
+.arq-nome{display:block;min-width:0;padding:0;border:0;background:none;color:var(--tinta);font:inherit;font-size:var(--fs-3);font-weight:700;line-height:1.3;text-align:left;overflow-wrap:anywhere;word-break:normal;hyphens:manual}
+button.arq-nome{cursor:pointer}
+button.arq-nome:hover{text-decoration:underline;text-underline-offset:2px}
+.arq-meta{display:flex;flex-wrap:wrap;align-items:center;gap:2px 6px;margin:0;font-size:var(--fs-1);color:var(--cinza)}
+.arq-sep{opacity:.7}
+.arq-meta .arq-selo{font-size:var(--fs-1);padding:0 6px;line-height:1.5}
+.arq-acoes{display:flex;align-items:center;gap:2px;flex:none}
+.arq-ic{display:inline-grid;place-items:center;width:34px;height:34px;padding:0;border:1px solid transparent;border-radius:var(--raio);background:none;color:var(--tinta2);cursor:pointer}
+.arq-ic:hover{background:var(--hover2);border-color:var(--borda2);color:var(--tinta)}
+.arq-ic .ico{width:18px;height:18px}
+.arq-ic[aria-expanded=true]{background:var(--hover2);border-color:var(--borda2)}
+.arq-mais{position:relative}
+.arq-menu{position:absolute;right:0;top:calc(100% + 4px);z-index:40;display:flex;flex-direction:column;min-width:190px;padding:var(--esp-1);border:1px solid var(--borda2);border-radius:var(--raio-g);background:var(--campo);box-shadow:var(--sombra-2)}
+.arq-menu[hidden]{display:none}
+.arq-menu-item{display:flex;align-items:center;gap:var(--esp-2);width:100%;min-height:36px;padding:0 var(--esp-3);border:0;border-radius:var(--raio-p);background:none;color:var(--tinta);font:inherit;font-size:var(--fs-3);text-align:left;cursor:pointer;white-space:nowrap}
+.arq-menu-item:hover,.arq-menu-item:focus-visible{background:var(--hover2)}
+.arq-menu-item[disabled]{opacity:.55;cursor:not-allowed}
+.arq-menu-item.perigo{color:var(--urgente)}
+.arq-menu-item.so-cel{display:none}
+.pre-arq.arq-linha.arquivado{opacity:.7}
+/* a linha não quebra em lugar nenhum (regras antigas de .lista e .pre-arq no celular punham as ações embaixo) */
+section.pre-grupo .arq-lista>li.arq-linha.pre-arq{flex-wrap:nowrap}
+section.pre-grupo .arq-lista>li.arq-linha.pre-arq>.cresce.arq-corpo{flex:1 1 0;min-width:0}
+@media (max-width:760px){
+  .arq-lista>li.arq-linha{gap:var(--esp-2);padding:var(--esp-2)}
+  .arq-tipo{width:30px;height:30px}
+  .arq-ic{width:var(--alvo-toque);height:var(--alvo-toque)}
+  .arq-acoes>button.arq-ic~button.arq-ic{display:none} /* no celular: Abrir à vista; Baixar e o resto no "..." */
+  .arq-menu-item.so-cel{display:flex}
+  .arq-menu-item{min-height:var(--alvo-toque)}
+  .arq-filtro{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+  .arq-filtro button{flex:none;min-height:var(--alvo-toque)}
+}
+
+/* v30 (integração, acabamento da QA 4.2): no celular, as abas dos Indicadores ficam numa linha que rola de lado
+   e o fim da tela não fica embaixo do botão "+" */
+@media (max-width:760px){
+  .ind-abas{width:100%;max-width:100%;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .ind-abas::-webkit-scrollbar{display:none}
+  .ind-abas a{flex:none}
+  main.c{padding-bottom:calc(156px + env(safe-area-inset-bottom))}
+}
