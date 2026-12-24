@@ -1600,7 +1600,7 @@ dialog.seq-editor{width:min(760px,100% - 24px);max-height:94dvh;overflow-y:auto}
   .topo .c:has(.quem) .bt-menu{display:inline-grid;place-items:center;position:relative;flex:none;width:40px;height:40px;background:none;border:1px solid var(--linha);border-radius:var(--raio);color:var(--ouro2);cursor:pointer}
   .topo .c:has(.quem) .bt-menu .ico{width:20px;height:20px}
   .topo .c:has(.quem) .bt-menu .ponto-novo{position:absolute;top:6px;right:6px;width:8px;height:8px;border-radius:50%;background:var(--ouro2);box-shadow:0 0 0 2px var(--noite)}
-  .topo .c:has(.quem) .menu a:is([href$="#/indicadores"],[href$="#/radar"],[href$="#/config"]):not([aria-current=page]){display:none}
+  .topo .c:has(.quem) .menu a:is([href$="#/radar"],[href$="#/config"]):not([aria-current=page]){display:none}
 }
 
 /* ===== Atendimento: notas internas, tickets, etiquetas e atalhos dentro da conversa (js/tela-atend-extras.js, sql/31, 23/12/2026) =====

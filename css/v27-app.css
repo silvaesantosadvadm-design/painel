@@ -1,0 +1,107 @@
+/* v27 (24/12/2026), itens da auditoria do app: topo da ficha e do caso (3, 4 e 10), Agenda em Lista, Semana e Mês (5 e 6) e a fila
+   das Publicações (7). Cor só por token, nos dois temas; tamanho de letra, raio e sombra só por token; 44 px no celular. */
+
+/* ---------- ficha e caso: até 3 botões à vista, o resto em "Mais ações" ---------- */
+.v27-so-menu{display:none!important}
+.o2e-mais.v27-mais{display:inline-flex}
+.v27-documentos .ico{width:16px;height:16px}
+
+/* faixa de dados-chave do caso (no cabeçalho escuro) */
+.v27-chave{display:flex;flex-wrap:wrap;gap:var(--esp-2) var(--esp-5);margin:var(--esp-3) 0 0;padding:var(--esp-3) 0 0;border-top:1px solid var(--linha)}
+.v27-chave-item{display:flex;flex-direction:column;min-width:0}
+.v27-chave dt{font-size:var(--fs-1);font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--sobre-escuro3)}
+.v27-chave dd{display:flex;align-items:center;gap:var(--esp-1);font-weight:700;color:var(--sobre-escuro);overflow-wrap:anywhere}
+.v27-chave .v27-urgente dd .v27-chave-v{color:var(--sobre-escuro);background:var(--urgente);padding:0 var(--esp-1);border-radius:var(--raio-p)}
+.v27-chave .v27-atencao dd .v27-chave-v{color:var(--ouro2)}
+.v27-copiar{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border:1px solid var(--linha);border-radius:var(--raio-p);background:none;color:var(--ouro2);cursor:pointer}
+.v27-copiar:hover{color:var(--sobre-escuro)}
+.v27-copiar .ico{width:14px;height:14px}
+.v27-abrir-conversa{margin-left:var(--esp-1)}
+@media (max-width:760px){
+  .v27-chave{gap:var(--esp-2) var(--esp-4)}
+  .v27-copiar{width:var(--alvo-toque);height:var(--alvo-toque)}
+}
+
+/* ---------- Agenda ---------- */
+.ag-filtros{display:flex;flex-wrap:wrap;gap:var(--esp-3);align-items:center;margin:0 0 var(--esp-4)}
+.ag-nav{display:flex;align-items:center;gap:var(--esp-2);flex-wrap:wrap;margin:0 0 var(--esp-3)}
+.ag-nav .ag-periodo{font-size:var(--fs-6);margin:0 var(--esp-2);min-width:0}
+.ag-nav .ag-hoje{margin-left:auto}
+.ag-legenda{display:flex;flex-wrap:wrap;gap:var(--esp-2) var(--esp-4);list-style:none;margin:0 0 var(--esp-3);font-size:var(--fs-2);color:var(--tinta2)}
+.ag-legenda li{display:inline-flex;align-items:center;gap:var(--esp-1)}
+.ag-ponto{width:10px;height:10px;border-radius:50%;background:var(--ag-tx)}
+.ag-t-prazo{--ag-bg:var(--etq-vermelho-bg);--ag-tx:var(--etq-vermelho-tx)}
+.ag-t-pericia{--ag-bg:var(--etq-amarelo-bg);--ag-tx:var(--etq-amarelo-tx)}
+.ag-t-audiencia{--ag-bg:var(--etq-azul-bg);--ag-tx:var(--etq-azul-tx)}
+.ag-t-compromisso{--ag-bg:var(--fase-bg);--ag-tx:var(--fase-tx)}
+.ag-t-tarefa{--ag-bg:var(--etq-verde-bg);--ag-tx:var(--etq-verde-tx)}
+.ag-itens{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:var(--esp-1);min-width:0}
+.ag-item a{display:flex;flex-wrap:wrap;gap:0 var(--esp-1);padding:var(--esp-1) var(--esp-2);border-left:3px solid var(--ag-tx);border-radius:var(--raio-p);
+  background:var(--ag-bg);color:var(--ag-tx);text-decoration:none;font-size:var(--fs-2);line-height:1.35;min-width:0}
+.ag-item a:hover{text-decoration:underline}
+.ag-hora{font-weight:800}
+.ag-tit{font-weight:700;overflow-wrap:anywhere}
+.ag-det{opacity:.9;width:100%;overflow-wrap:anywhere}
+.ag-vencido a{border-left-style:dashed}
+.ag-marca{font-size:var(--fs-1)}
+
+.ag-semana{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:var(--esp-2)}
+.ag-dia{display:flex;flex-direction:column;gap:var(--esp-2);min-width:0;padding:var(--esp-2);border:1px solid var(--borda);border-radius:var(--raio);background:var(--branco)}
+.ag-dia-cab{display:flex;flex-wrap:wrap;align-items:center;gap:var(--esp-1);font-size:var(--fs-2);color:var(--tinta)}
+.ag-hoje-dia{border-color:var(--foco);box-shadow:inset 0 0 0 1px var(--foco)}
+.ag-marcado{background:var(--hover)}
+.ag-livre{color:var(--cinza)}
+
+.ag-mes{display:flex;flex-direction:column;gap:2px}
+.ag-mes-cab,.ag-mes-linha{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px}
+.ag-mes-cab span{padding:var(--esp-1);font-size:var(--fs-1);font-weight:700;text-transform:uppercase;color:var(--cinza);text-align:center}
+.ag-cel{min-height:104px;min-width:0;padding:var(--esp-1);border:1px solid var(--borda3);border-radius:var(--raio-p);background:var(--branco);display:flex;flex-direction:column;gap:var(--esp-1)}
+.ag-fora{background:var(--papel);opacity:.75}
+.ag-feriado{background:var(--hover2)}
+.ag-num{align-self:flex-start;display:inline-flex;align-items:center;gap:var(--esp-1);min-height:28px;padding:0 var(--esp-1);border:0;border-radius:var(--raio-p);background:none;
+  font-weight:700;font-size:var(--fs-2);color:var(--tinta);cursor:pointer}
+.ag-num:hover{background:var(--hover)}
+.ag-hoje-dia .ag-num{color:var(--foco);text-decoration:underline;text-underline-offset:3px}
+.ag-conta{display:none;min-width:18px;padding:0 4px;border-radius:var(--raio-pilula);background:var(--fase-bg);color:var(--fase-tx);font-size:var(--fs-1);text-align:center}
+.ag-mes .ag-item a{padding:2px var(--esp-1);font-size:var(--fs-1)}
+.ag-mes .ag-det{display:none}
+.ag-mais-bt{border:0;background:none;color:var(--foco);font-weight:700;font-size:var(--fs-1);cursor:pointer;padding:2px var(--esp-1)}
+
+@media (max-width:980px){
+  .ag-semana{grid-template-columns:minmax(0,1fr)}
+  .ag-dia{flex-direction:row;flex-wrap:wrap}
+  .ag-dia-cab{width:100%}
+  .ag-dia .ag-itens{flex:1 1 100%}
+}
+@media (max-width:760px){
+  .ag-nav .bt{min-height:var(--alvo-toque)}
+  .ag-nav .ag-periodo{width:100%;order:-1;margin:0}
+  .ag-nav .ag-hoje{margin-left:0}
+  .ag-cel{min-height:56px;padding:2px}
+  .ag-cel .ag-itens{display:none}
+  .ag-num{min-height:var(--alvo-toque);width:100%;flex-direction:column;justify-content:center;gap:0}
+  .ag-conta{display:inline-block}
+  .ag-item a{min-height:var(--alvo-toque);align-items:center}
+}
+
+/* ---------- Publicações: fila do DJEN com filtro, responsável e lote ---------- */
+.pub-filtros{margin:var(--esp-2) 0}
+.pub-lote{display:flex;flex-wrap:wrap;align-items:center;gap:var(--esp-2) var(--esp-3);margin:0 0 var(--esp-2);padding:var(--esp-2) var(--esp-3);border:1px solid var(--borda);border-radius:var(--raio);background:var(--hover)}
+.pub-todas{display:inline-flex;align-items:center;gap:var(--esp-1);font-weight:700;font-size:var(--fs-3)}
+.pub-sel,.pub-todas input{width:20px;height:20px;flex:none;accent-color:var(--foco)}
+.lista.intimacoes>li{align-items:flex-start}
+.pub-tratada .t{color:var(--tinta2)}
+.pub-resp b{color:var(--tinta)}
+@media (max-width:760px){
+  .pub-lote .bt{min-height:var(--alvo-toque);flex:1 1 auto}
+  .pub-sel,.pub-todas input{width:24px;height:24px}
+  .pub-todas{min-height:var(--alvo-toque)}
+}
+/* integração v27 (24/12): compromissos do Google Agenda (sql/80) nas vistas da Agenda; só leitura, cancelado riscado */
+.ag-t-agenda{--ag-bg:var(--info-bg);--ag-tx:var(--info)}
+.ag-item .ag-sem-link{display:flex;flex-wrap:wrap;gap:0 var(--esp-1);padding:var(--esp-1) var(--esp-2);border-left:3px solid var(--ag-tx);border-radius:var(--raio-p);background:var(--ag-bg);color:var(--ag-tx);font-size:var(--fs-2);line-height:1.35;min-width:0}
+.ag-mes .ag-item .ag-sem-link{padding:2px var(--esp-1);font-size:var(--fs-1)}
+.ag-cancelado .ag-tit,.ag-cancelado .ag-tit-lista{text-decoration:line-through}
+.ag-cancelado .ag-sem-link,.ag-cancelado a{opacity:.75}
+.ag-lista-agenda.ag-cancelado .t{color:var(--cinza)}
+@media (max-width:760px){.ag-item .ag-sem-link{min-height:var(--alvo-toque);align-items:center}}

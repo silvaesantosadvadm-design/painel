@@ -1,0 +1,63 @@
+/* Tokens da v27 (24/12/2026): padrão único de bloco, movimento e paleta derivada, da auditoria do app (seções 4.3 e 4.7 de
+   analise-completa/app.md, contraste conferido com a fórmula do WCAG em contraste_paleta.py).
+   LIGADO no app todo desde a integração v27 (24/12): @import no css/painel-fonte.css logo depois do app.css; as regras
+   gerais (bloco clicável, linhas, janelas, movimento reduzido) estão em css/v27-fluidez.css, o último do painel-fonte.css.
+
+   Regras de uso: dourado = marca e ação principal, nunca estado; âmbar = atenção; vermelho = urgente e apagar; verde = ok e enviar
+   mensagem; azul --info = novo e link. Movimento só em transform e opacity; nada de animar box-shadow, height, width, top ou padding. */
+:root{
+  /* bloco */
+  --bloco-raio:var(--raio-g);    /* 10 px: o cartão passa de 6 para 10 px */
+  --bloco-pad:var(--esp-5);      /* 20 px no PC */
+  --bloco-pad-cel:var(--esp-4);  /* 16 px até 760 px */
+  --bloco-vao:var(--esp-4);      /* 16 px entre blocos */
+  --bloco-sombra:0 1px 2px rgba(24,34,58,.06);
+  --bloco-sombra-hover:0 10px 15px -3px rgba(24,34,58,.10),0 4px 6px -4px rgba(24,34,58,.10);
+  /* movimento */
+  --dur-1:120ms;   /* cor, fundo, borda, foco */
+  --dur-2:180ms;   /* hover de bloco, chip, botão */
+  --dur-3:220ms;   /* janela e menu entrando */
+  --dur-sai:150ms; /* tudo que sai é mais curto */
+  --dur-gaveta:280ms;
+  --curva:cubic-bezier(.2,0,0,1);
+  --curva-sai:cubic-bezier(.3,0,1,1);
+  /* tons de apoio derivados das cores da marca */
+  --azul-50:#EDEDEF; --azul-100:#DCDEE1; --azul-300:#BABDC4; --azul-500:#8C909C;
+  --ouro-50:#FBF8F3; --ouro-100:#F7F1E8; --ouro-200:#EFE3D1; --ouro-300:#E4D0B2;
+  /* botão dourado (texto --noite): repouso 7,5:1, hover 6,1:1, ativo 5,1:1 */
+  --ouro-hover:#B49360; --ouro-ativo:#A2865C;
+  --sel-bg:var(--ouro-100); --sel-borda:var(--foco);
+  --desab-tx:#7C8394; --desab-bg:var(--papel2); --desab-borda:var(--borda);
+  /* estados com par texto e fundo */
+  --ok:#1E6B47;      --ok-bg:#E4F1E9;       /* 5,6:1 */
+  --atencao:#8A4B00; --atencao-bg:#FCEFD9;  /* 6,0:1 (antes era o dourado da marca) */
+  --urgente:#A3262A; --urgente-bg:#F8E7E5;  /* 6,1:1 */
+  --info:#24457E;    --info-bg:#E6ECF7;     /* 8,0:1 */
+  /* gráficos: ordem fixa, distinguível com daltonismo, contra branco */
+  --serie-1:#A57A35; --serie-2:#3459A8; --serie-3:#13857F; --serie-4:#C4502A; --serie-5:#6B7385;
+}
+html[data-tema=escuro]{
+  --bloco-sombra:0 1px 2px rgba(0,0,0,.4);
+  --bloco-sombra-hover:0 12px 24px -6px rgba(0,0,0,.55);
+  --ouro-hover:#D7B276; --ouro-ativo:#B8915A;
+  --sel-bg:#2A2416; --sel-borda:var(--foco);
+  --desab-tx:#7D869A; --desab-bg:#1B2438; --desab-borda:#27314A;
+  --ok:#7AD3A4;      --ok-bg:#15302A;
+  --atencao:#F5B860; --atencao-bg:#33240F;
+  --urgente:#F0868A; --urgente-bg:#3A1C21;
+  --info:#9DB8F0;    --info-bg:#1B2846;
+  --serie-1:#D7B276; --serie-2:#8EA9EE; --serie-3:#4FC3B9; --serie-4:#F08A64; --serie-5:#A9B0C0;
+}
+
+/* Regras gerais para quando o arquivo for ligado (hoje só valem dentro do .mp-tela, em css/meu-painel.css):
+   .bloco-clica{position:relative;border-radius:var(--bloco-raio);box-shadow:var(--bloco-sombra);transition:border-color var(--dur-1) var(--curva)}
+   .bloco-clica::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:var(--bloco-sombra-hover);opacity:0;pointer-events:none;transition:opacity var(--dur-2) var(--curva)}
+   @media (hover:hover) and (prefers-reduced-motion:no-preference){
+     .bloco-clica{transition:transform var(--dur-2) var(--curva),border-color var(--dur-1) var(--curva)}
+     .bloco-clica:hover{transform:translateY(-2px)} .bloco-clica:hover::after{opacity:1}
+   }
+   .bloco-clica:focus-within::after{opacity:1}
+   .lista li,.tab tbody tr{transition:background-color var(--dur-1) var(--curva)}
+   .esqueleto{animation:esq-pulso 1.6s var(--curva) infinite alternate} @keyframes esq-pulso{from{opacity:1}to{opacity:.55}}
+   @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:1ms!important;transition-duration:1ms!important}.bloco-clica:hover{transform:none}}
+*/

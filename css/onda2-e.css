@@ -1,0 +1,53 @@
+/* CSS do Lote E, caso e ficha (itens 2 e 10 e o botão "Preencher documentos") da Onda 2 (23/12/2026). Dono: só o Lote E.
+   Cor só por variável, nos dois temas (as variáveis de css/app.css já mudam no tema escuro). Toque de 44 px no celular. */
+
+/* ---------- faixa "Próxima ação" (topo do caso e da ficha) ---------- */
+.o2e-proxima{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 0 14px;padding:12px 14px;
+  background:var(--cartao-fundo,var(--branco));border:1px solid var(--borda);border-left:4px solid var(--ouro);border-radius:var(--raio)}
+.o2e-proxima-txt{display:flex;flex-direction:column;min-width:0}
+.o2e-proxima-rot{font-size:var(--fs-1);font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--cinza)}
+.o2e-proxima-fase{font-weight:700;color:var(--tinta);overflow-wrap:anywhere}
+.o2e-proxima-bts{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.o2e-proxima.vazia{border-left-color:var(--borda2)}
+.o2e-proxima.vazia .s{color:var(--cinza)}
+.caso-cab.o2e-cab{margin-bottom:12px}
+.o2e-mais{display:none}
+.o2e-preencher .ico{width:16px;height:16px}
+
+/* ---------- barra de abas ---------- */
+nav.abas-o2{position:sticky;top:0;z-index:20;display:flex;gap:2px;margin:6px 0 16px;padding:0 2px;overflow-x:auto;scrollbar-width:thin;
+  background:var(--papel);border-bottom:1px solid var(--borda2)}
+.aba-o2{flex:none;min-height:42px;padding:9px 14px;border:0;border-bottom:3px solid transparent;background:none;color:var(--cinza);
+  font:inherit;font-size:var(--fs-3);font-weight:700;cursor:pointer;white-space:nowrap}
+.aba-o2:hover{color:var(--tinta)}
+.aba-o2[aria-selected=true]{color:var(--tinta);border-bottom-color:var(--ouro)}
+.aba-o2:focus-visible{outline:2px solid var(--foco);outline-offset:-2px}
+.painel-o2{min-width:0}
+.painel-o2:focus{outline:none}
+.painel-o2>.grade:first-child,.painel-o2>section:first-child{margin-top:0}
+.painel-o2>.vazio{padding:18px 0}
+.o2e-fio .data{min-width:74px}
+.o2e-fio>li{padding:8px 0}
+.painel-o2>*+*{margin-top:14px}
+.o2e-falhas .lista a.t{color:var(--tinta);text-decoration:underline;text-underline-offset:2px}
+
+/* ---------- celular (até 760 px): o topo do caso mostra só a fase e o botão principal; o resto vai para "Mais ações" ---------- */
+@media (max-width:760px){
+  .o2e-pc{display:none!important}
+  .o2e-some-cel{display:none}
+  .o2e-mais{display:inline-flex}
+  .caso-cab.o2e-cab{padding:16px;gap:10px}
+  .caso-cab.o2e-cab .meta{gap:4px 12px;margin-top:4px;font-size:var(--fs-2)}
+  .caso-cab.o2e-cab>.acoes{width:100%;display:flex;flex-wrap:wrap;gap:8px}
+  .caso-cab.o2e-cab>.acoes .bt{min-height:44px;flex:1 1 auto}
+  .o2e-proxima{padding:10px 12px;gap:10px}
+  .o2e-proxima-bts{width:100%}
+  .o2e-proxima-bts .bt{min-height:44px;flex:1 1 auto}
+  .o2e-proxima-bts #acao-principal{flex:2 1 60%}
+  .cab .acoes .o2e-preencher,.cab .acoes .o2e-mais,.cab .acoes .bt.ouro{min-height:44px}
+  .aba-o2{min-height:44px;padding:10px 12px;font-size:var(--fs-3)}
+  nav.abas-o2{margin:4px 0 14px}
+  /* trilha: anterior, atual e próxima, com o nome inteiro */
+  .trilha.o2e-trilha span:not(.o2e-perto){display:none}
+  .trilha.o2e-trilha span{white-space:normal;flex:1 1 0;min-width:0}
+}

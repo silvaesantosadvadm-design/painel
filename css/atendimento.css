@@ -1,0 +1,322 @@
+/* ===== Atendimento v26: Chat ao Vivo (23/12/2026, js/tela-atendimento.js, js/atend-pc.js) =====
+   Pedido do Dr. Brunno: "deixe algo mais simples e organizado a parte do atendimento, copie o MindChat ... chat ao vivo, com a nota
+   aparecendo na conversa ... além de deixar a tela cheia do atendimento". Carregado DEPOIS do app.css (vence as regras antigas do bloco
+   "Atendimento" e do "Atendimento no PC"). Só os tokens do app (cores, raio, sombra, fontes, .bt, .chip, .selo, seta do js/encolher.js): os apelidos
+   abaixo apontam para variáveis que já existem nos dois temas; nenhuma cor própria. */
+:root{--nota-fio-bg:var(--etq-amarelo-bg);--nota-fio-borda:var(--ouro);--nota-fio-tit:var(--etq-amarelo-tx);--aguarda:var(--urgente)}
+
+/* ---------- PC: três colunas na tela toda ---------- */
+@media (min-width:981px){
+  main.c.atend-tela{padding:10px 0 4px}
+  html.atend-cheia main.c.atend-tela{width:calc(100% - 20px)}
+  main.atend-tela>.atend{margin-top:0}
+  main.atend-tela>.erro{margin:0 0 8px}
+  .atend{grid-template-columns:minmax(270px,330px) minmax(0,1fr)}
+  /* topo da lista: voltar ao Painel, título, estado do WhatsApp, "..." e tela cheia */
+  .atend-lista-cab{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:10px 10px 4px 10px;min-width:0}
+  .atend-lista-cab .atend-titulo{font-family:var(--corpo);font-size:var(--fs-5);font-weight:800;color:var(--tinta);margin:0;letter-spacing:0;white-space:nowrap}
+  .atend-lista-cab .bt.so-ico{min-width:34px;min-height:34px;width:34px;height:34px}
+  .atend-lista-cab .bt.so-ico .ico{width:17px;height:17px}
+  .atend-lista-cab .bt-cheia .rot{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .atend-lista-cab .cresce{flex:1}
+  .atend-lista-cab .atend-ponte{display:inline-flex;align-items:center;gap:6px;margin:0;padding:3px 9px;border-radius:var(--raio-pilula);font-size:var(--fs-1);line-height:1.3;min-width:0}
+  .atend-lista-cab .atend-ponte .atend-ponto{display:block;width:8px;height:8px;border-radius:50%;background:currentColor;flex:none}
+  .atend-lista-cab .atend-ponte .atend-ponte-curto{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap} /* conectado: só o ponto verde, com a frase no title */
+  .atend-lista-cab .atend-ponte.ligada{padding:6px;background:var(--ok-bg)}
+  .atend-lista-cab .atend-ponte.ligada .atend-ponto{width:9px;height:9px}
+  .atend-lista-cab .atend-ponte .atend-ponte-txt{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  /* desconectado: a frase inteira numa linha própria (é aviso de verdade: a mensagem fica na fila) */
+  .atend-lista-cab .atend-ponte.desligada{order:10;flex:1 0 100%;border-radius:var(--raio-g);padding:6px 10px;align-items:flex-start}
+  .atend-lista-cab .atend-ponte.desligada .atend-ponto{background:var(--urgente);margin-top:5px}
+  .atend-lista-cab .atend-ponte.desligada .atend-ponte-curto{display:none}
+  .atend-lista-cab .atend-ponte.desligada .atend-ponte-txt{position:static;width:auto;height:auto;overflow:visible;clip:auto;white-space:normal}
+  .atend-lista-topo{padding:6px 10px 10px}
+  /* detalhes na coluna: de 1280 px (com a barra lateral) e de 1180 px em tela cheia */
+}
+/* 3ª coluna só quando o painel é coluna (1280 px; 1180 px na tela cheia). Abaixo disso ele abre em janela e a conversa fica com a largura toda
+   (antes a trilha vazia de 280 px ficava reservada e a conversa caía para 372 px em 1024). */
+@media (min-width:1280px){.atend.com-conversa.com-detalhes{grid-template-columns:minmax(250px,300px) minmax(0,1fr) minmax(280px,330px)}}
+@media (min-width:1180px){
+  html.atend-cheia .atend.com-conversa.com-detalhes{grid-template-columns:minmax(250px,300px) minmax(0,1fr) minmax(280px,330px)}
+  html.atend-cheia .atend.com-detalhes .atend-det{display:block}
+}
+@media (min-width:1400px){.atend.com-conversa.com-detalhes,.atend.com-conversa.com-detalhes:has(.det-abas),html.atend-cheia .atend.com-conversa.com-detalhes{grid-template-columns:minmax(270px,330px) minmax(0,1fr) minmax(300px,360px)}}
+@media (min-width:981px) and (max-width:1179px){.atend{grid-template-columns:minmax(250px,300px) minmax(0,1fr)}}
+
+/* ---------- menu "..." do topo da lista ---------- */
+.atend-mais{position:relative}
+.atend-mais-menu{position:absolute;right:0;top:calc(100% + 4px);z-index:30;display:grid;gap:4px;min-width:230px;padding:6px;background:var(--branco);border:1px solid var(--borda);border-radius:var(--raio);box-shadow:var(--sombra)}
+.atend-mais-menu[hidden]{display:none}
+.atend-mais-menu .bt{width:100%;justify-content:flex-start;text-decoration:none}
+.atend-atalhos-lista{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;margin:14px 0 4px;align-items:baseline}
+.atend-atalhos-lista dt,.atend-atalhos-lista dd{margin:0}
+.atend-atalhos-lista dd{color:var(--tinta2);font-size:var(--fs-3)}
+.atend-atalhos-lista kbd{font:inherit;font-size:var(--fs-2);font-weight:700;border:1px solid var(--borda2);border-radius:var(--raio-p);padding:1px 6px;white-space:nowrap;color:var(--tinta)}
+
+/* ---------- filtros: principais à vista, o resto em "Mais filtros" ---------- */
+.atend-filtros{flex-wrap:wrap;overflow:visible;gap:5px}
+.atend-filtros .chip{padding:5px 10px;font-size:var(--fs-2);min-height:32px}
+.atend-filtros-mais{display:flex;flex-wrap:wrap;gap:5px;flex-basis:100%;padding:6px 0 2px;border-top:1px dashed var(--borda3);margin-top:2px}
+.atend-filtros-mais[hidden]{display:none}
+.atend-filtros .chip-mais{background:none;border-style:dashed}
+.atend-filtros .chip-mais.ligado{border-style:solid;border-color:var(--foco);color:var(--tinta)}
+.atend-filtros .chip-mais .seta{font-size:var(--fs-1);opacity:.8}
+.atend-filtros .chip-mais[aria-expanded=true] .seta{display:inline-block;transform:rotate(180deg)}
+.atend-filtros .chip[data-f=aguardando] .n:not(:empty){background:var(--urgente-bg);color:var(--aguarda);border-radius:var(--raio-pilula);padding:0 6px;opacity:1;font-weight:800}
+.atend-filtros .chip[data-f=aguardando][aria-pressed=true] .n:not(:empty){background:rgba(255,255,255,.55);color:var(--noite)}
+
+/* ---------- lista: densidade do MindChat e tempo de espera ---------- */
+.conv{padding:10px 12px;min-height:64px;gap:10px}
+.conv.aguarda .conv-nome{font-weight:800}
+.conv-espera{display:inline-flex;align-items:center;gap:3px;padding:1px 7px;border-radius:var(--raio-pilula);font-size:var(--fs-1);font-weight:800;line-height:1.5;white-space:nowrap}
+.conv-espera .ico{width:12px;height:12px}
+.conv-espera.ok{background:var(--ok-bg);color:var(--ok)}
+.conv-espera.atencao{background:var(--atencao-bg);color:var(--atencao)}
+.conv-espera.urgente{background:var(--urgente-bg);color:var(--aguarda)}
+
+/* ---------- topo da conversa ---------- */
+.conv-cab{padding:8px 14px;min-height:58px}
+.conv-cab-espera{white-space:nowrap}
+.conv-cab-espera .ico{width:12px;height:12px;vertical-align:-1px;margin-right:2px}
+.conv-cab-espera.atencao{color:var(--atencao);font-weight:700}
+.conv-cab-espera.urgente{color:var(--aguarda);font-weight:700}
+.conv-cab .bt-detalhes[aria-pressed=true]{border-color:var(--foco);background:var(--hover2)}
+.conv-faixa{padding:6px 14px;gap:5px}
+@media (min-width:761px){.faixa-atalhos .chip{min-height:30px;padding:4px 11px;font-size:var(--fs-2)}}
+.atend-dica-teclas{margin-top:10px;font-size:var(--fs-2)}
+
+/* ---------- nota interna dentro da conversa (como o balão amarelo do MindChat) ---------- */
+.zap-fio .nota-fio{list-style:none;align-self:center;width:min(85%,640px);margin:4px 0}
+.nota-fio-caixa{background:var(--nota-fio-bg);border:1px solid var(--nota-fio-borda);border-radius:var(--raio);padding:9px 12px 7px;box-shadow:var(--sombra)}
+.nota-fio-cab{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:0 0 6px;padding-bottom:5px;border-bottom:1px solid var(--nota-fio-borda);color:var(--nota-fio-tit);font-size:var(--fs-2)}
+.nota-fio-cab .ico{width:15px;height:15px;flex:none}
+.nota-fio-so{font-weight:600}
+.nota-fio-so::before{content:"· "}
+.nota-fio-fixa{margin-left:auto;font-size:var(--fs-1);font-weight:800;padding:0 7px;border-radius:var(--raio-pilula);border:1px solid var(--nota-fio-borda)}
+.nota-fio-tx{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--tinta);font-size:var(--fs-3);line-height:1.45}
+.nota-fio-pe{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:6px 0 0;font-size:var(--fs-1);color:var(--nota-fio-tit)}
+.nota-fio-pe a{color:var(--nota-fio-tit)}
+.nota-fio-autor{font-weight:700}
+.nota-fio-pe time{margin-left:auto}
+.nota-fio-editar{border:0;background:none;color:var(--nota-fio-tit);text-decoration:underline;cursor:pointer;font:inherit;padding:2px 4px;min-height:28px;border-radius:var(--raio-p)}
+.nota-fio-editar:focus-visible{outline:2px solid var(--foco);outline-offset:1px}
+@media (max-width:980px){.zap-fio .nota-fio{width:94%}.nota-fio-editar{min-height:44px;padding:0 8px}}
+
+/* ---------- caixa de escrever: Mensagem | Nota interna ---------- */
+.compor-modo{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.seg-modo{display:inline-flex;border:1px solid var(--borda2);border-radius:var(--raio);overflow:hidden}
+.seg-modo button{border:0;background:var(--campo);padding:4px 12px;font:inherit;font-size:var(--fs-2);font-weight:700;color:var(--tinta2);cursor:pointer;display:inline-flex;align-items:center;gap:5px;min-height:32px}
+.seg-modo button+button{border-left:1px solid var(--borda2)}
+.seg-modo button .ico{width:14px;height:14px}
+.seg-modo .modo-msg[aria-pressed=true]{background:var(--azul);color:var(--ouro2)}
+html[data-tema=escuro] .seg-modo .modo-msg[aria-pressed=true]{background:var(--ouro);color:var(--noite)}
+.seg-modo .modo-nota[aria-pressed=true]{background:var(--nota-fio-bg);color:var(--nota-fio-tit)}
+.seg-modo button:focus-visible{outline:2px solid var(--foco);outline-offset:-2px}
+.compor-modo-dica{font-size:var(--fs-2);font-weight:700;color:var(--nota-fio-tit)}
+.compor-modo-dica:empty{display:none}
+.atend-compor.modo-nota{background:var(--nota-fio-bg);box-shadow:inset 0 2px 0 var(--nota-fio-borda)}
+.atend-compor.modo-nota textarea{border-color:var(--nota-fio-borda)}
+.atend-compor .compor-barra>[hidden],.atend-compor>[hidden]{display:none}
+.compor-linha{display:flex;align-items:flex-end;gap:8px;flex-wrap:wrap;min-width:0}
+.compor-linha>textarea{flex:1 1 300px;min-width:0}
+.compor-linha>.compor-barra{flex:0 1 auto;justify-content:flex-end;gap:4px}
+@media (min-width:981px){.compor-linha>.compor-barra .cresce{display:none}} /* PC: a caixa de texto cresce até os botões, sem buraco no meio */
+.compor-barra .cresce{flex:0 0 0}
+@media (min-width:981px){
+  .compor-barra .bt.so-ico{min-width:40px;min-height:40px;width:40px}
+  .compor-barra .bt{min-height:40px}
+  .compor-barra .bt-respostas{min-width:40px;width:40px;padding:0;justify-content:center}
+  .compor-barra .bt-respostas .rot{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .compor-barra .assinar{min-height:40px;font-size:var(--fs-2)}
+  .atend-compor .compor-rodape{font-size:var(--fs-1);margin:0}
+}
+@media (max-width:980px){.compor-linha>textarea{flex-basis:100%}.compor-linha>.compor-barra{justify-content:flex-start;flex:1 1 100%;min-width:0}.compor-barra .cresce{flex:1}.seg-modo button{min-height:44px}}
+
+/* ---------- painel do cliente (direita) ---------- */
+.det-aba{padding:8px 6px;font-size:var(--fs-2)} /* as três abas cabem inteiras num painel de 330 px; com Checklist/Triagem a barra rola de lado (§35) */
+.det-cliente .acoes{margin:0}
+.det-cliente .bt-ficha{text-decoration:none}
+.det-casos .det-caso{font-weight:700}
+.lt-sem-cliente{display:grid;gap:10px}
+/* grupos do painel que encolhem (mesma seta do app, js/encolher.js) */
+.det-bloco-cab{display:flex;align-items:center;gap:8px;margin:0 0 6px}
+.det-bloco-cab>h4{flex:1;min-width:0;margin:0}
+.det-bloco-cab>.tit-recolher{cursor:pointer}
+.det-bloco-cab>.bt-encolher-quadro{width:30px;height:30px}
+.det-bloco.recolhido>:not(.det-bloco-cab){display:none!important}
+.det-bloco.recolhido>.det-bloco-cab{margin-bottom:0}
+.det-bloco.recolhido .seta-recolher{transform:rotate(-45deg) translate(-1px,1px)}
+@media (max-width:760px){.det-bloco-cab>.bt-encolher-quadro{width:44px;height:44px}}
+.lt-sem-cliente p{margin:0}
+
+/* ---------- celular: telas empilhadas (lista > conversa > detalhes em tela inteira) ---------- */
+@media (max-width:760px){
+  dialog.folha.atend-det-janela{margin:0;width:100%;max-width:100%;height:100dvh;max-height:100dvh;border-radius:0}
+  dialog.atend-det-janela .atend-det-topo{position:sticky;top:0;z-index:2;background:var(--branco);padding-bottom:6px}
+  .atend-filtros .chip{min-height:44px}
+  .atend-mais-menu .bt{min-height:44px}
+}
+
+/* ---------- estado de cada envio na conversa (nunca parado sem explicação) ---------- */
+.bolha.fila{opacity:1}
+.bolha.fila.erro,.bolha.fila.parada{border:1px solid var(--urgente);background:var(--urgente-bg)}
+.bolha.fila.enviada{border-style:solid;border-color:var(--ok)}
+.fila-estado{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;margin:6px 0 0;font-size:var(--fs-2);color:var(--tinta2)}
+.fila-selo{display:inline-flex;align-items:center;gap:4px;padding:0 8px;border-radius:var(--raio-pilula);font-size:var(--fs-1);font-weight:800;line-height:1.6;white-space:nowrap;background:var(--atencao-bg);color:var(--atencao)}
+.fila-selo.enviada{background:var(--ok-bg);color:var(--ok)}
+.fila-selo.erro,.fila-selo.parada{background:var(--urgente-bg);color:var(--urgente);border:1px solid var(--urgente)}
+.fila-tx{flex:1 1 180px;min-width:0;overflow-wrap:anywhere}
+.bolha.fila.erro .fila-tx,.bolha.fila.parada .fila-tx{color:var(--tinta)}
+.fila-acoes{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 0}
+.bolha.fila .fila-acoes .bt{margin-top:0}
+.compor-erro{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:6px 10px;border:1px solid var(--urgente);border-radius:var(--raio);background:var(--urgente-bg);color:var(--tinta);font-size:var(--fs-2)}
+.compor-erro p{margin:0;flex:1 1 200px;min-width:0;overflow-wrap:anywhere}
+.compor-erro b{color:var(--urgente)}
+.compor-erro[hidden]{display:none}
+
+/* ---------- "Preencher documentos" no topo da conversa (texto à vista no PC; no celular só o ícone, com o nome falado) ---------- */
+.conv-cab .bt-preencher-conv{white-space:nowrap}
+@media (max-width:980px){.conv-cab .bt-preencher-conv{min-width:44px;min-height:44px;padding:0;justify-content:center}.conv-cab .bt-preencher-conv .rot{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}}
+
+/* ---------- mensagem do envio automático (PADROES §38): selo no topo do balão; nenhum sócio digitou ---------- */
+.bolha.auto{box-shadow:inset 3px 0 0 var(--ouro)}
+.selo-auto{display:inline-flex;align-items:center;gap:4px;max-width:100%;margin:0 0 4px;padding:1px 8px;border-radius:var(--raio-pilula);background:var(--fase-bg);color:var(--fase-tx);font-size:var(--fs-1);line-height:1.6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.selo-auto .ico{width:12px;height:12px;flex:none}
+.selo-auto b{font-weight:800}
+.selo-auto-mov{overflow:hidden;text-overflow:ellipsis}
+
+/* ---------- celular estreito: o nome da conversa aparece (sem o avatar no topo) e o Enviar fica na mesma linha (sem o botão de emoji:
+   o teclado do celular já tem emoji) ---------- */
+@media (max-width:480px){
+  .conv-cab{gap:6px;padding:6px 8px}
+  .conv-cab>.conv-av{display:none}
+  .conv-cab .conv-cab-acoes{gap:4px}
+  .compor-barra [aria-label="Emojis"]{display:none}
+  .compor-barra{gap:4px}
+}
+/* celular com a conversa aberta: o aviso "WhatsApp conectado" sai do caminho (desconectado continua à vista: a mensagem fica na fila) */
+@media (max-width:980px){#conteudo.atend-aberta>.atend-ponte.ligada{display:none}}
+
+/* ===== Atendimento v27 (24/12/2026, auditoria do Atendimento com referência do MindChat; js/tela-atendimento.js) =====
+   Status (Finalizar/Reabrir), Transferir, etapa no topo, menu "Mais" da conversa, "/atalho", colar e arrastar com prévia, programadas,
+   números do atendimento e a conversa com a tela inteira no celular. Só tokens do app (as mesmas variáveis nos dois temas). */
+/* topo da conversa */
+.conv-cab-nome{display:grid;gap:1px;min-width:0}
+.conv-cab-sub{display:block}
+.conv-cab-sub .selo-mini{vertical-align:1px}
+.conv-etapa{display:inline-flex;align-items:center;gap:6px;min-width:0;max-width:100%;margin-top:2px;font-size:var(--fs-2)}
+.conv-etapa-rot{font-weight:700;color:var(--cinza);flex:none}
+.conv-etapa .etapa-sel{min-width:0;max-width:260px;padding:2px 26px 2px 8px;min-height:28px;font-size:var(--fs-2);font-weight:700;border:1px solid var(--borda2);border-radius:var(--raio-pilula);background-color:var(--fase-bg);color:var(--fase-tx)}
+a.conv-etapa.selo{text-decoration:none;width:max-content}
+.conv-cab .bt-finalizar:not(.reabrir){border-color:var(--ok);color:var(--ok)}
+.conv-cab .bt-finalizar.reabrir{border-color:var(--foco)}
+.conv-mais .atend-mais-menu{min-width:250px}
+@media (min-width:981px){.so-cel-conv{display:none!important}}
+@media (max-width:980px){.so-pc-conv{display:none!important}}
+/* status na lista */
+.selo-mini.st-finalizado{background:var(--cinza-bg);color:var(--cinza-tx)}
+.selo-mini.st-aguardando_cliente{background:var(--atencao-bg);color:var(--atencao)}
+.conv-lista-mais{list-style:none;padding:10px 12px;display:grid;gap:4px;justify-items:center;text-align:center}
+.conv-lista>li.conv-lista-mais .s{font-size:var(--fs-1);margin:0}
+/* faixa enxuta: uma linha (nota fixada + tickets) */
+.conv-faixa-v27{display:flex;align-items:center;gap:6px}
+.conv-faixa-v27[hidden]{display:none}
+.conv-faixa-v27 .faixa-fixada{flex:1 1 auto;width:auto}
+.conv-faixa-v27 .faixa-atalhos{flex:none}
+/* caixa de escrever: botão Nota, respostas pelo atalho, prévia do anexo, soltar arquivo */
+.atend-compor{position:relative}
+.compor-modo[hidden]{display:none}
+.bt-modo-nota[aria-pressed=true]{background:var(--nota-fio-bg);border-color:var(--nota-fio-borda);color:var(--nota-fio-tit)}
+@media (min-width:981px){.compor-barra .bt-modo-nota{min-height:40px}}
+.respostas-caixa{position:absolute;left:8px;right:8px;bottom:calc(100% - 4px);z-index:25;display:grid;gap:2px;max-height:min(50dvh,320px);overflow-y:auto;padding:6px;background:var(--branco);border:1px solid var(--borda2);border-radius:var(--raio);box-shadow:var(--sombra)}
+.respostas-caixa[hidden]{display:none}
+.respostas-caixa .vazio{padding:8px;margin:0}
+.resp-op{display:grid;gap:2px;padding:8px 10px;border-radius:var(--raio-p);cursor:pointer;min-height:44px}
+.resp-op.sel,.resp-op:hover{background:var(--hover2);box-shadow:inset 3px 0 0 var(--foco)}
+.resp-l1{display:flex;align-items:center;gap:8px;flex-wrap:wrap;color:var(--tinta)}
+.resp-tit{font-size:var(--fs-2);color:var(--tinta2)}
+.resp-clipe{display:inline-flex;align-items:center;gap:3px;font-size:var(--fs-1);color:var(--cinza)}
+.resp-clipe .ico{width:12px;height:12px}
+.resp-op .previa{font-size:var(--fs-2);color:var(--cinza);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.anexo-previa{width:64px;height:64px;object-fit:cover;border-radius:var(--raio-p);border:1px solid var(--borda2);flex:none}
+.anexo-confira{font-weight:400}
+.atend-conversa.solta{outline:2px dashed var(--foco);outline-offset:-6px}
+.resp-atalho{margin-left:6px}
+/* programadas no fio */
+.bolha.fila.programada{border:1px dashed var(--foco)}
+.fila-selo.prog{background:var(--fase-bg);color:var(--fase-tx)}
+.fila-selo .ico{width:12px;height:12px}
+/* janelas: Finalizar e Transferir */
+dialog.atend-finalizar form,dialog.atend-transferir form{display:grid;gap:10px;max-width:480px}
+dialog.atend-finalizar .campo,dialog.atend-transferir .campo{display:grid;gap:4px}
+dialog.atend-finalizar input,dialog.atend-transferir input,dialog.atend-transferir select{min-height:42px;padding:8px 10px;border:1px solid var(--borda2);border-radius:var(--raio-g);background:var(--campo);color:var(--tinta);font:inherit}
+.motivos{display:flex;flex-wrap:wrap;gap:6px}
+.motivos .chip{min-height:36px}
+@media (max-width:760px){.motivos .chip{min-height:44px}}
+/* números do atendimento */
+dialog.atend-numeros .seg-periodo{display:inline-flex;gap:4px;margin:6px 0 10px}
+dialog.atend-numeros .seg-periodo button{min-height:40px;padding:4px 14px;border:1px solid var(--borda2);border-radius:var(--raio-pilula);background:var(--campo);color:var(--tinta2);font:inherit;font-weight:700;cursor:pointer}
+dialog.atend-numeros .seg-periodo button[aria-pressed=true]{background:var(--azul);color:var(--ouro2);border-color:var(--azul)}
+html[data-tema=escuro] dialog.atend-numeros .seg-periodo button[aria-pressed=true]{background:var(--ouro);color:var(--noite)}
+.tab-numeros td,.tab-numeros th{text-align:center;font-variant-numeric:tabular-nums}
+.tab-numeros th[scope=row]{text-align:left}
+.tab-numeros tr.eu th[scope=row]{color:var(--tinta);font-weight:800}
+@media (max-width:760px){
+  dialog.atend-numeros .rolagem{overflow-x:visible}
+  .tab-numeros thead{display:none}
+  .tab-numeros,.tab-numeros tbody,.tab-numeros tr,.tab-numeros th,.tab-numeros td{display:block;width:100%}
+  .tab-numeros tr{padding:8px 0;border-bottom:1px solid var(--borda3)}
+  .tab-numeros td{display:flex;justify-content:space-between;text-align:right;padding:2px 0}
+  .tab-numeros td::before{content:attr(data-rot);color:var(--cinza);text-align:left}
+}
+.det-resp-nome{margin:0 0 6px;font-weight:700;color:var(--tinta)}
+/* celular com a conversa aberta: a tela inteira para a conversa (sem o topo do app, a barra de baixo, o texto legal e o "+").
+   Volta pelo "<" do topo da conversa. Meta da auditoria: pelo menos 55% dos 780 px para as mensagens. */
+@media (max-width:980px){
+  html.atend-conv-cel header.topo,html.atend-conv-cel .barra-sec,html.atend-conv-cel nav.baixo,html.atend-conv-cel .fab,html.atend-conv-cel main.atend-aberta>.aviso-legal{display:none!important}
+  html.atend-conv-cel main.c.atend-aberta{width:100%;padding:0;margin:0}
+  html.atend-conv-cel main.atend-aberta .atend{border:0;border-radius:0;margin:0}
+  html.atend-conv-cel main.atend-aberta .atend-conversa{height:calc(100dvh - 8px);min-height:0}
+  html.atend-conv-cel body:has(.demo) main.atend-aberta .atend-conversa{height:calc(100dvh - 44px)}
+  html.atend-conv-cel body:has(.demo) .demo{padding:3px 10px;font-size:var(--fs-1)}
+  html.atend-conv-cel .conv-cab{padding:4px 6px;min-height:0;gap:4px;align-items:center;flex-wrap:wrap}
+  html.atend-conv-cel .conv-cab>.conv-etapa{order:10;flex:1 1 100%;margin:0;padding-left:48px}
+  /* caixa de escrever em duas linhas: texto + Enviar; embaixo, Nota, anexo, respostas, assinar e áudio */
+  html.atend-conv-cel .compor-linha{flex-wrap:wrap}
+  html.atend-conv-cel .compor-linha>.compor-barra{display:contents}
+  html.atend-conv-cel .compor-linha>textarea{order:1;flex:1 1 calc(100% - 56px)}
+  html.atend-conv-cel .compor-barra .bt-enviar{order:2;flex:none;width:48px;min-width:48px;min-height:44px}
+  html.atend-conv-cel .compor-barra>*:not(.bt-enviar){order:3}
+  html.atend-conv-cel .compor-barra .cresce{flex:1 1 0}
+  html.atend-conv-cel .conv-cab h2{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.2;font-size:var(--fs-3)}
+  html.atend-conv-cel .conv-cab .conv-cab-sub{font-size:var(--fs-1)}
+  html.atend-conv-cel .conv-etapa .etapa-sel{max-width:170px;min-height:32px}
+  html.atend-conv-cel .conv-faixa-v27{padding:4px 8px}
+  html.atend-conv-cel .faixa-fixada{padding:4px 8px}
+  html.atend-conv-cel .atend-compor{padding:6px 8px;gap:4px}
+  html.atend-conv-cel .atend-compor .compor-rodape{display:none}
+  html.atend-conv-cel .compor-linha{gap:4px}
+  html.atend-conv-cel .compor-linha>textarea{min-height:44px}
+  html.atend-conv-cel .compor-barra .bt-respostas,html.atend-conv-cel .compor-barra .assinar{font-size:var(--fs-1)}
+}
+
+/* v27: resumo automático da conversa (sql/66): o balão interno, com um filete azul para não confundir com a nota escrita por um sócio */
+.zap-fio .nota-fio.resumo .nota-fio-caixa{box-shadow:inset 3px 0 0 var(--azul),var(--sombra)}
+html[data-tema=escuro] .zap-fio .nota-fio.resumo .nota-fio-caixa{box-shadow:inset 3px 0 0 var(--ouro),var(--sombra)}
+.zap-fio .resumo-pendente{list-style:none;align-self:center;width:min(85%,640px);margin:4px 0;padding:8px 12px;border:1px dashed var(--nota-fio-borda);border-radius:var(--raio);background:var(--nota-fio-bg);color:var(--tinta);font-size:var(--fs-2)}
+.zap-fio .resumo-pendente.erro{border-color:var(--urgente);background:var(--urgente-bg)}
+.resumo-pendente-cab{display:flex;align-items:center;gap:6px;color:var(--nota-fio-tit)}
+.resumo-pendente-cab .ico{width:15px;height:15px}
+.resumo-pendente p{margin:4px 0}
+/* v27: topo no PC sem espremer o nome (Transferir e Finalizar só com ícone até 1599 px; o nome continua no leitor de tela) */
+@media (min-width:981px){.conv-cab .conv-cab-nome{min-width:130px;flex:1 1 130px}.conv-cab>.conv-etapa{flex:0 1 auto;min-width:0}.conv-cab .conv-etapa .etapa-sel{max-width:210px}}
+@media (min-width:981px) and (max-width:1599px){.conv-cab .bt-transferir .rot,.conv-cab .bt-finalizar .rot{display:none}.conv-cab .bt-transferir,.conv-cab .bt-finalizar{min-width:40px;padding:0;justify-content:center}}
+@media (min-width:981px) and (max-width:1599px){
+  .conv-cab .conv-etapa-rot{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .conv-cab .bt-detalhes .rot{display:none}.conv-cab .bt-detalhes{min-width:40px;padding:0;justify-content:center}
+  .conv-cab .conv-cab-nome{min-width:110px}
+  .conv-cab>.conv-etapa{flex:0 0 auto}.conv-cab .conv-etapa .etapa-sel{min-width:120px;max-width:170px}
+}
+/* v27, acabamento depois da passada e2e: o topo cabe inteiro em 1280 com o painel aberto; no celular a fase aparece inteira */
+@media (min-width:981px) and (max-width:1599px){.conv-cab .conv-cab-nome{min-width:90px}.conv-cab .conv-etapa .etapa-sel{min-width:110px;max-width:140px}.conv-cab{gap:6px}.conv-cab .bt-ligar{padding-inline:10px}}
+@media (max-width:980px){html.atend-conv-cel .conv-etapa .etapa-sel{max-width:calc(100vw - 110px)}}

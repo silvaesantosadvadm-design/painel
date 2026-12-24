@@ -1,0 +1,32 @@
+/* CSS do Lote A, datas do INSS (itens 1 e 5) da Onda 2 (23/12/2026). Dono: só o Lote A. Cor só por variável, nos dois temas
+   (as variáveis de css/app.css mudam no tema escuro). Toque de 44 px no celular. */
+
+/* ---------- seção "Criado sozinho pelo app" no caso (#seq-auto-caso) ---------- */
+.seq-auto .seq-auto-faixa{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 10px;padding:10px 12px;
+  background:var(--hover2);border:1px solid var(--borda);border-left:4px solid var(--ouro);border-radius:var(--raio,10px);color:var(--tinta)}
+.seq-auto .seq-auto-faixa .cresce{flex:1 1 220px;min-width:0;overflow-wrap:anywhere}
+.seq-auto-lista{margin:0;padding:0;list-style:none}
+.seq-auto-item{display:flex;align-items:flex-start;gap:10px;padding:8px 0;border-top:1px solid var(--borda3)}
+.seq-auto-item:first-child{border-top:0}
+.seq-auto-item .cresce{flex:1;min-width:0;overflow-wrap:anywhere}
+.seq-auto-item .selo{flex:none;margin-top:2px}
+.seq-auto>p.s{margin:10px 0 0}
+.seq-auto a{color:var(--tinta);font-weight:700;text-decoration:underline}
+.seq-auto a:focus-visible{outline:2px solid var(--foco);outline-offset:2px}
+
+/* ---------- janela da data da ciência ---------- */
+.seq-auto-janela .seq-auto-calc{margin:8px 0 0;font-weight:700;color:var(--tinta)}
+
+/* ---------- editor da sequência: espera e "depois da anterior" ---------- */
+.seq-item .it-auto{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin-top:6px;color:var(--tinta2,var(--tinta))}
+.it-auto .it-esp,.it-auto .it-apos-l{display:inline-flex;align-items:center;gap:6px;min-height:44px}
+.it-auto .it-espera{width:5.5em}
+.it-auto .it-apos{width:20px;height:20px}
+.seq-sozinha.ligada{border-color:var(--ouro);color:var(--tinta);font-weight:800}
+.seq-sozinha:focus-visible{outline:2px solid var(--foco);outline-offset:2px}
+.aviso-sql{color:var(--atencao)}
+
+@media (max-width:760px){
+  .seq-auto .seq-auto-faixa .bt,.seq-sozinha{min-height:44px}
+  .it-auto{flex-direction:column;align-items:flex-start}
+}

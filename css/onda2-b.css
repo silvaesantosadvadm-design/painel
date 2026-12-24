@@ -1,0 +1,71 @@
+/* CSS do Lote B da Onda 2 (itens 3, 6 e 9; 23/12/2026). Dono: só o Lote B. Cor só por variável (vale nos dois temas); alvo de toque de 44 px. */
+
+/* ---------- comum ---------- */
+.o2b-bts{display:flex;flex-wrap:wrap;gap:8px}
+.o2b-bts .bt,.o2b-pericia .bt,.o2b-sugestoes .bt,.o2b-aba-checklist .bt,.o2b-atrasados .bt,.o2b-at-dlg .bt{min-height:44px}
+.o2b-aviso{background:var(--atencao-bg);color:var(--atencao);border-left:3px solid currentColor;border-radius:var(--raio);padding:8px 12px;margin:8px 0;font-weight:700;font-size:.9rem}
+.o2b-pericia>header,.o2b-sugestoes>header,.o2b-atrasados>header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px}
+.o2b-pericia :focus-visible,.o2b-sugestoes :focus-visible,.o2b-aba-checklist :focus-visible,.o2b-atrasados :focus-visible,.o2b-at-dlg :focus-visible{outline:3px solid var(--ouro);outline-offset:2px}
+
+/* ---------- item 3: perícia ---------- */
+.o2b-preparo{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-direction:column;gap:4px}
+.o2b-prep{border-bottom:1px solid var(--borda3);padding:4px 0 8px}
+.o2b-check{display:flex;align-items:center;gap:10px;min-height:44px;font-weight:700;color:var(--tinta);cursor:pointer}
+.o2b-check input{width:20px;height:20px;flex:none;accent-color:var(--azul-tema)}
+.o2b-check input:disabled+span{color:var(--tinta)}
+.o2b-prep-det{margin:0 0 0 30px}
+.o2b-laudos{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
+.o2b-laudos li{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;overflow-wrap:anywhere}
+.o2b-laudo-nome{font-weight:700;color:var(--tinta)}
+.o2b-resultado{margin:12px 0;padding:12px;border:1px solid var(--borda2);border-radius:var(--raio);background:var(--hover)}
+.o2b-resultado h3{font-size:1rem;margin:0 0 8px;color:var(--tinta)}
+.o2b-lembrete{margin:12px 0 0;font-size:.88rem}
+.o2b-ind-total{margin:4px 0 10px;color:var(--tinta)}
+.o2b-ind-total b{font-size:1.4rem}
+
+/* ---------- item 6: documentos que chegaram ---------- */
+.o2b-sugs{list-style:none;margin:10px 0 0;padding:0}
+.o2b-sug{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;padding:10px 0;border-bottom:1px solid var(--borda3)}
+.o2b-sug-txt{flex:1 1 260px;min-width:0}
+.o2b-sug-txt .t{font-weight:700;color:var(--tinta);margin:0;overflow-wrap:anywhere}
+.o2b-sug-txt .s{margin:2px 0 0;overflow-wrap:anywhere}
+.o2b-sug-arq{font-weight:600}
+.o2b-ler{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:12px}
+.o2b-ler .s{margin:0}
+.o2b-aba-checklist{display:flex;flex-direction:column;gap:8px;padding:4px 0}
+.o2b-aba-checklist h3{font-size:1rem;margin:0;color:var(--tinta)}
+.o2b-aba-checklist .o2b-sug{flex-direction:column;align-items:stretch}
+
+/* ---------- item 9: atrasados ---------- */
+.o2b-at-dlg{width:min(980px,100% - 24px)}
+.o2b-at-corpo{padding:24px}
+.o2b-at-corpo .campos{margin:14px 0}
+.o2b-at-corpo .campo.check input{width:20px;height:20px}
+.o2b-at-corpo .campo.check{min-height:44px}
+.o2b-conferir{margin:6px 0 10px;font-size:.88rem}
+.o2b-conferir summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.o2b-conferir ul{margin:4px 0 0 18px}
+.o2b-at-totais{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0}
+.o2b-at-totais>div{border:1px solid var(--borda);border-radius:var(--raio);padding:10px 12px;background:var(--hover)}
+.o2b-at-totais dt{font-size:.75rem;font-weight:800;letter-spacing:.03em;color:var(--cinza)}
+.o2b-at-totais dd{margin:2px 0 0;font-size:1.15rem;font-weight:800;color:var(--tinta);font-variant-numeric:tabular-nums}
+.o2b-at-causa{border-color:var(--ouro)}
+.o2b-at-mes .rolagem{overflow-x:auto;max-width:100%;-webkit-overflow-scrolling:touch}
+.o2b-at-corpo,.o2b-at-res,.o2b-at-mes{min-width:0;max-width:100%}
+.o2b-at-corpo{overflow-wrap:anywhere}
+.o2b-at-mes summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700;color:var(--tinta)}
+.o2b-at-tab{font-size:.82rem;font-variant-numeric:tabular-nums}
+.o2b-at-tab td.n,.o2b-at-tab th.n{text-align:right;white-space:nowrap}
+.o2b-at-tab tr.o2b-prescrita td,.o2b-at-tab tr.o2b-prescrita th{color:var(--cinza);text-decoration:line-through}
+.o2b-at-tab tr.o2b-vincenda td,.o2b-at-tab tr.o2b-vincenda th{color:var(--cinza)}
+.o2b-at-corpo .rodape-form{flex-wrap:wrap}
+
+@media (max-width:640px){
+  .o2b-at-totais{grid-template-columns:1fr}
+  .o2b-at-corpo{padding:18px 14px}
+  .o2b-at-dlg .o2b-at-corpo .rodape-form{margin:20px -14px -18px;padding-left:14px;padding-right:14px}
+  .o2b-at-corpo .campos{grid-template-columns:1fr}
+  .o2b-sug .o2b-bts{width:100%}
+  .o2b-sug .o2b-bts .bt{flex:1 1 0}
+  .o2b-at-corpo .rodape-form .bt{flex:1 1 40%}
+}

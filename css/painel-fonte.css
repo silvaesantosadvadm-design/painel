@@ -1,0 +1,25 @@
+/* Lote U (23/12/2026, item 12): lista dos CSS do index.html, na mesma ordem. O build.mjs junta tudo, minificado, em css/painel.css
+   (um pedido só na abertura). Cada lote continua editando o próprio arquivo; CSS novo do index.html entra aqui também. */
+@import "app.css";
+@import "tokens-v27.css"; /* v27 (integração 24/12): tokens de bloco, movimento e paleta derivada, ligados no app todo */
+@import "cadastro.css";
+@import "sincronia.css";
+@import "preparar-docs.css";
+@import "ligacoes.css";
+@import "linha-tempo.css";
+@import "onda2-a.css";
+@import "onda2-b.css";
+@import "onda2-c.css";
+@import "onda2-d.css";
+@import "onda2-e.css";
+@import "onda2-f.css";
+@import "atendimento.css";
+@import "inss-leitura.css"; /* v26 (integração): leitura do INSS */
+@import "cfg-enxuta.css"; /* 23/12: Configuração enxuta (abas de Modelos, valores para aprovar, feriados extras) */
+@import "honorarios.css"; /* v27 (24/12): o CSS do antigo honorarios.html, todo sob body.hon-corpo (só vale com a aba Indicadores > Honorários aberta) */
+@import "tabela-oab.css"; /* v27: idem, aba Tabela OAB e sugestões */
+@import "v27-ajustes.css"; /* v27: abas de Indicadores e esqueleto da troca de tela */
+@import "conexoes.css"; /* v27 (24/12): Configuração > Conexões (grade de cartões com o símbolo de cada serviço) */
+@import "v27-app.css"; /* v27 (24/12): topo da ficha e do caso, Agenda em Lista, Semana e Mês, fila das Publicações */
+@import "meu-painel.css"; /* v27 (24/12): aba Meu painel */
+@import "v27-fluidez.css"; /* v27 (integração 24/12): blocos, hover, janelas e movimento com os tokens da v27 (fica por último) */

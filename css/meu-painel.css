@@ -1,0 +1,80 @@
+/* "Meu painel" (v27, 24/12/2026; js/tela-meu-painel.js). Usa os tokens da v27 (css/tokens-v27.css).
+   Grade de 4 colunas no PC (P = 1, M = 2), 2 no meio e 1 no celular. Movimento só em transform e opacity. */
+/* tokens: agora no app todo (css/tokens-v27.css, ligado na integração v27); o bloco com escopo que ficava aqui saiu. */
+
+/* abas do Painel (Meu dia | Meu painel): o mesmo desenho das abas da Agenda */
+.abas-painel{margin:0 0 var(--esp-3)}
+
+.mp-filtros{display:flex;flex-wrap:wrap;align-items:center;gap:var(--esp-3);margin:0 0 var(--esp-4)}
+.mp-filtros .mp-atualizado{margin-left:auto}
+.mp-periodo{min-height:var(--bt-h);padding:0 var(--esp-3);border:1px solid var(--borda2);border-radius:var(--raio);background:var(--campo);color:var(--tinta)}
+.mp-ajuda{margin:0 0 var(--esp-3)}
+
+.mp-grade{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--bloco-vao);margin:0 0 var(--esp-5)}
+.mp-bloco{grid-column:span 1;position:relative;display:flex;flex-direction:column;min-width:0;padding:var(--bloco-pad);
+  background:var(--cartao-fundo,var(--branco));border:1px solid var(--borda);border-radius:var(--bloco-raio);box-shadow:var(--bloco-sombra);
+  transition:border-color var(--dur-1) var(--curva)}
+.mp-bloco[data-tam=M]{grid-column:span 2}
+.mp-bloco::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:var(--bloco-sombra-hover);opacity:0;pointer-events:none;transition:opacity var(--dur-2) var(--curva)}
+.mp-bloco:hover{border-color:var(--borda2)}
+.mp-bloco:focus-within::after{opacity:1}
+@media (hover:hover) and (prefers-reduced-motion:no-preference){
+  .mp-grade:not(.mp-editando) .mp-bloco{transition:transform var(--dur-2) var(--curva),border-color var(--dur-1) var(--curva)}
+  .mp-grade:not(.mp-editando) .mp-bloco:hover{transform:translateY(-2px)}
+  .mp-bloco:hover::after{opacity:1}
+}
+.mp-cab{display:flex;align-items:flex-start;justify-content:space-between;gap:var(--esp-2);margin:0 0 var(--esp-3)}
+.mp-cab h2{font-family:var(--corpo);font-size:var(--fs-3);font-weight:700;letter-spacing:.01em;color:var(--tinta2);line-height:1.3}
+.mp-corpo{display:flex;flex-direction:column;gap:var(--esp-2);flex:1;min-width:0}
+
+/* número de destaque (rótulo 14, número grande em negrito, como os indicadores do MindChat) */
+.mp-num{display:flex;flex-direction:column;gap:2px;text-decoration:none;color:var(--tinta);border-radius:var(--raio-p)}
+.mp-num::before{content:"";position:absolute;inset:0;border-radius:var(--bloco-raio)} /* o bloco inteiro abre a lista */
+.mp-v{font-family:var(--corpo);font-size:var(--fs-8);font-weight:800;line-height:1.05;letter-spacing:-.01em;font-variant-numeric:lining-nums tabular-nums;color:var(--tinta)}
+.mp-alerta .mp-v{color:var(--urgente)}
+.mp-r{font-size:var(--fs-2);color:var(--cinza)}
+.mp-d{display:flex;flex-wrap:wrap;gap:var(--esp-2) var(--esp-3);margin-top:auto;font-size:var(--fs-2);color:var(--tinta2);position:relative}
+.mp-urgente b{color:var(--urgente)}
+.mp-grade .selo.atencao{color:var(--atencao);background:var(--atencao-bg)}
+
+.mp-lista{margin:0}
+.mp-lista>li{padding:var(--esp-2) 0;position:relative;z-index:1}
+.mp-lista .data{min-width:76px}
+.mp-li-urgente .data{color:var(--urgente);font-weight:700}
+.mp-rodape{display:flex;align-items:center;justify-content:space-between;gap:var(--esp-2);margin-top:auto;padding-top:var(--esp-2)}
+.mp-ver{align-self:flex-start;position:relative;z-index:1}
+.mp-rodape .mp-ver{align-self:auto;margin-left:auto}
+.mp-barras{position:relative;z-index:1}
+.mp-barras .barra{background:var(--serie-2)}
+.mp-corpo .vazio{padding:var(--esp-2) 0}
+
+/* esqueleto: a altura final, sem a tela pular; pulso só depois de 300 ms e parado com movimento reduzido */
+.mp-esqueleto{border-radius:var(--raio);background:var(--borda3)}
+@media (prefers-reduced-motion:no-preference){
+  .mp-esqueleto{animation:mp-pulso 1.6s var(--curva) .3s infinite alternate}
+}
+@keyframes mp-pulso{from{opacity:1}to{opacity:.55}}
+
+/* personalizar */
+.mp-editando .mp-bloco{border-style:dashed}
+.mp-editando .mp-num::before{display:none}
+.mp-ferr{display:flex;flex-wrap:wrap;gap:var(--esp-1);justify-content:flex-end;position:relative;z-index:2}
+.mp-alca{display:inline-flex;align-items:center;gap:var(--esp-1);min-height:var(--bt-h-pq);padding:0 var(--esp-2);border:1px solid var(--borda2);border-radius:var(--raio-p);
+  background:var(--campo);color:var(--tinta);font-size:var(--fs-2);font-weight:700;cursor:grab}
+.mp-alca-ico{width:10px;height:14px;background:radial-gradient(circle,var(--cinza) 1.2px,transparent 1.6px) 0 0/5px 5px}
+.mp-alca.mp-pegado{background:var(--sel-bg);border-color:var(--foco);outline:2px solid var(--foco);outline-offset:1px}
+.mp-arrastando{opacity:.5}
+.mp-alvo{border-color:var(--foco);border-style:solid}
+.mp-catalogo{margin-top:var(--esp-2)}
+
+/* telas médias: 2 colunas; celular: 1 coluna, alvos de 44 px */
+@media (max-width:1100px){
+  .mp-grade{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:760px){
+  .mp-grade{grid-template-columns:minmax(0,1fr);gap:var(--esp-3)}
+  .mp-bloco,.mp-bloco[data-tam=M]{grid-column:auto;padding:var(--bloco-pad-cel)}
+  .mp-filtros .mp-atualizado{margin-left:0;width:100%}
+  .mp-periodo,.mp-alca{min-height:var(--alvo-toque)}
+  .mp-ferr .bt{min-height:var(--alvo-toque)}
+}

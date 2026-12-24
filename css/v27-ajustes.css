@@ -1,0 +1,10 @@
+/* v27 (24/12/2026): Indicadores em abas (Visão geral | Honorários) e esqueleto leve da troca de tela.
+   A barra de abas usa o mesmo desenho das abas de Modelos (.seg.abas-modelos, css/app.css). */
+.ind-abas{margin:0 0 var(--esp-4)}
+/* esqueleto: o bloco com a altura do que vem, sem animação (troca de tela não anima, PADROES seção 15) */
+.esqueleto-bloco{height:220px;border-radius:var(--raio);background:var(--hover);border:1px solid var(--borda);margin:0 0 var(--esp-4)}
+.hon-demo-nota{margin:0 0 var(--esp-3);color:var(--cinza)}
+body.hon-corpo .hon-app{position:relative}
+@media print{
+  body.hon-corpo .topo,body.hon-corpo .barra-sec,body.hon-corpo .baixo,body.hon-corpo .fab,body.hon-corpo .ind-abas,body.hon-corpo .abas-hon,body.hon-corpo .hon-demo-nota{display:none!important}
+}

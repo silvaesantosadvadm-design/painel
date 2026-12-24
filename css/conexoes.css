@@ -1,0 +1,59 @@
+/* Configuração > Conexões (v27, 24/12/2026; js/conexoes.js): grade de cartões como a página de integrações do MindChat.
+   Cor da marca só no símbolo (img/conexoes/*.svg); o cartão segue os tokens do tema claro e escuro. */
+.cx-bloco>header{display:flex;align-items:baseline;justify-content:space-between;gap:var(--esp-3);flex-wrap:wrap}
+.cx-filtro{margin:var(--esp-3) 0 var(--esp-4);flex-wrap:wrap}
+.cx-grade{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:var(--esp-3)}
+.cx-secao{margin:0 0 var(--esp-5)}
+.cx-secao[hidden]{display:none}
+.cx-secao-cab{display:flex;align-items:center;gap:var(--esp-2);flex-wrap:wrap;margin:0 0 var(--esp-3)}
+.cx-secao-cab h3{font-size:var(--fs-5);margin:0}
+.cx-secao-ico{width:28px;height:28px;border-radius:var(--raio-p);background:#fff;padding:3px;box-sizing:border-box;border:1px solid var(--borda)}
+.cx-card{min-width:0}
+.cx-card[hidden]{display:none}
+.cx-card-bt{all:unset;box-sizing:border-box;display:flex;flex-direction:column;gap:var(--esp-2);width:100%;height:100%;padding:var(--esp-4);border:1px solid var(--borda);border-radius:var(--raio);background:var(--branco);box-shadow:var(--sombra-1);cursor:pointer;color:var(--tinta);font:inherit;min-height:44px}
+.cx-card-bt:hover{border-color:var(--foco)}
+.cx-card-bt:focus-visible{outline:2px solid var(--foco);outline-offset:2px}
+.cx-card[data-estado=erro] .cx-card-bt,.cx-card[data-estado=desconectado] .cx-card-bt{border-color:var(--urgente)}
+.cx-card[data-estado=embreve] .cx-card-bt{border-style:dashed}
+.cx-logo{display:flex;align-items:center;justify-content:center;height:64px;border-radius:var(--raio);background:#fff;border:1px solid var(--borda)}
+/* logo da marca sempre em fundo branco (como no MindChat): a cor de cada marca só no símbolo */
+.cx-simbolo{width:40px;height:40px;display:block}
+.cx-nome{display:flex;flex-wrap:wrap;align-items:center;gap:var(--esp-2);min-width:0}
+.cx-nome b{font-size:var(--fs-4);overflow-wrap:anywhere}
+.cx-faz{margin:0;display:-webkit-box;-webkit-line-clamp:2;line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.cx-quando{margin:0;color:var(--cinza)}
+dialog.cx-janela{width:min(520px,100% - 24px)}
+.cx-jan-corpo{padding:var(--esp-6);display:flex;flex-direction:column;gap:var(--esp-3)}
+.cx-jan-cab{display:flex;align-items:center;justify-content:space-between;gap:var(--esp-3)}
+.cx-jan-cab h2{font-size:var(--fs-6);margin:0}
+.cx-jan-faz{margin:0}
+.cx-jan-cartao{display:flex;align-items:center;gap:var(--esp-3);padding:var(--esp-3);border:1px solid var(--borda);border-radius:var(--raio);background:var(--papel)}
+.cx-jan-cartao .cx-simbolo{width:44px;height:44px;background:#fff;border-radius:var(--raio-p);padding:4px;box-sizing:border-box}
+.cx-jan-cartao>div{display:flex;flex-direction:column;flex:1;min-width:0}
+.cx-jan-breve{margin:0;padding:var(--esp-3);border-radius:var(--raio);background:var(--atencao-bg);color:var(--atencao)}
+@media (max-width:760px){.cx-grade{grid-template-columns:1fr 1fr}.cx-filtro{display:grid;grid-template-columns:1fr 1fr;width:100%}.cx-filtro button{padding:8px 6px;min-height:44px}.cx-logo{height:52px}}
+@media (max-width:400px){.cx-faz{-webkit-line-clamp:3;line-clamp:3}}
+/* v27 (auditoria item 9): entrada da Configuração em blocos, um por grupo */
+.cfg-blocos ul{list-style:none;margin:0 0 var(--esp-4);padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:var(--esp-3)}
+.cfg-bloco{display:flex;gap:var(--esp-3);align-items:flex-start;padding:var(--esp-5);border:1px solid var(--borda);border-radius:var(--raio);background:var(--branco);box-shadow:var(--sombra-1);color:var(--tinta);text-decoration:none;min-height:44px}
+.cfg-bloco:hover{border-color:var(--foco)}
+.cfg-bloco-ico{flex:0 0 40px;height:40px;border-radius:var(--raio);background:var(--papel);display:flex;align-items:center;justify-content:center;color:var(--ouro4)}
+.cfg-bloco-ico .ico{width:22px;height:22px}
+.cfg-bloco-txt{display:flex;flex-direction:column;gap:var(--esp-1);min-width:0}
+.cfg-bloco-txt b{font-size:var(--fs-5)}
+.cfg-bloco-estado{font-size:var(--fs-2);font-weight:700;color:var(--zap-tx)}
+.cfg-bloco-estado.ruim{color:var(--urgente)}
+@media (max-width:760px){.cfg-blocos ul{grid-template-columns:1fr}}
+.cfg-bloco-estado.neutro{color:var(--cinza);font-weight:600}
+/* quadros de hoje do grupo Conexões: fechados até o "Configurar" do serviço (js/conexoes.js) */
+body .cfg-grupo-corpo>.cx-fora{display:none}
+.cx-rodape{margin-top:var(--esp-3)}
+/* janela do Google Agenda (js/agenda-conexao.js): passo a passo em texto */
+dialog.cx-janela.larga{width:min(680px,100% - 24px)}
+.cx-agenda{display:flex;flex-direction:column;gap:var(--esp-2)}
+.cx-agenda h3{font-size:var(--fs-5);margin:var(--esp-3) 0 0}
+.cx-passos{margin:0;padding-left:var(--esp-6);display:flex;flex-direction:column;gap:var(--esp-2);line-height:1.5}
+.cx-email{overflow-wrap:anywhere}
+.cx-agenda .lista .seg{flex-wrap:wrap}
+.cx-jan-cab .bt-fechar{min-width:44px;min-height:44px;flex:0 0 44px;border:0;background:none;border-radius:var(--raio);font-size:var(--fs-6);line-height:1;color:var(--tinta2);cursor:pointer}
+.cx-jan-cab .bt-fechar:hover{background:var(--hover)}

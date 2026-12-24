@@ -1,0 +1,10 @@
+/* Onda 2, Lote F da v26: base legal do prazo com selo "conferir" e contratos em rascunho. Só tokens de css/app.css. */
+.prazo-base{margin:6px 0 0;font-size:.85rem;line-height:1.45;color:inherit}
+.prazo-base .selo{margin-right:4px;vertical-align:1px}
+.prazo-base.conferir{border-left:3px solid var(--atencao);padding-left:8px}
+.prazo-base .s{display:inline}
+.doc-rascunho{display:flex;flex-wrap:wrap;gap:6px;align-items:baseline}
+.doc-modelo .doc-aprovacao{margin-top:2px}
+.doc-modelo .bt-aprovar{min-height:44px}
+.selo-rascunho{white-space:nowrap}
+@media (max-width:420px){.doc-modelo .bt-aprovar{width:100%}}

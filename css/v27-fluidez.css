@@ -1,0 +1,65 @@
+/* v27 (integração 24/12/2026): blocos e fluidez no app todo, com os tokens de css/tokens-v27.css (analise-completa/app.md, 4.3 a 4.7).
+   Fica por último no painel-fonte.css para valer sobre os CSS dos lotes. Regras:
+   - bloco: raio 10 px e sombra quase plana em repouso; o bloco CLICÁVEL sobe 2 px e mostra a sombra (num ::after, só opacity);
+   - linha de lista e de tabela: fundo do hover em --dur-1 (pintura barata, a exceção da regra "só transform e opacity");
+   - janela (dialog), busca e folha do celular entram com opacity e escala em --dur-3 (a saída continua seca: o fechar é nativo);
+   - troca de tela continua na hora (PADROES §15, e2e_ux): nada aqui anima main nem o menu;
+   - movimento reduzido: um bloco só, no fim; foco visível com --foco em tudo, também no bloco clicável;
+   - cores da marca mantidas; "Atenção" com tom âmbar próprio (o token --atencao do tokens-v27.css). */
+
+/* 1. Bloco */
+.cartao{border-radius:var(--bloco-raio);box-shadow:var(--bloco-sombra)}
+.det-corpo > .cartao{box-shadow:none}
+.card,.cartao-cat,.area-card,.cfg-bloco,.cx-card-bt,.cob-kpi,button.ind-kpi,.ind-fig.clic,button.funil-num{border-radius:var(--bloco-raio)}
+@media (max-width:760px){.cartao{padding:var(--bloco-pad-cel)}.area-card{border-radius:var(--raio-pilula)}}
+
+/* 2. Bloco clicável: sombra do hover num ::after (só opacity) e subida de 2 px (só transform) */
+.cartao.num,.card,.cartao-cat,.area-card,.cfg-bloco,.cx-card-bt,.cob-kpi,button.ind-kpi,.ind-fig.clic,button.funil-num{position:relative;
+  transition:border-color var(--dur-1) var(--curva),background-color var(--dur-1) var(--curva)}
+.cartao.num::after,.card::after,.cartao-cat::after,.area-card::after,.cfg-bloco::after,.cx-card-bt::after,.cob-kpi::after,button.ind-kpi::after,.ind-fig.clic::after,button.funil-num::after{
+  content:"";position:absolute;inset:-1px;border-radius:inherit;box-shadow:var(--bloco-sombra-hover);opacity:0;pointer-events:none;transition:opacity var(--dur-2) var(--curva)}
+.cartao.num:hover,.card:hover{box-shadow:var(--bloco-sombra)} /* a sombra grande agora vem do ::after (antes: troca de box-shadow) */
+@media (hover:hover) and (prefers-reduced-motion:no-preference){
+  .cartao.num,.card,.cartao-cat,.area-card,.cfg-bloco,.cx-card-bt,.cob-kpi,button.ind-kpi,.ind-fig.clic,button.funil-num{
+    transition:transform var(--dur-2) var(--curva),border-color var(--dur-1) var(--curva),background-color var(--dur-1) var(--curva)}
+  .cartao.num:hover,.cartao-cat:hover,.area-card:hover,.cfg-bloco:hover,.cx-card-bt:hover,.cob-kpi:hover,button.ind-kpi:hover,.ind-fig.clic:hover,button.funil-num:hover{transform:translateY(-2px)}
+  .card:hover{transform:translateY(-1px)}
+}
+@media (hover:hover){
+  .cartao.num:hover::after,.card:hover::after,.cartao-cat:hover::after,.area-card:hover::after,.cfg-bloco:hover::after,.cx-card-bt:hover::after,.cob-kpi:hover::after,
+  button.ind-kpi:hover::after,.ind-fig.clic:hover::after,button.funil-num:hover::after{opacity:1}
+}
+/* quem usa Tab vê o mesmo retorno do hover */
+.cartao.num:focus-within::after,.card:focus-visible::after,.cartao-cat:focus-visible::after,.area-card:focus-visible::after,.cfg-bloco:focus-visible::after,.cx-card-bt:focus-visible::after,
+.cob-kpi:focus-visible::after,button.ind-kpi:focus-visible::after,.ind-fig.clic:focus-visible::after,button.funil-num:focus-visible::after{opacity:1}
+
+/* 3. Linha de lista e de tabela, menus e abas: troca de cor suave */
+.lista>li,.tab tbody tr td,.conv,.seg a,.seg button,.folha .opcao,.busca .res a,details.cat>summary,.abas-quadros .aba,.cfg-nav-bt,.det-aba,.chip-var{
+  transition:background-color var(--dur-1) var(--curva),border-color var(--dur-1) var(--curva),color var(--dur-1) var(--curva)}
+.bt{transition:transform var(--dur-1) var(--curva),background-color var(--dur-1) var(--curva),border-color var(--dur-1) var(--curva),opacity var(--dur-1) var(--curva)}
+.bt.ouro:hover{background:var(--ouro-hover)}
+.bt.ouro:active{background:var(--ouro-ativo)}
+
+/* 4. Janelas: entram com opacity e escala .98 -> 1 (a folha do celular sobe 12 px) */
+@keyframes v27-janela-entra{from{opacity:0;transform:scale(.98)}to{opacity:1;transform:none}}
+@keyframes v27-folha-entra{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes v27-fundo-entra{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion:no-preference){
+  dialog[open]{animation:v27-janela-entra var(--dur-3) var(--curva)}
+  dialog[open]::backdrop{animation:v27-fundo-entra var(--dur-3) var(--curva)}
+}
+@media (prefers-reduced-motion:no-preference) and (max-width:760px){dialog.folha[open]{animation:v27-folha-entra var(--dur-3) var(--curva)}}
+
+/* 5. Estados com o par de cor (Atenção em âmbar próprio, não no dourado da marca) e "novo"/informação */
+.selo.atencao{background:var(--atencao-bg);color:var(--atencao)}
+.selo.novo{background:var(--info-bg);color:var(--info)}
+/* botão desligado continua com opacity .5 e a frase do motivo ao lado (PADROES §48); os tokens --desab-* ficam para campos */
+
+/* 6. Foco visível em tudo (nunca tirar o contorno) */
+:focus-visible{outline:2px solid var(--foco);outline-offset:2px}
+
+/* 7. Movimento reduzido: um bloco só, no fim (vale sobre os blocos soltos dos lotes) */
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:1ms!important;animation-iteration-count:1!important;transition-duration:1ms!important;scroll-behavior:auto!important}
+  .cartao.num:hover,.card:hover,.cartao-cat:hover,.area-card:hover,.cfg-bloco:hover,.cx-card-bt:hover,.cob-kpi:hover,button.ind-kpi:hover,.ind-fig.clic:hover,button.funil-num:hover,.bt:hover{transform:none}
+}

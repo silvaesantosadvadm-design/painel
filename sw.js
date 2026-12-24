@@ -1,10 +1,10 @@
 // Service worker do Painel: guarda as telas para abrir rápido e sem internet. Dados (Supabase) nunca ficam no cache.
-const VERSAO = "painel-2026-12-23-26";
-const TELAS = ["./", "index.html", "css/app.css", "css/painel.css", "css/fontes.css", "js/painel.js", "js/vendor/supabase-2.121.0.js", "img/logo-simbolo.webp", "img/logo-simbolo-180.webp", "img/favicon.png", "img/icone-192.png", "manifest.webmanifest", "honorarios.html", "css/honorarios.css", "js/honorarios-pacote.js",
+const VERSAO = "painel-2026-12-24-27";
+const TELAS = ["./", "index.html", "css/app.css", "css/painel.css", "css/fontes.css", "js/painel.js", "js/vendor/supabase-2.121.0.js", "img/logo-simbolo.webp", "img/logo-simbolo-180.webp", "img/favicon.png", "img/icone-192.png", "manifest.webmanifest", "honorarios.html", "js/honorarios-pacote.js", // v27: honorarios.html só redireciona para Indicadores > Honorários (o CSS do dashboard foi para o painel.css)
   // v24 (23/12): CSS novos das telas (cadastro por área, tabela da OAB), ícones da entrada e os geradores de PDF (relatório e documentos automáticos)
-  "css/tabela-oab.css", "img/google-g.svg", "img/apple-touch-icon.png",
+  "img/google-g.svg", "img/apple-touch-icon.png",
   // v26 (Lote U, item 12): o index.html usa um CSS só, css/painel.css (gerado pelo build.mjs a partir de css/painel-fonte.css). Ficam na lista
-  // o app.css e o tabela-oab.css, que o honorarios.html ainda usa soltos.
+  // o app.css (o tabela-oab.css e o honorarios.css entram no painel.css desde a v27).
   // v26 (auditoria UX, "Fora do Lote U"): os geradores de PDF e do Word (relatorios-pdf 485 KB, documentos-pdf 450 KB, docx-libs 295 KB) saíram do
   // pré-cache: o fetch abaixo guarda cada um no primeiro uso. Sem internet, só funcionam depois de usados uma vez com internet.
   // O leitor de documentos (js/vendor/ocr e js/vendor/pdf, ~7 MB) também não entra: baixado só na primeira leitura.

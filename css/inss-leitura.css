@@ -1,0 +1,43 @@
+/* Leitura do andamento no INSS (23/12/2026, js/tela-inss-leitura.js). Só variáveis de css/app.css: vale nos dois temas. */
+.inss-bloco header .s,.inss-hoje header .s{font-size:.8rem;color:var(--cinza)}
+.inss-ultimo{display:flex;align-items:flex-start;gap:10px;margin:4px 0 8px}
+.inss-ultimo .cresce,.inss-item .cresce{min-width:0}
+.inss-ultimo .t{font-weight:700;color:var(--tinta);overflow-wrap:anywhere}
+.inss-ultimo .s,.inss-item .s{font-size:.85rem;color:var(--tinta2);overflow-wrap:anywhere}
+.inss-ultimo .selo,.inss-item .selo{flex:none}
+.inss-exig{margin:6px 0 10px;padding:10px 12px;border-left:3px solid var(--urgente);border-radius:var(--raio);background:var(--urgente-bg);color:var(--tinta);font-size:.9rem;overflow-wrap:anywhere;white-space:pre-line}
+.inss-item .inss-exig{margin:6px 0 0;font-size:.85rem}
+.inss-acoes{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.inss-bloco .acoes .bt,.inss-hoje .acoes .bt{max-width:100%;white-space:normal;text-align:center}
+.inss-sugestao{margin:4px 0 12px;padding:12px;border:1px solid var(--ouro);border-radius:8px;background:var(--atencao-bg)}
+.inss-sugestao .t{font-weight:700;color:var(--tinta);margin:0 0 4px;overflow-wrap:anywhere}
+.inss-sugestao .s{font-size:.85rem;color:var(--tinta2);margin:0 0 8px}
+.inss-sugestao .acoes{display:flex;flex-wrap:wrap;gap:8px}
+.inss-modo{margin-top:10px;font-size:.8rem;color:var(--cinza)}
+.inss-semcaso{margin-top:10px}
+/* Configuração: três modos como botões de alternância */
+.inss-modos{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px;margin:10px 0 6px}
+.inss-modo-bt{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-height:48px;padding:10px 12px;text-align:left;border:1px solid var(--borda2);border-radius:8px;background:var(--campo);color:var(--tinta);cursor:pointer;font:inherit}
+.inss-modo-bt .t{font-weight:700}
+.inss-modo-bt .s{font-size:.8rem;color:var(--tinta2);line-height:1.35}
+.inss-modo-bt[aria-pressed=true]{background:var(--azul);border-color:var(--azul);color:var(--ouro2)}
+.inss-modo-bt[aria-pressed=true] .s{color:var(--sobre-escuro2)}
+html[data-tema=escuro] .inss-modo-bt[aria-pressed=true]{background:var(--ouro);border-color:var(--ouro);color:var(--noite)}
+html[data-tema=escuro] .inss-modo-bt[aria-pressed=true] .s{color:var(--noite)}
+.inss-modo-bt:disabled{opacity:.6;cursor:default}
+.inss-modo-bt:focus-visible{outline:2px solid var(--ouro);outline-offset:2px}
+.inss-sub{margin:14px 0 4px;font-size:1rem;color:var(--tinta)}
+.inss-passos{margin:8px 0 0 18px;padding:0;color:var(--tinta2);font-size:.9rem}
+.inss-passos li{margin:4px 0}
+/* código de vínculo: aparece uma vez */
+dialog.inss-dlg{width:min(560px,100% - 24px)}
+dialog.inss-dlg .corpo{padding:22px}
+.inss-codigo{width:100%;margin:8px 0;padding:10px;border:1px solid var(--borda2);border-radius:var(--raio);background:var(--campo);color:var(--tinta);font-family:ui-monospace,Consolas,monospace;font-size:.85rem;overflow-wrap:anywhere}
+@media (max-width:640px){.inss-bloco .acoes .bt,.inss-hoje .bt,.inss-sugestao .bt{min-height:44px}.inss-ultimo{flex-wrap:wrap}.inss-modos{grid-template-columns:1fr}}
+/* rodada 2 (23/12): cartão curto do Meu dia (1 linha por pedido, no máximo 3) e divergência lista x detalhe */
+.inss-curta .inss-linha{display:flex;align-items:center;gap:8px;min-height:44px;flex-wrap:nowrap}
+.inss-curta .inss-linha .t{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700;color:var(--tinta)}
+.inss-curta .inss-linha .s{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.85rem;color:var(--tinta2)}
+.inss-curta .inss-linha .selo{flex:none}
+@media (max-width:480px){.inss-curta .inss-linha .s{display:none}}
+.inss-diverg{margin:6px 0 8px;padding:8px 12px;border-left:3px solid var(--atencao);border-radius:var(--raio);background:var(--atencao-bg);color:var(--tinta);font-size:.85rem;overflow-wrap:anywhere}

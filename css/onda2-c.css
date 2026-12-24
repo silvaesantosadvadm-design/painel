@@ -1,0 +1,45 @@
+/* CSS do Lote C, dinheiro do caso (itens 8 e 9) da Onda 2 (criado vazio pelo Lote 0 em 23/12/2026). Dono: só o Lote C. Cor só por variável, nos dois temas. */
+
+/* ---------- Indicadores: honorários por etapa e por área (C+) ---------- */
+.ind-subgrupo{border-top-width:1px;margin-top:6px}
+.ind-subgrupo h3{font-size:var(--fs-5)}
+.ind-hon-ctl{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin:4px 0 14px}
+.ind-hon-ctl .seg button{min-height:40px}
+.ind-hon-ctl select{min-height:40px;padding:7px 10px;border:1px solid var(--borda2);border-radius:var(--raio-p);background:var(--campo);color:var(--tinta)}
+.ind-quatro{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+.ind-fig.estimativa{border-style:dashed}
+/* êxito esperado é estimativa: barra tracejada (a palavra "estimativa" vai junto, no texto) */
+.ind .barra.tracejada{background:repeating-linear-gradient(135deg,var(--serie-2) 0 6px,transparent 6px 9px);box-shadow:inset 0 0 0 1px var(--serie-2)}
+/* matriz área x etapa: o tom do fundo acompanha o valor (o número fica escrito; a cor não carrega sozinha a informação) */
+.ind-matriz td.int-1{background:color-mix(in srgb,var(--serie-1) 12%,transparent)}
+.ind-matriz td.int-2{background:color-mix(in srgb,var(--serie-1) 22%,transparent)}
+.ind-matriz td.int-3{background:color-mix(in srgb,var(--serie-1) 32%,transparent)}
+.ind-matriz td.int-4{background:color-mix(in srgb,var(--serie-1) 42%,transparent);font-weight:700}
+.ind-matriz td,.ind-matriz th{color:var(--tinta)}
+
+/* ---------- Valores a receber (RPV, precatório e alvará) no caso e na ficha ---------- */
+.o2c-lista{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px}
+.o2c-item{border:1px solid var(--borda);border-radius:var(--raio);padding:12px;background:var(--hover);min-width:0}
+.o2c-cab{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;margin-bottom:8px}
+.o2c-atraso{color:var(--urgente);font-weight:700}
+.o2c-etapas{list-style:none;margin:0 0 8px;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.o2c-etapas li{display:flex;align-items:center;gap:6px;padding:4px 10px 4px 6px;border:1px solid var(--borda2);border-radius:var(--raio-pilula);font-size:var(--fs-3);color:var(--tinta2);background:var(--campo)}
+.o2c-etapas li .s{font-size:var(--fs-2);color:var(--cinza)}
+.o2c-etapas li.feito{border-color:var(--ok);color:var(--tinta)}
+.o2c-etapas li.proxima{border-color:var(--atencao);border-style:dashed;color:var(--tinta)}
+.o2c-marca{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;border:1px solid var(--borda2);font-size:var(--fs-1);line-height:1}
+.o2c-etapas li.feito .o2c-marca{background:var(--ok-bg);border-color:var(--ok);color:var(--ok)}
+.o2c-acoes{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.o2c-acoes .bt{min-height:44px}
+.o2c-lembrete{border:1px dashed var(--atencao);background:var(--atencao-bg);border-radius:var(--raio);padding:10px 12px;margin-bottom:12px;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between}
+.o2c-lembrete p{margin:0;color:var(--tinta)}
+.o2c-lembrete .bt{min-height:44px}
+.o2c-conta{margin:4px 0 0;font-weight:700;color:var(--tinta)}
+.o2c .cartao header .bt,.o2c>header .bt{min-height:44px}
+@media (max-width:600px){
+  .ind-hon-ctl{flex-direction:column;align-items:stretch}
+  .ind-hon-ctl .seg{display:grid;grid-template-columns:1fr 1fr;width:100%}
+  .ind-hon-ctl .seg button{min-height:44px}
+  .ind-hon-ctl select{width:100%;min-height:44px}
+  .o2c>header{flex-wrap:wrap}
+}

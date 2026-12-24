@@ -1,0 +1,39 @@
+Origem dos símbolos de img/conexoes/ (24/12/2026, v27, Configuração > Conexões)
+
+Marcas: Simple Icons 16.41.0 (https://simpleicons.org, pacote npm simple-icons), licença CC0 1.0 (domínio público).
+O desenho é o do pacote; a cor é a cor oficial que o próprio Simple Icons registra para a marca. As marcas são de seus donos;
+o símbolo aparece só para indicar a conexão com o serviço.
+
+whatsapp.svg: Simple Icons, ícone "WhatsApp" (icons/whatsapp.svg), cor #25D366.
+googledrive.svg: Simple Icons, ícone "Google Drive" (icons/googledrive.svg), cor #4285F4.
+googlesheets.svg: Simple Icons, ícone "Google Sheets" (icons/googlesheets.svg), cor #34A853.
+googlecalendar.svg: Simple Icons, ícone "Google Calendar" (icons/googlecalendar.svg), cor #4285F4.
+gmail.svg: Simple Icons, ícone "Gmail" (icons/gmail.svg), cor #EA4335.
+pix.svg: Simple Icons, ícone "Pix" (icons/pix.svg), cor #77B6A8.
+mercadopago.svg: Simple Icons, ícone "Mercado Pago" (icons/mercadopago.svg), cor #00B1EA.
+n8n.svg: Simple Icons, ícone "n8n" (icons/n8n.svg), cor #FF91AC.
+instagram.svg: Simple Icons, ícone "Instagram" (icons/instagram.svg), cor #FF0069.
+elevenlabs.svg: Simple Icons, ícone "ElevenLabs" (icons/elevenlabs.svg), cor #000000.
+claude.svg: Simple Icons, ícone "Claude" (icons/claude.svg), cor #D97757.
+
+Ícones neutros do app (feitos para o painel, sem marca de terceiro; quadrado azul-ardósia com a sigla em branco):
+djen.svg: sigla "DJEN".
+datajud.svg: sigla "DJ".
+mni.svg: sigla "PJe".
+govbr.svg: sigla "gov".
+inss.svg: sigla "INSS".
+feriados.svg: sigla "FER".
+indices.svg: sigla "%".
+cep.svg: sigla "CEP".
+cnpj.svg: sigla "CNPJ".
+assinatura.svg: sigla "ASS".
+cobranca.svg: sigla "R$".
+agenda.svg: sigla "AG".
+webhooks.svg: sigla "API".
+planilha.svg: sigla "XLS".
+conexao.svg: ícone de corrente (link) do próprio app, em branco sobre azul, para o bloco Integrações e serviço sem símbolo.
+asaas.svg: sigla "ASA" (sem símbolo livre de licença no Simple Icons; ícone neutro do app).
+zapsign.svg: sigla "ZAP" (sem símbolo livre de licença no Simple Icons; ícone neutro do app).
+advsign.svg: sigla "ADV" (sem símbolo livre de licença no Simple Icons; ícone neutro do app).
+contaazul.svg: sigla "CA" (sem símbolo livre de licença no Simple Icons; ícone neutro do app).
+tramitacao.svg: sigla "TI" (sem símbolo livre de licença no Simple Icons; ícone neutro do app).

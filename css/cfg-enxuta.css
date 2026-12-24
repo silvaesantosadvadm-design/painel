@@ -1,0 +1,17 @@
+/* Configuração enxuta (23/12/2026): o que saiu da Configuração e foi para o assunto. Só classes (CSP), cor só por variável. */
+/* Modelos: número de valores para aprovar na aba "Valores" (mesmo selo das abas da Agenda) */
+.abas-modelos .conta-aba{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 5px;margin-left:6px;border-radius:var(--raio-pilula);background:var(--urgente);color:var(--branco);font-size:.6875rem;font-weight:800;line-height:1}
+html[data-tema=escuro] .abas-modelos .conta-aba{color:var(--noite)}
+/* Celular: 4 abas em Modelos (Peças, Respostas rápidas, Documentos automáticos, Valores) em duas linhas, sem cortar nenhuma */
+@media (max-width:760px){
+  .abas-modelos{display:grid;grid-template-columns:1fr 1fr}
+  .abas-modelos a{white-space:normal;text-align:center;line-height:1.2}
+  .abas-modelos a:nth-child(n+3){border-top:1px solid var(--borda2)}
+  .abas-modelos a:nth-child(odd){border-left:0}
+}
+/* Modelos > Valores: o pedido de aprovação no topo, com a borda de atenção */
+.ref-sug-topo,.ref-sug-painel{border-left:4px solid var(--atencao)}
+/* Agenda: lista dos feriados extras */
+.feriados-lista{margin:6px 0 10px;font-weight:600;overflow-wrap:anywhere}
+/* Honorários: botão "Mudar divisão" no pé do quadro da divisão */
+.hon-div-acoes{margin-top:10px}
