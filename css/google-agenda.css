@@ -1,0 +1,12 @@
+/* v29 (24/12/2026): "Minha agenda Google" (js/tela-google-agenda.js) na janela Conexões > Google Agenda e no Perfil. Só variáveis do tema. */
+.ga-bloco{display:flex;flex-direction:column;gap:var(--esp-2);padding:var(--esp-3) var(--esp-4);border:1px solid var(--borda);border-radius:var(--raio-g);background:var(--hover)}
+.ga-bloco h3{margin:0;font-size:var(--fs-5)}
+.ga-corpo{display:flex;flex-direction:column;gap:var(--esp-2)}
+.ga-corpo p{margin:0}
+.ga-linha{display:flex;flex-wrap:wrap;align-items:center;gap:var(--esp-2)}
+.ga-chave{display:flex;align-items:center;gap:var(--esp-2);min-height:var(--alvo-toque)}
+.ga-chave input{width:20px;height:20px;flex:none;accent-color:var(--ouro3)}
+.ga-botoes{display:flex;flex-wrap:wrap;gap:var(--esp-2)}
+.ga-ajuda summary,.cx-mao summary{cursor:pointer;min-height:var(--alvo-toque);display:flex;align-items:center;color:var(--tinta2)}
+.ga-ajuda .cx-passos{margin:var(--esp-2) 0}
+@media (max-width:600px){.ga-botoes .bt{width:100%}}

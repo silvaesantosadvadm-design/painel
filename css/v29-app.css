@@ -1,0 +1,171 @@
+/* v29 (24/12/2026): pedidos do sócio depois da v28 no ar. Fica por último no painel-fonte.css (depois do v271.css).
+   1. Barra lateral do PC: abre ao passar o mouse em 60 ms com uma cortina de 120 ms só com transform (js/lateral.js põe lateral-abrindo)
+      e fecha na hora; ícones, Novo e o pé na MESMA posição recolhida e aberta (nada pula ao abrir: era o "tremer");
+   2. no alto, a marca em texto ("Silva & Santos", traço, "Advocacia Especializada"); recolhida, só o símbolo; a seta de fixar vai para o pé;
+   3. "Instalar" saiu da barra (PC); mora em Configuração > Acesso e segurança e no Perfil;
+   4. Configuração direto no menu de seções (uma seção por vez);
+   5. Perfil no jeito do MindChat com as cores do app; 6. páginas legais e o rodapé só no Perfil. Só tokens do app (cor, letra, raio). */
+
+/* ---------- 1 e 2. Barra lateral (1180 px ou mais) ---------- */
+@media (min-width:1180px){
+  /* a mesma grade nas duas larguras: marca (altura fixa) | Novo | seções | quem | seta. Recolhida antes tinha a seta numa linha a mais
+     e tudo descia 40 px ao abrir; agora só muda a largura. */
+  .topo .c,html[data-lateral=recolhida] .topo .c{grid-template-columns:minmax(0,1fr);grid-template-rows:52px auto minmax(0,1fr) auto auto;gap:6px;padding:14px 12px 10px}
+  .topo .c>*{grid-column:1/-1}
+  .topo .c>.logo{grid-row:1}
+  .topo .c>.bt-novo{grid-row:2}
+  .topo .c>.menu{grid-row:3}
+  .topo .c>:is(.quem,.hon-topo-acoes){grid-row:4}
+  .topo .c>.bt-recolher{grid-row:5}
+  /* marca */
+  .topo .logo,html[data-lateral=recolhida] .topo .logo{display:flex;align-items:center;justify-content:center;height:52px;padding:0;min-width:0;border-radius:var(--raio)}
+  .topo .logo>.logo-nome{display:flex;flex-direction:column;align-items:center;gap:5px;min-width:0;overflow:visible}
+  html:not([data-lateral=recolhida]) .topo .logo>img{display:none}
+  html[data-lateral=recolhida] .topo .logo>img{display:block;width:26px;height:auto}
+  .topo .logo-nome b{font-family:var(--marca);font-weight:600;font-size:1rem;letter-spacing:.07em;line-height:1;color:var(--sobre-escuro);white-space:nowrap}
+  .topo .logo-traco{display:block;width:28px;height:1px;background:var(--ouro)}
+  .topo .logo-nome small{display:block;font-family:var(--marca);font-weight:500;font-size:.625rem;letter-spacing:.15em;line-height:1;color:var(--ouro2);text-transform:uppercase;white-space:nowrap}
+  /* Novo: + no mesmo lugar recolhida e aberta (aberta, alinhado à esquerda com o resto) */
+  .topo .bt-novo,html[data-lateral=recolhida] .topo .bt-novo{margin:8px 0 6px;min-height:42px}
+  html:not([data-lateral=recolhida]) .topo .bt-novo{justify-content:flex-start;padding:0 14px}
+  /* itens: ícone no centro dos 72 px recolhida; aberta, o mesmo x (12 px da barra + 14 px do item) */
+  html:not([data-lateral=recolhida]) .topo .menu a,html:not([data-lateral=recolhida]) .topo :is(.quem,.hon-topo-acoes) button{padding-left:14px}
+  html:not([data-lateral=recolhida]) .topo .eu-lat{padding-left:10px}
+  /* seta de fixar/recolher: no pé, como um item (aberta mostra o nome; recolhida só o ícone, nome na dica e no leitor de tela) */
+  .topo .bt-recolher,html[data-lateral=recolhida] .topo .bt-recolher{display:flex;align-items:center;justify-content:center;gap:12px;justify-self:stretch;width:auto;height:auto;min-height:34px;padding:6px 0;border:0;border-top:1px solid var(--linha);border-radius:0;background:none;color:var(--sobre-escuro3);font:inherit;font-size:var(--fs-2);font-weight:600}
+  html:not([data-lateral=recolhida]) .topo .bt-recolher{justify-content:flex-start;padding-left:14px}
+  html:not([data-lateral=recolhida]) .topo .bt-recolher::after{content:attr(aria-label);white-space:nowrap}
+  .topo .bt-recolher:hover{background:rgba(255,255,255,.06);color:var(--sobre-escuro)}
+  html[data-lateral=recolhida] .topo .bt-recolher:is(:hover,:focus-visible)::after{content:attr(aria-label);position:absolute;left:calc(100% + 12px);z-index:60;padding:5px 10px;border:1px solid var(--linha);border-radius:var(--raio-p);background:var(--noite);color:var(--sobre-escuro);font-size:var(--fs-2);white-space:nowrap;pointer-events:none;box-shadow:var(--sombra)}
+  html[data-lateral=recolhida] .topo .bt-recolher{position:relative}
+  /* 3. Instalar: fora da barra no PC */
+  .topo .quem .bt-instalar{display:none!important}
+  /* 1. cortina ao abrir por cima: a barra entra da esquerda e o conteúdo anda ao contrário (fica parado); só transform, 120 ms */
+  html.lateral-flutua.lateral-abrindo .topo{animation:lat-cortina .12s cubic-bezier(.2,.7,.3,1) both;overflow:hidden}
+  html.lateral-flutua.lateral-abrindo .topo>.c{animation:lat-cortina-c .12s cubic-bezier(.2,.7,.3,1) both}
+  html.lateral-flutua .topo{will-change:transform}
+}
+@keyframes lat-cortina{from{transform:translateX(-160px)}to{transform:translateX(0)}}
+@keyframes lat-cortina-c{from{transform:translateX(160px)}to{transform:translateX(0)}}
+@media (min-width:981px) and (max-width:1179px){.topo .quem .bt-instalar{display:none!important}.logo .logo-traco,.logo-nome small{display:none}}
+/* celular e menu de cima: a marca fica como era (símbolo e "Silva & Santos"), sem o traço e a linha de baixo */
+@media (max-width:1179px){.topo .logo-traco,.topo .logo-nome small{display:none}}
+
+/* ---------- 4. Configuração: menu de seções sempre à vista, uma seção por vez ---------- */
+a.cfg-nav-bt{text-decoration:none}
+.cfg-nav-bt[aria-current=page]{background:var(--azul);color:var(--ouro2);border-color:var(--azul)}
+.cfg-nav-bt[aria-current=page] .ico{color:var(--ouro2)}
+.cfg-grupo-tit{cursor:default}
+.cfg-grupo-tit:focus{outline:none}
+.cfg-grupo-tit:focus-visible{outline:2px solid var(--ouro);outline-offset:4px}
+.cfg-grupo[hidden]{display:none!important}
+.cfg-grupo{margin-bottom:var(--esp-4)}
+@media (min-width:1100px){
+  .cfg-nav-bt[aria-current=page]{background:var(--azul);color:var(--ouro2)}
+  .cfg-nav-bt[aria-current=page]:hover{background:var(--azul)}
+}
+.instalar-linha{display:flex;align-items:center;justify-content:space-between;gap:var(--esp-3);flex-wrap:wrap}
+.instalar-linha .s{margin:0;flex:1 1 260px}
+
+/* ---------- 5. Perfil ---------- */
+.pf-pagina{display:grid;gap:var(--esp-4);max-width:800px;margin:0 auto}
+.pf-pagina>.cartao{margin:0}
+.pf-cartao>header{margin-bottom:var(--esp-3)}
+.pf-cartao>header h2{display:flex;align-items:center;gap:var(--esp-2);font-size:var(--fs-6)}
+.pf-cartao>header h2 .ico{width:20px;height:20px;color:var(--ouro4)}
+/* Informações pessoais */
+.pf-info-corpo{display:flex;align-items:center;gap:var(--esp-6);flex-wrap:wrap}
+.pf-foto-bt{position:relative;flex:none;padding:0;border:0;border-radius:50%;background:none;cursor:pointer;line-height:0}
+.pf-foto-bt .av.av-grande{width:120px;height:120px;border-radius:50%;font-size:var(--fs-8);transition:filter var(--dur-1,.12s)}
+.pf-foto-bt:hover .av.av-grande{filter:brightness(.9)}
+.pf-foto-cam{position:absolute;right:2px;bottom:2px;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--azul);color:var(--ouro2);box-shadow:0 0 0 3px var(--branco)}
+.pf-foto-cam .ico{width:18px;height:18px}
+.pf-quem{display:grid;gap:4px;min-width:0;flex:1 1 260px}
+.pf-nome-linha{display:flex;align-items:center;gap:var(--esp-2);min-width:0}
+.pf-nome{margin:0;font-family:var(--titulo);font-size:var(--fs-7);font-weight:600;line-height:1.15;color:var(--tinta);overflow-wrap:anywhere}
+.pf-lapis{display:grid;place-items:center;flex:none;width:36px;height:36px;border:1px solid var(--borda2);border-radius:50%;background:var(--campo);color:var(--tinta2);cursor:pointer}
+.pf-lapis:hover{border-color:var(--ouro);color:var(--tinta)}
+.pf-lapis .ico{width:16px;height:16px}
+.pf-quem .s{margin:0}
+.pf-email{color:var(--tinta2)}
+.pf-foto-dica{font-size:var(--fs-2)}
+.pf-foto-dica .bt-link{margin-left:var(--esp-2)}
+.bt-link{background:none;border:0;padding:0;font:inherit;color:var(--info,var(--tinta2));text-decoration:underline;cursor:pointer}
+.pf-nome-form{display:grid;gap:var(--esp-2);max-width:440px}
+.pf-nome-form input{min-height:var(--bt-h);padding:var(--esp-2) var(--esp-3);border:1px solid var(--borda2);border-radius:var(--raio);background:var(--campo);color:var(--tinta);font:inherit;font-size:var(--fs-5)}
+.pf-nome-form .s,.pf-nome-form .erro-form{margin:0}
+.pf-nome-bts{display:flex;gap:var(--esp-2)}
+/* Configurações da conta: grupos com título e linhas (texto à esquerda, controle à direita) */
+.pf-grupo{padding:var(--esp-4) 0 var(--esp-2);border-top:1px solid var(--borda)}
+.pf-conta>header+.pf-grupo{border-top:0;padding-top:0}
+.pf-grupo-tit{display:flex;align-items:center;gap:var(--esp-2);margin:0 0 var(--esp-1);font-family:var(--corpo);font-size:var(--fs-4);font-weight:800;color:var(--tinta)}
+.pf-grupo-tit .ico{width:18px;height:18px;color:var(--ouro4)}
+.pf-linha{display:flex;align-items:center;justify-content:space-between;gap:var(--esp-2) var(--esp-4);padding:var(--esp-3) 0;flex-wrap:wrap}
+.pf-linha+.pf-linha{border-top:1px solid var(--borda3)}
+.pf-linha-txt{flex:1 1 280px;min-width:0}
+.pf-linha-tit{display:block;font-weight:700;font-size:var(--fs-3);color:var(--tinta)}
+.pf-linha-txt .s{margin:2px 0 0;max-width:60ch}
+.pf-linha-txt .instalar-linha{margin-top:4px}
+.pf-linha-ctl{display:flex;align-items:center;gap:var(--esp-4);flex:none;flex-wrap:wrap;justify-content:flex-end}
+.pf-linha-acao{justify-content:flex-start}
+.pf-linha-acao .bt .ico{width:16px;height:16px}
+/* interruptor (mesmo desenho das Automações, nas cores do app) */
+.pf-switch{appearance:none;-webkit-appearance:none;position:relative;flex:none;width:44px;height:26px;margin:0;border:1px solid var(--borda2);border-radius:var(--raio-pilula);background:var(--cinza-bg);cursor:pointer;transition:background-color var(--dur-1,.12s)}
+.pf-switch::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:var(--cinza);transition:transform var(--dur-2,.16s) var(--curva,ease-out)}
+.pf-switch:checked{background:var(--ok);border-color:var(--ok)}
+.pf-switch:checked::after{transform:translateX(18px);background:var(--branco)}
+.pf-switch:disabled{cursor:not-allowed;opacity:.55}
+.pf-vol{display:flex;align-items:center;gap:var(--esp-2);color:var(--cinza)}
+.pf-vol .ico{width:18px;height:18px}
+.pf-volume{width:140px;accent-color:var(--ouro3)}
+.pf-volume:disabled{opacity:.5}
+.pf-vol-n{min-width:3.2em;font-size:var(--fs-2);font-variant-numeric:tabular-nums;color:var(--cinza)}
+.pf-seg{flex-wrap:wrap}
+.pf-seg button{min-height:36px}
+.pf-mais{margin-top:var(--esp-1)}
+.pf-mais>summary{cursor:pointer;padding:var(--esp-2) 0;font-size:var(--fs-3);font-weight:600;color:var(--tinta2)}
+.pf-mais>summary:hover{color:var(--tinta)}
+.pf-mais>.cartao{margin:var(--esp-2) 0 0;box-shadow:none}
+.pf-nota{margin:var(--esp-3) 0 0;font-size:var(--fs-2)}
+/* Dados profissionais (recolhível) */
+details.pf-prof>summary{position:relative;display:flex;flex-direction:column;gap:2px;padding-right:36px;cursor:pointer;list-style:none}
+details.pf-prof>summary::-webkit-details-marker{display:none}
+details.pf-prof>summary::after{content:"";position:absolute;right:8px;top:50%;width:9px;height:9px;border-right:2px solid var(--tinta2);border-bottom:2px solid var(--tinta2);transform:translateY(-70%) rotate(45deg);transition:transform var(--dur-1,.12s)}
+details.pf-prof[open]>summary::after{transform:translateY(-30%) rotate(-135deg)}
+details.pf-prof>summary .s{margin:0}
+.pf-prof-tit{font-family:var(--titulo);font-size:var(--fs-6);font-weight:600;color:var(--tinta)}
+details.pf-prof[open]>summary{margin-bottom:var(--esp-4)}
+@media (max-width:760px){
+  .pf-info-corpo{flex-direction:column;text-align:center}
+  .pf-nome-linha{justify-content:center}
+  .pf-linha-ctl{justify-content:flex-start}
+  .pf-seg button,.pf-lapis{min-height:var(--alvo-toque)}
+  .pf-lapis{width:var(--alvo-toque);height:var(--alvo-toque)}
+  .pf-seg-lateral{display:flex;width:100%}
+  .pf-seg-lateral button{flex:1 1 0;padding-inline:8px}
+  .pf-volume{width:120px}
+}
+
+/* ---------- 6. Páginas legais e o rodapé (só no Perfil e nelas) ---------- */
+.rodape-legal{margin:var(--esp-5) 0 var(--esp-3);font-size:var(--fs-2);text-align:center}
+.rodape-legal nav{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:var(--esp-1) var(--esp-3)}
+.rodape-legal a{color:var(--cinza);text-decoration:none;padding:6px 2px}
+.rodape-legal a:hover{color:var(--tinta);text-decoration:underline}
+.rodape-legal a[aria-current=page]{color:var(--tinta);font-weight:700}
+.legal-sep{color:var(--cinza)}
+.legal-doc{max-width:800px;margin:0 auto}
+.legal-versao{display:flex;align-items:center;flex-wrap:wrap;gap:var(--esp-2);margin:0 0 var(--esp-3);font-size:var(--fs-2);color:var(--cinza)}
+.legal-secao h2{margin:var(--esp-5) 0 var(--esp-2);font-size:var(--fs-6)}
+.legal-secao:first-of-type h2{margin-top:var(--esp-2)}
+.legal-secao p,.legal-secao li{max-width:74ch;line-height:1.6;color:var(--tinta)}
+.legal-secao p{margin:0 0 var(--esp-2)}
+.legal-secao ul{margin:0 0 var(--esp-3);padding-left:1.2em;display:grid;gap:var(--esp-1)}
+@media (max-width:760px){.rodape-legal a{display:inline-block;padding:10px 4px}}
+@media print{.rodape-legal{display:none}}
+/* Configuração: quadro dentro de quadro (Sincronia com o Drive dentro da entrada do Drive) e colunas alinhadas ao título */
+.cartao.cfg-dentro{margin:var(--esp-4) 0 0;box-shadow:none;border:1px solid var(--borda)}
+@media (min-width:1100px){.cfg-layout{grid-template-columns:236px minmax(0,1fr)}}
+.pf-pagina,.legal-doc{margin:0}
+/* Perfil no celular: o bloco do nome não herda a base de 260 px na coluna (sobrava espaço vertical); o menu lateral só existe no PC largo */
+@media (max-width:760px){.pf-quem{flex:none;width:100%}}
+@media (max-width:1179px){.pf-linha:has(.pf-seg-lateral){display:none}}
