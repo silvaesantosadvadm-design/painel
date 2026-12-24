@@ -165,3 +165,9 @@ section.pre-grupo .arq-lista>li.arq-linha.pre-arq>.cresce.arq-corpo{flex:1 1 0;m
   .ind-abas a{flex:none}
   main.c{padding-bottom:calc(156px + env(safe-area-inset-bottom))}
 }
+/* v30 (integração, conferência ao vivo): o cfg-enxuta.css põe .abas-modelos em grade de 2 colunas no celular; nos Indicadores fica numa linha que rola */
+@media (max-width:760px){
+  .ind-abas.abas-modelos{display:flex;flex-wrap:nowrap;grid-template-columns:none}
+  .ind-abas.abas-modelos a{flex:none;white-space:nowrap;border-top:0}
+  .ind-abas.abas-modelos a+a{border-left:1px solid var(--borda2)}
+}
