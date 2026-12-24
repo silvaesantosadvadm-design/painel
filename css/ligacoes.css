@@ -1,7 +1,7 @@
 /* Ligações (23/12/2026, js/tela-ligacao.js). Só variáveis de css/app.css: vale nos dois temas. */
 /* barra da ligação aberta: fixa, acima da navegação de baixo do celular */
-.lig-barra{position:fixed;right:20px;bottom:20px;z-index:90;display:flex;align-items:center;gap:10px;max-width:calc(100% - 32px);padding:10px 12px 10px 14px;border-radius:10px;
-  background:var(--azul);color:var(--sobre-escuro);border:1px solid var(--linha);box-shadow:0 10px 30px rgba(0,0,0,.3);font-size:.9rem}
+.lig-barra{position:fixed;right:20px;bottom:20px;z-index:90;display:flex;align-items:center;gap:10px;max-width:calc(100% - 32px);padding:10px 12px 10px 14px;border-radius:var(--raio-g);
+  background:var(--azul);color:var(--sobre-escuro);border:1px solid var(--linha);box-shadow:var(--sombra-2);font-size:var(--fs-3)}
 .lig-barra .cresce{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .lig-barra .lig-tempo{font-variant-numeric:tabular-nums;color:var(--ouro2)}
 .lig-barra .bt.linha{color:var(--sobre-escuro);border-color:var(--linha);background:transparent}
@@ -14,26 +14,26 @@ html[data-tema=escuro] .lig-barra{background:var(--azul-tema)}
 /* PC: o número grande para discar */
 dialog.lig-pc .corpo,dialog.lig-chamada .corpo{padding:24px}
 dialog.lig-pc h2{margin-bottom:6px}
-.lig-numero{font-size:2.3rem;font-weight:800;letter-spacing:.02em;color:var(--tinta);margin:6px 0 4px;user-select:all;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.lig-numero{font-size:var(--fs-9);font-weight:800;letter-spacing:.02em;color:var(--tinta);margin:6px 0 4px;user-select:all;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 dialog.lig-pc .acoes{margin:14px 0 10px}
-@media (max-width:640px){.lig-numero{font-size:1.9rem}.empilha-cel{flex-direction:column;align-items:stretch}.empilha-cel .bt{min-height:44px}}
+@media (max-width:640px){.lig-numero{font-size:var(--fs-8)}.empilha-cel{flex-direction:column;align-items:stretch}.empilha-cel .bt{min-height:44px}}
 
 /* "Como foi a ligação?" */
 dialog.lig-reg{width:min(620px,100% - 24px)}
 dialog.lig-reg h2{margin-bottom:4px;overflow-wrap:anywhere}
 .lig-res{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:8px;margin:4px 0 12px}
-.lig-res button{min-height:48px;border:1px solid var(--borda2);border-radius:8px;background:var(--campo);color:var(--tinta);font-weight:700;font-size:.9rem;cursor:pointer;padding:8px 10px}
+.lig-res button{min-height:48px;border:1px solid var(--borda2);border-radius:var(--raio-g);background:var(--campo);color:var(--tinta);font-weight:700;font-size:var(--fs-3);cursor:pointer;padding:8px 10px}
 .lig-res button[aria-pressed=true]{background:var(--azul);color:var(--ouro2);border-color:var(--azul)}
 html[data-tema=escuro] .lig-res button[aria-pressed=true]{background:var(--ouro);color:var(--noite);border-color:var(--ouro)}
 .lig-res button:disabled,.lig-canal button:disabled{opacity:.7;cursor:default}
 .lig-dur input{max-width:140px}
-.lig-dur .s{font-size:.8rem}
+.lig-dur .s{font-size:var(--fs-2)}
 dialog.lig-reg .campo{margin-top:10px}
 .lig-canal{display:flex;flex-wrap:wrap;gap:8px}
 .lig-canal .chip{min-height:40px}
 .lig-canal .chip[aria-pressed=true]{background:var(--azul);color:var(--ouro2);border-color:var(--azul)}
 html[data-tema=escuro] .lig-canal .chip[aria-pressed=true]{background:var(--ouro);color:var(--noite)}
-.lig-ret{margin-top:14px;padding:12px;border:1px solid var(--borda);border-radius:8px;background:var(--hover)}
+.lig-ret{margin-top:14px;padding:12px;border:1px solid var(--borda);border-radius:var(--raio-g);background:var(--hover)}
 .lig-ret .check{display:flex;align-items:center;gap:8px;font-weight:700;color:var(--tinta)}
 .lig-ret .check input{width:20px;height:20px}
 .lig-ret-campos{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
@@ -48,7 +48,7 @@ dialog.lig-chamada .pre{justify-content:center}
 .lig-ctl{min-width:96px;min-height:48px}
 .lig-ctl[aria-pressed=true]{background:var(--azul);color:var(--ouro2)}
 .lig-teclado{display:grid;grid-template-columns:repeat(3,64px);gap:10px;justify-content:center;margin:16px 0 6px}
-.lig-teclado .tecla{width:64px;height:56px;border-radius:12px;border:1px solid var(--borda2);background:var(--campo);color:var(--tinta);font-size:1.3rem;font-weight:700;cursor:pointer}
+.lig-teclado .tecla{width:64px;height:56px;border-radius:var(--raio-g);border:1px solid var(--borda2);background:var(--campo);color:var(--tinta);font-size:var(--fs-6);font-weight:700;cursor:pointer}
 .lig-digitos{min-height:1.4em;font-variant-numeric:tabular-nums;letter-spacing:.2em;color:var(--tinta2)}
 dialog.lig-chamada textarea{width:100%;margin-top:12px}
 
@@ -62,5 +62,5 @@ ul.ligacoes .link-lig .t{text-decoration:underline;text-decoration-color:var(--b
 .selo-mini.t-lig{background:var(--atencao-bg);color:var(--atencao)}
 ul.ligacoes .nota-lig{white-space:pre-wrap;overflow-wrap:anywhere}
 .lig-conversa ul.ligacoes{margin:0;padding:0}
-.lig-conversa ul.ligacoes li{gap:8px;padding:6px 0;font-size:.86rem}
+.lig-conversa ul.ligacoes li{gap:8px;padding:6px 0;font-size:var(--fs-3)}
 .lig-conversa .acoes{display:flex;flex-wrap:wrap;gap:6px}

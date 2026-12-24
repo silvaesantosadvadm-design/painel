@@ -1,19 +1,19 @@
 /* Cadastro do cliente por área (23/12/2026, js/cadastro-area.js). Só variáveis que já existem em css/app.css (valem nos dois temas). */
 dialog.cadastro-area{width:min(820px,100% - 24px)}
 dialog.cadastro-area h2{margin-bottom:10px}
-.titulo-passo{color:var(--tinta2);font-size:.92rem;margin:4px 0 12px}
+.titulo-passo{color:var(--tinta2);font-size:var(--fs-4);margin:4px 0 12px}
 .titulo-passo:focus{outline:none}
 .titulo-passo b{color:var(--tinta)}
 
 /* passos */
 .passos-cad{list-style:none;display:flex;gap:6px;margin:0 0 14px;padding:0;counter-reset:none}
 .passos-cad li{flex:1 1 0;min-width:0}
-.passos-cad .passo-sem,.passos-cad .link-passo{display:flex;align-items:center;gap:8px;width:100%;padding:8px 10px;border-radius:8px;border:1px solid var(--borda);background:var(--campo);color:var(--cinza);font:inherit;font-size:.82rem;font-weight:700;text-align:left;min-height:40px}
+.passos-cad .passo-sem,.passos-cad .link-passo{display:flex;align-items:center;gap:8px;width:100%;padding:8px 10px;border-radius:var(--raio-g);border:1px solid var(--borda);background:var(--campo);color:var(--cinza);font:inherit;font-size:var(--fs-2);font-weight:700;text-align:left;min-height:40px}
 .passos-cad .link-passo{cursor:pointer;color:var(--tinta)}
 .passos-cad .link-passo:hover{border-color:var(--ouro);background:var(--hover)}
-.passos-cad .n{display:inline-grid;place-items:center;flex:none;width:24px;height:24px;border-radius:50%;background:var(--fase-bg);color:var(--fase-tx);font-size:.78rem;font-weight:800}
+.passos-cad .n{display:inline-grid;place-items:center;flex:none;width:24px;height:24px;border-radius:50%;background:var(--fase-bg);color:var(--fase-tx);font-size:var(--fs-2);font-weight:800}
 .passos-cad .rot{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.passos-cad li.atual .passo-sem{border-color:var(--ouro);background:var(--hover2);color:var(--tinta);box-shadow:inset 0 0 0 1px var(--ouro)}
+.passos-cad li.atual .passo-sem{border-color:var(--foco);background:var(--hover2);color:var(--tinta);box-shadow:inset 0 0 0 1px var(--foco)}
 .passos-cad li.atual .n{background:var(--ouro);color:var(--noite)}
 .passos-cad li.feita .n{background:var(--ok-bg);color:var(--ok)}
 
@@ -23,44 +23,44 @@ dialog.cadastro-area h2{margin-bottom:10px}
 .areas-cad .area-card[aria-pressed=true]{border-color:var(--ouro);background:var(--hover2);box-shadow:inset 0 0 0 1px var(--ouro)}
 .areas-cad .area-card[aria-pressed=true] .ico-area{background:var(--ouro);color:var(--noite)}
 .areas-cad .area-txt{display:flex;flex-direction:column;min-width:0}
-.areas-cad .area-nome{font-size:.9rem;line-height:1.2}
-.areas-cad .area-n{font-size:.74rem;color:var(--cinza);line-height:1.25}
+.areas-cad .area-nome{font-size:var(--fs-3);line-height:1.2}
+.areas-cad .area-n{font-size:var(--fs-1);color:var(--cinza);line-height:1.25}
 .tipos-cad{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px;margin:6px 0 10px}
-.tipo-card{display:flex;flex-direction:column;gap:2px;padding:10px 12px;min-height:52px;border:1px solid var(--borda2);border-radius:8px;background:var(--campo);color:var(--tinta);font:inherit;text-align:left;cursor:pointer}
-.tipo-card b{font-size:.88rem}
-.tipo-card .s{font-size:.76rem;color:var(--cinza)}
+.tipo-card{display:flex;flex-direction:column;gap:2px;padding:10px 12px;min-height:52px;border:1px solid var(--borda2);border-radius:var(--raio-g);background:var(--campo);color:var(--tinta);font:inherit;text-align:left;cursor:pointer}
+.tipo-card b{font-size:var(--fs-3)}
+.tipo-card .s{font-size:var(--fs-1);color:var(--cinza)}
 .tipo-card:hover{border-color:var(--ouro);background:var(--hover)}
 .tipo-card[aria-pressed=true]{border-color:var(--ouro);background:var(--hover2);box-shadow:inset 0 0 0 1px var(--ouro)}
 
 /* campos */
 .grupo-campos{border:0;border-top:1px solid var(--borda);margin:14px 0 0;padding:12px 0 0;min-width:0}
-.grupo-campos legend{font-size:.72rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--ouro4);padding-right:8px}
+.grupo-campos legend{font-size:var(--fs-1);font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--ouro4);padding-right:8px}
 .campo .obrig{color:var(--urgente)}
-.tag-imp,.tag-saude{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:999px;font-size:.66rem;font-weight:800;letter-spacing:.02em;vertical-align:1px}
+.tag-imp,.tag-saude{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:var(--raio-pilula);font-size:var(--fs-1);font-weight:800;letter-spacing:.02em;vertical-align:1px}
 .tag-imp{background:var(--atencao-bg);color:var(--atencao)}
 .tag-saude{background:var(--fase-bg);color:var(--fase-tx)}
 .campo[hidden]{display:none}
 .extras{margin-top:10px}
 .extras-lista{display:flex;flex-direction:column;gap:8px;margin:8px 0}
 .extra{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) auto;gap:8px;align-items:center}
-.extra input{padding:10px 12px;border:1px solid var(--borda2);border-radius:4px;background:var(--campo);width:100%;min-width:0}
+.extra input{padding:10px 12px;border:1px solid var(--borda2);border-radius:var(--raio-p);background:var(--campo);width:100%;min-width:0}
 
 /* cliente parecido */
-.ja-existe,.faixa-existente{background:var(--atencao-bg);color:var(--tinta);border-radius:8px;padding:12px 14px;margin:0 0 12px}
+.ja-existe,.faixa-existente{background:var(--atencao-bg);color:var(--tinta);border-radius:var(--raio-g);padding:12px 14px;margin:0 0 12px}
 .ja-existe .t{font-weight:800}
 .ja-existe .acoes,.faixa-existente{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .ja-existe .acoes{margin-top:8px}
 .faixa-existente p{flex:1 1 260px}
 
 /* revisão */
-.rev-sec{border:1px solid var(--borda);border-radius:8px;padding:12px 14px;margin-bottom:10px;background:var(--campo)}
+.rev-sec{border:1px solid var(--borda);border-radius:var(--raio-g);padding:12px 14px;margin-bottom:10px;background:var(--campo)}
 .rev-sec>header{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
-.rev-sec h3{font-size:.95rem}
+.rev-sec h3{font-size:var(--fs-4)}
 .rev-area{display:flex;align-items:center;gap:10px}
 .prog-txt{margin-bottom:8px}
-.dl .grupo-dt{grid-column:1/-1;margin-top:8px;font-size:.7rem;letter-spacing:.08em;text-transform:uppercase;color:var(--ouro4)}
+.dl .grupo-dt{grid-column:1/-1;margin-top:8px;font-size:var(--fs-1);letter-spacing:.08em;text-transform:uppercase;color:var(--ouro4)}
 .dl .grupo-dt:first-child{margin-top:0}
-.docs-prev{margin-top:6px;font-size:.88rem}
+.docs-prev{margin-top:6px;font-size:var(--fs-3)}
 .docs-prev summary{cursor:pointer;font-weight:700;color:var(--tinta);min-height:32px;display:flex;align-items:center}
 .docs-prev ul{margin:6px 0 0 18px}
 
@@ -70,15 +70,15 @@ dialog.cadastro-area h2{margin-bottom:10px}
 .area-caso>header{display:flex;align-items:flex-start;gap:10px;margin-bottom:10px}
 .area-caso>header .t{font-weight:800;color:var(--tinta)}
 .area-caso .prog{display:flex;align-items:center;gap:10px;margin-top:6px;flex-wrap:wrap}
-.barra-prog{display:inline-block;width:140px;height:8px;border-radius:999px;background:var(--trilho);overflow:hidden}
-.barra-cheia{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--ouro3),var(--ouro));border-radius:999px}
-.prog-n{font-size:.8rem;color:var(--cinza);font-weight:700}
+.barra-prog{display:inline-block;width:140px;height:8px;border-radius:var(--raio-pilula);background:var(--trilho);overflow:hidden}
+.barra-cheia{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--ouro3),var(--ouro));border-radius:var(--raio-pilula)}
+.prog-n{font-size:var(--fs-2);color:var(--cinza);font-weight:700}
 .area-dl{margin:4px 0 10px}
-.area-caso .falta{font-size:.88rem;margin:6px 0;color:var(--tinta)}
+.area-caso .falta{font-size:var(--fs-3);margin:6px 0;color:var(--tinta)}
 .area-caso .falta.ok{color:var(--ok)}
-.area-caso .sugestao{background:var(--atencao-bg);border-radius:8px;padding:10px 12px;margin:8px 0;color:var(--tinta)}
+.area-caso .sugestao{background:var(--atencao-bg);border-radius:var(--raio-g);padding:10px 12px;margin:8px 0;color:var(--tinta)}
 .area-caso .sugestao .acoes{margin-top:8px}
-.area-caso .anteriores{margin:6px 0;font-size:.88rem}
+.area-caso .anteriores{margin:6px 0;font-size:var(--fs-3)}
 .area-caso .anteriores summary{cursor:pointer;font-weight:700;min-height:32px;display:flex;align-items:center}
 .area-caso>.acoes{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 
@@ -92,8 +92,8 @@ dialog.cadastro-area h2{margin-bottom:10px}
   .passos-cad .passo-sem,.passos-cad .link-passo{justify-content:center;padding:8px 6px;min-height:44px}
   /* no celular, Modelos vira faixa rolável; no cadastro a área escolhida tem de ficar à vista: grade de 2 colunas */
   dialog.cadastro-area .areas-cad{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));overflow:visible;gap:6px;padding:0}
-  dialog.cadastro-area .areas-cad .area-card{border-radius:12px;padding:6px 8px 6px 6px}
-  dialog.cadastro-area .areas-cad .area-txt b{white-space:normal;font-size:.84rem;line-height:1.2}
+  dialog.cadastro-area .areas-cad .area-card{border-radius:var(--raio-g);padding:6px 8px 6px 6px}
+  dialog.cadastro-area .areas-cad .area-txt b{white-space:normal;font-size:var(--fs-2);line-height:1.2}
   .tipos-cad{grid-template-columns:1fr}
   dialog.cadastro-area .campos{grid-template-columns:1fr}
   .extra{grid-template-columns:1fr;gap:6px;border-bottom:1px solid var(--borda3);padding-bottom:8px}
