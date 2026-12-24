@@ -37,3 +37,10 @@ zapsign.svg: sigla "ZAP" (sem símbolo livre de licença no Simple Icons; ícone
 advsign.svg: sigla "ADV" (sem símbolo livre de licença no Simple Icons; ícone neutro do app).
 contaazul.svg: sigla "CA" (sem símbolo livre de licença no Simple Icons; ícone neutro do app).
 tramitacao.svg: sigla "TI" (sem símbolo livre de licença no Simple Icons; ícone neutro do app).
+
+Cores de fundo do quadrado do símbolo (v28, 24/12/2026; css/conexoes.css, bloco "v28"). O símbolo vai em branco por cima.
+- WhatsApp: #1FAF54 (verde da marca, um tom mais escuro que o #25D366 para o branco ter contraste).
+- Instagram: gradiente #F58529, #DD2A7B, #8134AF, #515BD4 (o da marca).
+- Google Agenda: #1A73E8. Google Drive: gradiente #1E8E3E, #1A73E8, #E8A200 (as cores do Google). Google Planilhas: #188038. Gmail: #D93025.
+- gov.br e Meu INSS: #1351B4 (azul do padrão gov.br). Asaas: #0030B9. ZapSign: #0E9F8E (verde-água). Pix: #2A9D8F. Mercado Pago: #009EE3. n8n e webhooks: #EA4B71.
+- Tribunais (DJEN, DataJud, PJe/MNI), consultas grátis e o resto: o azul do app (--azul; --azul-tema no escuro).

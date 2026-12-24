@@ -57,3 +57,31 @@ dialog.cx-janela.larga{width:min(680px,100% - 24px)}
 .cx-agenda .lista .seg{flex-wrap:wrap}
 .cx-jan-cab .bt-fechar{min-width:44px;min-height:44px;flex:0 0 44px;border:0;background:none;border-radius:var(--raio);font-size:var(--fs-6);line-height:1;color:var(--tinta2);cursor:pointer}
 .cx-jan-cab .bt-fechar:hover{background:var(--hover)}
+
+/* v28 (24/12/2026, pedido do sócio: "coloque o fundo com base na cor do aplicativo"): o quadrado do símbolo na cor da marca, com o
+   símbolo em branco por cima; no hover, sobe 2 px e brilha na cor. O cartão em volta continua no tema do app (claro e escuro).
+   Cores de marca anotadas em img/conexoes/ORIGEM.txt. Sem marca própria (tribunais, consultas, assinatura): o azul do app. */
+.cx-logo[data-marca]{--marca:var(--azul);background:var(--marca);border-color:transparent;transition:transform var(--dur-2,.18s) var(--curva,ease),box-shadow var(--dur-2,.18s) var(--curva,ease)}
+/* símbolo de traço vira branco; símbolo com fundo próprio no desenho (gov.br, INSS, tribunais, consultas, Asaas, ZapSign...) fica com
+   as cores dele numa ficha branca, senão viraria um quadrado branco */
+.cx-logo[data-marca] .cx-simbolo{background:#fff;border-radius:var(--raio-p);padding:3px;box-sizing:border-box}
+.cx-logo:is([data-marca=whatsapp],[data-marca=instagram],[data-marca=googledrive],[data-marca=googlesheets],[data-marca=gmail],[data-marca=googlecalendar],[data-marca=pix],[data-marca=mercadopago],[data-marca=n8n]) .cx-simbolo{filter:brightness(0) invert(1);background:none;padding:0}
+.cx-logo[data-marca=whatsapp]{--marca:#1FAF54}
+.cx-logo[data-marca=instagram]{--marca:#D62976;background:linear-gradient(45deg,#F58529,#DD2A7B 45%,#8134AF 75%,#515BD4)}
+.cx-logo[data-marca=googlecalendar],.cx-logo[data-marca=agenda]{--marca:#1A73E8}
+.cx-logo[data-marca=googledrive]{--marca:#1A73E8;background:linear-gradient(135deg,#1E8E3E,#1A73E8 55%,#E8A200)}
+.cx-logo[data-marca=googlesheets],.cx-logo[data-marca=planilha]{--marca:#188038}
+.cx-logo[data-marca=gmail]{--marca:#D93025}
+.cx-logo[data-marca=govbr],.cx-logo[data-marca=inss]{--marca:#1351B4}
+.cx-logo[data-marca=asaas]{--marca:#0030B9}
+.cx-logo[data-marca=zapsign]{--marca:#0E9F8E}
+.cx-logo[data-marca=pix]{--marca:#2A9D8F}
+.cx-logo[data-marca=mercadopago]{--marca:#009EE3}
+.cx-logo[data-marca=n8n],.cx-logo[data-marca=webhooks]{--marca:#EA4B71}
+html[data-tema=escuro] .cx-logo[data-marca]:not([data-marca=whatsapp]):not([data-marca=instagram]):not([data-marca^=google]):not([data-marca=gmail]):not([data-marca=govbr]):not([data-marca=inss]):not([data-marca=asaas]):not([data-marca=zapsign]):not([data-marca=pix]):not([data-marca=mercadopago]):not([data-marca=n8n]):not([data-marca=webhooks]){--marca:var(--azul-tema)}
+@media (hover:hover) and (prefers-reduced-motion:no-preference){
+  .cx-card-bt:hover .cx-logo[data-marca]{transform:translateY(-2px);box-shadow:0 6px 18px color-mix(in srgb,var(--marca) 45%,transparent)}
+}
+.cx-card-bt:focus-visible .cx-logo[data-marca]{box-shadow:0 0 0 3px color-mix(in srgb,var(--marca) 35%,transparent)}
+.cx-logo.cx-logo-pq{width:44px;height:44px;flex:none;border-radius:var(--raio-p)}
+.cx-jan-cartao .cx-logo-pq .cx-simbolo{width:28px;height:28px;background:none;padding:0}

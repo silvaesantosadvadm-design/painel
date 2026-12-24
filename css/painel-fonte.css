@@ -22,4 +22,8 @@
 @import "conexoes.css"; /* v27 (24/12): Configuração > Conexões (grade de cartões com o símbolo de cada serviço) */
 @import "v27-app.css"; /* v27 (24/12): topo da ficha e do caso, Agenda em Lista, Semana e Mês, fila das Publicações */
 @import "meu-painel.css"; /* v27 (24/12): aba Meu painel */
+@import "v28-app.css"; /* v28 (24/12): Perfil, foto no menu e nas notas, Clientes com as duas partes do mesmo tamanho */
+@import "push.css"; /* v28 (24/12): notificações no celular e no computador (Perfil) */
+@import "automacoes.css"; /* v28 (24/12): Configuração > Automações */
 @import "v27-fluidez.css"; /* v27 (integração 24/12): blocos, hover, janelas e movimento com os tokens da v27 (fica por último) */
+@import "v271.css"; /* v27.1 (24/12/2026): azul mais claro, lateral, controles sem seleção, topo do caso, balões */

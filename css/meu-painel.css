@@ -15,6 +15,7 @@
   background:var(--cartao-fundo,var(--branco));border:1px solid var(--borda);border-radius:var(--bloco-raio);box-shadow:var(--bloco-sombra);
   transition:border-color var(--dur-1) var(--curva)}
 .mp-bloco[data-tam=M]{grid-column:span 2}
+.mp-bloco[data-tam=G]{grid-column:span 4} /* v28: G ocupa a linha inteira */
 .mp-bloco::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:var(--bloco-sombra-hover);opacity:0;pointer-events:none;transition:opacity var(--dur-2) var(--curva)}
 .mp-bloco:hover{border-color:var(--borda2)}
 .mp-bloco:focus-within::after{opacity:1}
@@ -70,11 +71,64 @@
 /* telas médias: 2 colunas; celular: 1 coluna, alvos de 44 px */
 @media (max-width:1100px){
   .mp-grade{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .mp-bloco[data-tam=G]{grid-column:span 2}
 }
 @media (max-width:760px){
   .mp-grade{grid-template-columns:minmax(0,1fr);gap:var(--esp-3)}
-  .mp-bloco,.mp-bloco[data-tam=M]{grid-column:auto;padding:var(--bloco-pad-cel)}
+  .mp-bloco,.mp-bloco[data-tam=M],.mp-bloco[data-tam=G]{grid-column:auto;padding:var(--bloco-pad-cel)}
   .mp-filtros .mp-atualizado{margin-left:0;width:100%}
   .mp-periodo,.mp-alca{min-height:var(--alvo-toque)}
   .mp-ferr .bt{min-height:var(--alvo-toque)}
 }
+
+/* ---------- v28 (24/12/2026): fase 2 (tamanho G, vistas, filtros por bloco, catálogo, modelos, atualização sem piscar) ---------- */
+.mp-tit{display:flex;flex-direction:column;gap:2px;min-width:0}
+.mp-filtro-bloco{font-size:var(--fs-1);color:var(--cinza);font-weight:600}
+.mp-total{margin:0;font-size:var(--fs-2);color:var(--cinza)}
+.mp-total b{font-size:var(--fs-5);color:var(--tinta);font-variant-numeric:tabular-nums}
+.mp-bar-rot{display:inline-flex;align-items:center;gap:var(--esp-1);min-width:0}
+.mp-bar-rot>span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mp-barras .barra.mp-hoje{background:var(--serie-1)}
+.mp-li-passou{opacity:.6}
+.mp-prog{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:var(--esp-2);position:relative;z-index:1}
+.mp-prog li{display:grid;grid-template-columns:5.5rem minmax(0,1fr) auto;align-items:center;gap:var(--esp-2);font-size:var(--fs-2)}
+.mp-prog .trilho{height:8px;border-radius:var(--raio-pilula);background:var(--borda3);overflow:hidden}
+.mp-prog .barra{display:block;height:100%;background:var(--serie-2);border-radius:inherit}
+.mp-prog .q{font-variant-numeric:tabular-nums;color:var(--tinta2)}
+.mp-tab-caixa{position:relative;z-index:1;margin:0}
+.mp-tab td,.mp-tab th{padding:var(--esp-1) var(--esp-2)}
+.mp-tab td.mp-urgente{color:var(--urgente);font-weight:700}
+.mp-esq-dentro{min-height:72px}
+/* o bloco que mudou pelo tempo real: a borda acende e apaga (sem mexer no tamanho nem piscar o conteúdo) */
+.mp-bloco.mp-mudou{animation:mp-acende 1.2s var(--curva) 1}
+@keyframes mp-acende{0%{border-color:var(--foco)}100%{border-color:var(--borda)}}
+/* personalizar */
+.mp-ferr{max-width:100%}
+.mp-tams{display:inline-flex}
+.mp-tams button{min-width:32px;min-height:var(--bt-h-pq);padding:0 var(--esp-2);font-weight:700}
+.mp-guardado{margin:0 0 var(--esp-3)}
+.mp-guardado.mp-aviso-banco{color:var(--atencao)}
+.mp-vazio{grid-column:1/-1}
+.mp-modelos h3,.mp-cat-grupo h3{font-family:var(--corpo);font-size:var(--fs-2);font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--cinza);margin:var(--esp-4) 0 var(--esp-2)}
+.mp-modelos-lista{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:var(--esp-2)}
+.mp-modelo{all:unset;box-sizing:border-box;display:flex;flex-direction:column;gap:var(--esp-1);width:100%;height:100%;padding:var(--esp-3);border:1px solid var(--borda);border-radius:var(--bloco-raio);background:var(--campo);cursor:pointer;transition:border-color var(--dur-1) var(--curva)}
+.mp-modelo:hover{border-color:var(--foco)}
+.mp-modelo:focus-visible{outline:2px solid var(--foco);outline-offset:2px}
+.mp-modelo b{color:var(--tinta)}
+.mp-modelos-acoes{display:flex;flex-wrap:wrap;gap:var(--esp-2);margin-top:var(--esp-3)}
+.mp-cat-busca{margin-top:var(--esp-4)}
+.mp-busca{width:100%;min-height:var(--bt-h);padding:0 var(--esp-3);border:1px solid var(--borda2);border-radius:var(--raio);background:var(--campo);color:var(--tinta)}
+.mp-cat-grupos{columns:2 340px;column-gap:var(--esp-5)}
+.mp-cat-grupo{break-inside:avoid}
+.mp-no-painel{margin-left:var(--esp-2)}
+@media (max-width:760px){
+  .mp-tams button,.mp-busca,.mp-modelo{min-height:var(--alvo-toque)}
+  .mp-cat-grupos{columns:1}
+}
+@media (prefers-reduced-motion:reduce){ .mp-bloco.mp-mudou{animation:none} }
+/* v28: no modo personalizar, título em cima e ferramentas embaixo (no P o título não espreme); barras com a coluna do número no tamanho do texto */
+.mp-editando .mp-cab{flex-direction:column;align-items:stretch}
+.mp-editando .mp-ferr{justify-content:flex-start}
+.mp-barras a{grid-template-columns:minmax(0,9rem) minmax(0,1fr) auto}
+.mp-barras .q{white-space:nowrap;font-variant-numeric:tabular-nums}
+.mp-bloco[data-tam=G] .mp-barras a{grid-template-columns:minmax(0,14rem) minmax(0,1fr) auto}

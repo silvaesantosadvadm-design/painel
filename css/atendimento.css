@@ -320,3 +320,242 @@ html[data-tema=escuro] .zap-fio .nota-fio.resumo .nota-fio-caixa{box-shadow:inse
 /* v27, acabamento depois da passada e2e: o topo cabe inteiro em 1280 com o painel aberto; no celular a fase aparece inteira */
 @media (min-width:981px) and (max-width:1599px){.conv-cab .conv-cab-nome{min-width:90px}.conv-cab .conv-etapa .etapa-sel{min-width:110px;max-width:140px}.conv-cab{gap:6px}.conv-cab .bt-ligar{padding-inline:10px}}
 @media (max-width:980px){html.atend-conv-cel .conv-etapa .etapa-sel{max-width:calc(100vw - 110px)}}
+
+/* ===================== v28 (24/12/2026): conversa no jeito do MindChat, colunas que mudam de largura e aba Contatos =====================
+   Pedido do sócio: "layout mais parecido com esse (MindChat), com todas as nossas funcionalidades". Topo numa barra (avatar, nome, telefone,
+   Transferir azul, Finalizar cinza, etapa em pílula, 4 ícones e o "..."), papel de parede discreto, balões verde-claro (nossos) e brancos,
+   nota em cartão amarelo, player de áudio, caixa de escrever numa linha, painel "Dados do cliente" com abas em bloco. Cores próprias aqui
+   (--mc-*); a paleta do app continua em tokens-v27.css. */
+:root{--mc-azul:#2F6FE4;--mc-azul-tx:#fff;--mc-roxo:#6A4BC9;--mc-roxo-bg:#EEE9FB;--bolha-minha:#D9FDD3;--bolha-dele:#fff;--bolha-sombra:0 1px .5px rgba(11,20,26,.13);
+  --fio-fundo:#EFE9DE;--fio-veu:color-mix(in srgb,var(--fio-fundo) 92%,transparent);--ic-ligar:#2F6FE4;--ic-docs:#5B6478;--ic-resumo:#7A4FD6;--ic-busca:#5B6478;--ic-det:#85653F}
+html[data-tema=escuro]{--mc-azul:#4C8DFF;--mc-roxo:#B9A4FF;--mc-roxo-bg:#2A2347;--bolha-minha:#1F4D3A;--bolha-dele:#1C2638;--bolha-sombra:0 1px .5px rgba(0,0,0,.4);
+  --fio-fundo:#0F1625;--fio-veu:color-mix(in srgb,var(--fio-fundo) 95%,transparent);--ic-ligar:#7FB0FF;--ic-docs:#AEB6C6;--ic-resumo:#C2A8FF;--ic-busca:#AEB6C6;--ic-det:#C9A265}
+
+/* ----- papel de parede do fio: desenhos jurídicos de linha (img/fundo-conversa.svg, 1 KB) + a logo ao centro, os dois sob um véu da cor
+   do fundo (8% visíveis no claro, 7% no escuro). Balões, notas, áudio e fotos têm fundo próprio: a leitura não muda. */
+.atend-conversa .atend-fio.zap-fio,.atend-conversa.vazia{background-color:var(--fio-fundo);
+  background-image:linear-gradient(var(--fio-veu),var(--fio-veu)),url(../img/logo-simbolo-180.webp),url(../img/fundo-conversa.svg);
+  background-repeat:no-repeat,no-repeat,repeat;background-position:0 0,center,0 0;background-size:100% 100%,auto min(34%,220px),280px 280px}
+@media (prefers-contrast:more),print{.atend-conversa .atend-fio.zap-fio,.atend-conversa.vazia{background-image:none}}
+
+/* ----- balões ----- */
+.atend-fio .bolha{background:var(--bolha-dele);border:0;border-radius:10px;box-shadow:var(--bolha-sombra);padding:7px 10px 5px}
+.atend-fio .bolha.minha{background:var(--bolha-minha)}
+.atend-fio .bolha.fila{border:1px dashed var(--ouro)}
+.atend-fio .bolha.erro{box-shadow:0 0 0 1.5px var(--urgente)}
+.atend-fio .bolha .hora{font-size:11px;margin-top:1px}
+.atend-fio .zap-fio .dia span,.atend-fio .dia span{background:var(--bolha-dele);border:0;box-shadow:var(--bolha-sombra)}
+.atend-fio .bolha .transcricao{background:color-mix(in srgb,var(--fio-fundo) 55%,transparent)}
+
+/* ----- nota interna: cartão amarelo claro com borda dourada; "Nota" e uma linha; autor à esquerda, data e hora à direita ----- */
+.zap-fio .nota-fio .nota-fio-caixa{border-radius:10px;border:1px solid var(--nota-fio-borda);box-shadow:var(--bolha-sombra);padding:9px 13px 8px}
+.nota-fio-cab{border-bottom:0;padding-bottom:0;margin-bottom:6px;flex-wrap:nowrap}
+.nota-fio-cab b{font-weight:800}
+.nota-fio-so{font-size:var(--fs-1);font-weight:600;opacity:.85;white-space:nowrap}
+.nota-fio-linha{flex:1 1 auto;height:1px;min-width:16px;background:var(--nota-fio-borda);opacity:.55}
+.nota-fio-cab .nota-fio-fixa{margin-left:0;order:9}
+.nota-fio-pe .ico{width:13px;height:13px;flex:none;vertical-align:-2px;margin-right:4px}
+.nota-fio-autor,.nota-fio-pe time{display:inline-flex;align-items:center}
+.nota-fio-autor{font-weight:600}
+
+/* ----- áudio: play redondo azul, onda, tempo e velocidade ----- */
+.bolha .aud{display:flex;align-items:center;gap:9px;min-width:min(250px,62vw);padding:3px 0 2px}
+.aud-play{flex:none;width:38px;height:38px;border-radius:50%;border:0;background:var(--mc-azul);color:var(--mc-azul-tx);display:grid;place-items:center;cursor:pointer}
+.aud-play .ico{width:16px;height:16px;fill:currentColor;stroke:none}
+.aud-play.carregando{opacity:.6;cursor:progress}
+.aud-play:focus-visible,.aud-vel:focus-visible{outline:2px solid var(--foco);outline-offset:2px}
+.aud-onda{flex:1;display:flex;align-items:center;gap:2px;height:26px;min-width:0;overflow:hidden}
+.aud-onda i{display:block;flex:1 1 0;max-width:4px;min-width:2px;border-radius:2px;background:var(--cinza);opacity:.4}
+.aud-onda i.a1{height:5px}.aud-onda i.a2{height:8px}.aud-onda i.a3{height:10px}.aud-onda i.a4{height:12px}.aud-onda i.a5{height:14px}.aud-onda i.a6{height:17px}.aud-onda i.a7{height:19px}.aud-onda i.a8{height:22px}
+.aud-onda i.ouvido{background:var(--mc-azul);opacity:1}
+.aud-tempo{flex:none;font-size:var(--fs-1);color:var(--cinza);font-variant-numeric:tabular-nums;min-width:34px}
+.aud-vel{flex:none;border:0;border-radius:var(--raio-pilula);background:color-mix(in srgb,var(--cinza) 14%,transparent);color:var(--tinta2);font:inherit;font-size:var(--fs-1);font-weight:800;min-width:38px;min-height:28px;padding:0 8px;cursor:pointer}
+.bolha .aud audio{display:none}
+
+/* ----- busca nesta conversa ----- */
+.fio-busca{display:flex;align-items:center;gap:6px;padding:6px 12px;border-bottom:1px solid var(--borda3);background:var(--branco)}
+.fio-busca[hidden]{display:none}
+.fio-busca>.ico{width:17px;height:17px;color:var(--cinza);flex:none}
+.fio-busca-in{flex:1;min-width:0;min-height:34px}
+.fio-busca-n{font-size:var(--fs-1);color:var(--cinza);white-space:nowrap}
+.fio-busca .bt.so-ico{width:34px;min-width:34px;height:34px;min-height:34px;padding:0;display:grid;place-items:center}
+.zap-fio li.bolha.achada,.zap-fio li.nota-fio.achada .nota-fio-caixa{box-shadow:0 0 0 2px color-mix(in srgb,var(--mc-azul) 45%,transparent)}
+.zap-fio li.bolha.achada-atual,.zap-fio li.nota-fio.achada-atual .nota-fio-caixa{box-shadow:0 0 0 3px var(--mc-azul)}
+
+/* ----- topo da conversa (PC): uma barra só ----- */
+.atend-conversa{container-type:inline-size;container-name:conversa}
+@media (min-width:981px){
+  .conv-cab{gap:8px;padding:8px 14px;min-height:64px;background:var(--branco)}
+  .conv-cab .conv-av{width:44px;height:44px;font-size:var(--fs-3)}
+  .conv-cab h2{font-size:var(--fs-4);font-weight:800}
+  .conv-cab .conv-cab-acoes{display:flex;align-items:center;gap:6px;flex-wrap:nowrap}
+  .conv-cab .bt-transferir,.conv-cab .bt-finalizar{min-height:32px;height:32px;padding:0 13px;border-radius:var(--raio-pilula);font-size:var(--fs-2);font-weight:700;gap:6px;min-width:0}
+  .conv-cab .bt-transferir{background:var(--mc-azul);color:var(--mc-azul-tx);border:0}
+  .conv-cab .bt-transferir:hover{filter:brightness(1.06)}
+  .conv-cab .bt-finalizar{background:color-mix(in srgb,var(--cinza) 16%,transparent);color:var(--tinta);border:0}
+  .conv-cab .bt-finalizar.reabrir{background:var(--ok-bg);color:var(--ok)}
+  .conv-cab .bt-transferir .rot,.conv-cab .bt-finalizar .rot{display:inline}
+  .conv-cab .bt-transferir .ico,.conv-cab .bt-finalizar .ico{width:15px;height:15px}
+  .atend-conversa .conv-cab .conv-etapa .etapa-sel{min-height:32px;height:32px;border-radius:var(--raio-pilula);border:0;background-color:var(--mc-roxo-bg);color:var(--mc-roxo);font-weight:700;font-size:var(--fs-2);padding:0 28px 0 12px;max-width:180px;min-width:110px;text-overflow:ellipsis}
+  .conv-cab .conv-cab-nome h2,.conv-cab .conv-cab-sub{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .conv-cab .conv-etapa-rot{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .conv-icones{display:flex;align-items:center;gap:0;margin-left:2px}
+  .conv-cab .bt.ic{width:36px;min-width:36px;height:36px;min-height:36px;padding:0;border:0;border-radius:50%;background:transparent;display:grid;place-items:center}
+  .conv-cab .bt.ic .ico{width:19px;height:19px}
+  .conv-cab .bt.ic:hover{background:var(--hover)}
+  .conv-cab .bt.ic .rot{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .conv-cab .ic-ligar{color:var(--ic-ligar)}.conv-cab .ic-docs{color:var(--ic-docs)}.conv-cab .ic-resumo{color:var(--ic-resumo)}.conv-cab .ic-busca{color:var(--ic-busca)}.conv-cab .bt-detalhes{color:var(--ic-det)}
+  .conv-cab .bt-detalhes[aria-pressed=true],.conv-cab .bt-busca-fio[aria-expanded=true]{background:color-mix(in srgb,var(--ic-det) 16%,transparent)}
+  .conv-cab .bt-conv-mais{width:36px;min-width:36px;height:36px;min-height:36px;border-radius:50%;border:0;background:transparent}
+  .conv-cab .bt-conv-mais:hover{background:var(--hover)}
+}
+/* coluna da conversa estreita (painel aberto em tela pequena, ou lista larga): Transferir e Finalizar só com ícone; o nome fica no leitor de tela */
+@container conversa (max-width:840px){.conv-cab .conv-av{display:none}.conv-cab .conv-cab-nome{min-width:110px}.atend-conversa .conv-cab .conv-etapa .etapa-sel{max-width:150px}}
+@container conversa (max-width:700px){
+  .conv-cab .bt-transferir .rot,.conv-cab .bt-finalizar .rot{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .conv-cab .bt-transferir,.conv-cab .bt-finalizar{width:34px;padding:0;justify-content:center}
+  .atend-conversa .conv-cab .conv-etapa .etapa-sel{max-width:150px}
+}
+@container conversa (max-width:600px){.atend-conversa .conv-cab .conv-etapa .etapa-sel{max-width:120px;min-width:90px}}
+/* com o painel do cliente aberto na coluna, o botão que abre o painel sai do topo (o painel tem o X; Alt+I e Esc continuam) */
+@media (min-width:1280px){.atend.com-conversa.com-detalhes .conv-cab .bt-detalhes{display:none}}
+@media (min-width:1180px){html.atend-cheia .atend.com-conversa.com-detalhes .conv-cab .bt-detalhes{display:none}}
+/* menu "..." agrupado por assunto */
+.conv-mais-menu .menu-grupo{margin:6px 10px 2px;font-size:var(--fs-1);font-weight:800;color:var(--cinza);text-transform:uppercase;letter-spacing:.05em}
+.conv-mais-menu .menu-grupo:first-child{margin-top:2px}
+
+/* ----- caixa de escrever (PC): uma linha, ícones dentro à direita, Enviar azul ----- */
+@media (min-width:981px){
+  .atend-compor{padding:10px 14px 8px;background:var(--branco);border-top:1px solid var(--borda3)}
+  .atend-compor .compor-linha{flex-wrap:nowrap;align-items:flex-end;gap:2px;border:1.5px solid var(--borda2);border-radius:12px;background:var(--campo);padding:3px 5px 3px 12px}
+  .atend-compor .compor-linha:focus-within{border-color:var(--zap);box-shadow:0 0 0 3px color-mix(in srgb,var(--zap) 16%,transparent)}
+  .atend-compor .compor-linha>textarea{flex:1 1 auto;border:0;background:transparent;box-shadow:none;outline:0;min-height:40px;padding:9px 0;resize:none}
+  .atend-compor .compor-linha>textarea:focus,.atend-compor .compor-linha>textarea:focus-visible{outline:0;box-shadow:none}
+  .atend-compor .compor-linha>.compor-barra{flex:0 0 auto;flex-wrap:nowrap;gap:0;align-self:flex-end;padding-bottom:2px}
+  .atend-compor .compor-barra>.cresce{display:none}
+  .atend-compor .compor-barra .bt{border:0;background:transparent;color:var(--cinza);width:36px;min-width:36px;height:36px;min-height:36px;padding:0;border-radius:50%;display:grid;place-items:center}
+  .atend-compor .compor-barra .bt:hover{background:var(--hover);color:var(--tinta)}
+  .atend-compor .compor-barra .bt .rot{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .atend-compor .compor-barra .bt .ico{width:19px;height:19px}
+  .atend-compor .compor-barra .bt-enviar{background:var(--mc-azul);color:var(--mc-azul-tx);border-radius:10px;width:40px;min-width:40px;margin-left:4px}
+  .atend-compor .compor-barra .bt-enviar:hover{background:var(--mc-azul);color:var(--mc-azul-tx);filter:brightness(1.07)}
+  .atend-compor .compor-barra .bt-modo-nota[aria-pressed=true]{background:var(--nota-fio-bg);color:var(--nota-fio-tit)}
+  .atend-compor .compor-barra .assinar{font-size:var(--fs-1);color:var(--cinza);margin:0 6px;white-space:nowrap;align-self:center;min-height:0}
+  .atend-compor .compor-rodape{margin:4px 2px 0;font-size:11px}
+  .atend-compor.modo-nota{box-shadow:none}
+  .atend-compor.modo-nota .compor-linha{background:var(--nota-fio-bg);border-color:var(--nota-fio-borda)}
+  .atend-compor.modo-nota .compor-barra .bt-enviar{background:var(--ouro);color:var(--noite)}
+}
+/* celular: as mesmas cores (o desenho em duas linhas da v27 continua) */
+@media (max-width:980px){
+  .atend-compor .compor-barra .bt-enviar{background:var(--mc-azul);color:var(--mc-azul-tx);border-color:transparent}
+  .atend-compor.modo-nota .compor-barra .bt-enviar{background:var(--ouro);color:var(--noite)}
+  .conv-cab .bt-transferir{background:var(--mc-azul);color:var(--mc-azul-tx);border:0}
+  .conv-cab .ic-ligar{color:var(--ic-ligar)}
+  .atend-conversa .conv-cab .conv-etapa .etapa-sel{border-radius:var(--raio-pilula);border:0;background-color:var(--mc-roxo-bg);color:var(--mc-roxo);font-weight:800;font-size:var(--fs-1)}
+}
+
+/* ----- painel "Dados do cliente" ----- */
+.atend-det-cab{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 14px 8px;position:sticky;top:0;z-index:3;background:var(--branco)}
+.atend-det-cab h2{margin:0;font-size:var(--fs-4);font-weight:800;font-family:var(--corpo)}
+.atend-det-cab .bt-fechar-det{width:34px;min-width:34px;height:34px;min-height:34px;padding:0;border:0;border-radius:50%;display:grid;place-items:center;background:transparent}
+.atend-det-cab .bt-fechar-det:hover{background:var(--hover)}
+.atend-det-perfil{display:flex;flex-direction:column;align-items:center;text-align:center;padding:4px 14px 10px}
+.atend-det-perfil .det-av,.det-perfil .det-av{width:84px;height:84px;font-size:26px;margin-bottom:8px}
+.det-perfil-nome{margin:0;font-weight:800;font-size:var(--fs-4);overflow-wrap:anywhere}
+.atend-det-perfil .s{margin:2px 0 0}
+.atend-det .det-perfil{display:none}
+.det-perfil{display:flex;flex-direction:column;align-items:center;text-align:center}
+/* abas em bloco segmentado, ícone em cima */
+.atend-det .det-abas-barra,dialog.atend-det-janela .det-abas-barra{flex-wrap:nowrap;gap:2px;padding:4px;margin:2px 12px 8px;border:1px solid var(--borda3);border-radius:12px;background:var(--campo);overflow:visible;top:50px}
+dialog.atend-det-janela .det-abas-barra{margin:0 0 8px;top:0}
+.atend-det .det-aba,dialog.atend-det-janela .det-aba{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:50px;padding:5px 2px;border:0;border-radius:9px;font-size:11px;font-weight:700;color:var(--cinza)}
+.det-aba .ico{width:17px;height:17px}
+.det-aba-rot{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.atend-det .det-aba[aria-selected=true],dialog.atend-det-janela .det-aba[aria-selected=true]{background:var(--branco);color:var(--mc-azul);box-shadow:0 1px 3px rgba(11,20,26,.14)}
+html[data-tema=escuro] .atend-det .det-aba[aria-selected=true],html[data-tema=escuro] dialog.atend-det-janela .det-aba[aria-selected=true]{background:var(--hover)}
+/* seções: ícone + título, conteúdo numa caixa de borda arredondada */
+.atend-det .det-bloco,dialog.atend-det-janela .det-bloco{border:0;padding:8px 12px}
+.det-bloco-cab h4{display:flex;align-items:center;gap:7px;text-transform:none;letter-spacing:0;font-size:var(--fs-3);font-weight:700;color:var(--tinta)}
+.det-bloco-cab h4 .ico{width:16px;height:16px;color:var(--cinza);flex:none}
+.det-bloco-caixa{margin-top:6px;padding:10px 12px;border:1px solid var(--borda2);border-radius:10px;background:var(--campo)}
+.det-bloco-caixa>:first-child{margin-top:0}.det-bloco-caixa>:last-child{margin-bottom:0}
+.det-funil-nome{margin:0 0 4px;font-size:var(--fs-1)}
+.det-etapa{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:var(--raio-pilula);background:color-mix(in srgb,var(--etapa-cor,var(--mc-roxo)) 14%,transparent);color:var(--etapa-cor,var(--mc-roxo));font-weight:800;font-size:var(--fs-1);text-transform:uppercase}
+.det-etapa i{width:7px;height:7px;border-radius:50%;background:currentColor}
+.hon-resumo{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:8px 0}
+.hon-resumo dd{margin:0;font-weight:800}.hon-vencido{color:var(--urgente)}
+.hon-lista{list-style:none;margin:8px 0;padding:0;display:grid;gap:6px}
+.hon-lista li{display:grid;grid-template-columns:1fr auto;gap:0 10px;padding:8px 10px;border:1px solid var(--borda3);border-radius:var(--raio)}
+.hon-lista li .s{grid-column:1}.hon-lista li b{grid-row:1/3;grid-column:2;align-self:center}
+
+/* ----- colunas: divisórias, lista recolhida (js/atend-colunas.js) ----- */
+@media (min-width:981px){
+  .atend{position:relative}
+  .atend-alca{position:absolute;top:0;bottom:0;width:10px;z-index:5;cursor:col-resize;touch-action:none}
+  .atend-alca::after{content:"";position:absolute;top:0;bottom:0;left:4px;width:2px;background:transparent;transition:background-color var(--dur-1,.12s)}
+  .atend-alca:hover::after,.atend-alca.ativa::after{background:color-mix(in srgb,var(--mc-azul) 55%,transparent)}
+  .atend-alca:focus-visible{outline:0}.atend-alca:focus-visible::after{background:var(--foco);width:3px}
+  html.atend-arrastando,html.atend-arrastando *{cursor:col-resize!important;user-select:none!important}
+  .atend-trilho{display:none}
+  .atend.lista-recolhida .atend-lista>:not(.atend-trilho){display:none!important}
+  .atend.lista-recolhida .atend-lista{overflow:hidden}
+  .atend.lista-recolhida .atend-trilho{display:flex;flex-direction:column;align-items:center;padding:12px 0;gap:8px}
+  .bt-abrir-lista{position:relative;width:36px;min-width:36px;height:36px;min-height:36px;padding:0;display:grid;place-items:center;border-radius:50%}
+  .trilho-n:not(:empty){position:absolute;top:-5px;right:-7px;min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:var(--zap);color:#fff;font-size:11px;font-weight:800;line-height:18px;text-align:center}
+}
+@media (max-width:980px){.atend-alca,.atend-trilho,.bt-recolher-lista{display:none!important}}
+
+/* ----- abas Conversas | Contatos e a lista de contatos ----- */
+.atend-abas-lista{display:flex;gap:2px;margin:6px 10px 0;padding:3px;border:1px solid var(--borda3);border-radius:10px;background:var(--campo)}
+.atend-aba-lista{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;min-height:36px;border:0;border-radius:8px;background:transparent;color:var(--cinza);font:inherit;font-size:var(--fs-2);font-weight:700;cursor:pointer}
+.atend-aba-lista .ico{width:16px;height:16px}
+.atend-aba-lista[aria-selected=true]{background:var(--branco);color:var(--tinta);box-shadow:0 1px 3px rgba(11,20,26,.14)}
+html[data-tema=escuro] .atend-aba-lista[aria-selected=true]{background:var(--hover)}
+.atend-aba-lista:focus-visible{outline:2px solid var(--foco);outline-offset:-2px}
+.atend-lista>[hidden]{display:none!important}
+.atend-contatos{display:flex;flex-direction:column;min-height:0;flex:1}
+.ct-topo-l1{display:flex;gap:6px;align-items:center}
+.ct-topo-l1 .atend-busca-contatos{flex:1;min-width:0;width:100%;min-height:42px;padding:9px 12px;border:1px solid var(--borda2);border-radius:var(--raio-g);background:var(--campo);color:var(--tinta)}
+.ct-topo-l1 .bt-novo-contato{flex:none;width:42px;min-width:42px;height:42px;min-height:42px;padding:0;display:grid;place-items:center;border-radius:var(--raio-g)}
+.ct-topo-l1 .bt-novo-contato .ico{width:20px;height:20px}
+.atend-lista{container-type:inline-size}
+.ct-lista{list-style:none;margin:0;padding:0;overflow-y:auto;flex:1;min-height:0}
+.ct-lista>li.vazio{padding:16px;color:var(--cinza)}
+.ct-item{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;padding:10px 12px;min-height:60px;border:0;border-bottom:1px solid var(--borda3);background:none;color:var(--tinta2);font:inherit;cursor:pointer}
+.ct-item:hover{background:var(--hover)}
+.ct-item:focus-visible{outline:2px solid var(--foco);outline-offset:-2px}
+.ct-item .conv-meio{flex:1;min-width:0;display:grid;gap:3px}
+.ct-item .conv-l1{display:flex;justify-content:space-between;gap:8px}
+.ct-item .conv-nome{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--tinta)}
+.ct-item .conv-hora{white-space:nowrap;font-size:var(--fs-1);color:var(--cinza)}
+.ct-item .conv-l3{display:flex;flex-wrap:wrap;gap:4px 6px;align-items:center}
+.ct-etiqueta{background:var(--etq-amarelo-bg);color:var(--etq-amarelo-tx)}
+.ct-origem{font-size:var(--fs-1);color:var(--cinza)}
+.ct-dados{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:10px 0 14px}
+.ct-dados dt{color:var(--cinza);font-size:var(--fs-2)}.ct-dados dd{margin:0;overflow-wrap:anywhere;white-space:pre-wrap}
+.ct-destino .aviso-sql{color:var(--atencao,#8A4B00)}
+@media (max-width:980px){.ct-lista{overflow:visible}.atend-abas-lista{margin:8px 0 0}}
+
+/* integ28 (24/12, revisão do coordenador): no PC 1440 com o painel do cliente aberto, o topo cortava o nome ("Maria Exemplo ...") e a etapa
+   ("Aguardando ..."). Agora: nome inteiro (quebra em 2 linhas só se não couber), telefone menor embaixo, etapa do tamanho do nome dela;
+   com a coluna estreita, Transferir e Finalizar ficam só com o ícone (o nome segue no title e no leitor de tela). */
+@media (min-width:981px){
+  .conv-cab .conv-cab-nome{flex:1 1 auto;min-width:96px}
+  .conv-cab .conv-cab-nome h2{white-space:normal;text-overflow:clip;overflow:hidden;overflow-wrap:anywhere;line-height:1.2;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
+  .conv-cab .conv-cab-sub{contain:inline-size;font-size:var(--fs-1)}
+  .conv-cab>.conv-etapa,.conv-cab>.conv-cab-acoes{flex:0 0 auto}
+  .atend-conversa .conv-cab .conv-etapa .etapa-sel{field-sizing:content;width:auto;min-width:0;max-width:240px}
+  @container conversa (max-width:840px){
+    .conv-cab .bt-transferir .rot,.conv-cab .bt-finalizar .rot{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+    .conv-cab .bt-transferir,.conv-cab .bt-finalizar{width:34px;padding:0;justify-content:center}
+    .atend-conversa .conv-cab .conv-etapa .etapa-sel{max-width:240px;min-width:0}
+  }
+  @container conversa (max-width:600px){.atend-conversa .conv-cab .conv-etapa .etapa-sel{max-width:180px}}
+}
+/* integ28: foto do Perfil no "Atendente atribuído" e no autor da nota interna */
+.det-resp-nome{display:flex;align-items:center;gap:8px}
+.det-resp-nome .av{width:28px;height:28px}
+.nota-fio-autor .av{width:18px;height:18px;font-size:9px;vertical-align:middle}
+/* integ28: no celular a fase tem linha própria embaixo do nome: mostra o nome inteiro da fase (até a largura da tela) */
+@media (max-width:980px){html.atend-conv-cel .atend-conversa .conv-cab .conv-etapa .etapa-sel{field-sizing:content;width:auto;min-width:0;max-width:calc(100vw - 110px)}}

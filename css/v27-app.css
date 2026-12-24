@@ -105,3 +105,7 @@
 .ag-cancelado .ag-sem-link,.ag-cancelado a{opacity:.75}
 .ag-lista-agenda.ag-cancelado .t{color:var(--cinza)}
 @media (max-width:760px){.ag-item .ag-sem-link{min-height:var(--alvo-toque);align-items:center}}
+
+/* v28 (24/12/2026): compromisso particular do Google Agenda (sql/150), só o dono vê */
+.ag-cadeado{display:inline-block;margin-right:.3em;font-size:.9em;line-height:1;vertical-align:baseline}
+.ag-privado .s{font-style:italic}

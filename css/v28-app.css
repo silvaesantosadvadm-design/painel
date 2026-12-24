@@ -1,0 +1,72 @@
+/* v28 (24/12/2026): Perfil de cada sócio (js/tela-perfil.js), foto no menu e nas notas, e Clientes com as duas partes do mesmo tamanho.
+   Só token de cor, letra, raio e sombra (css/tokens-v27.css). */
+
+/* ---------- avatar com foto (menu, notas, blocos por sócio, lista de casos) ---------- */
+.av.com-foto{padding:0;overflow:hidden;background:var(--borda3)}
+.av.com-foto img{width:100%;height:100%;object-fit:cover;display:block;border-radius:inherit}
+.av.av-pq{width:22px;height:22px;font-size:var(--fs-1)}
+.av.av-grande{width:112px;height:112px;font-size:var(--fs-8);font-family:var(--titulo)}
+a.eu-lat.eu-perfil{text-decoration:none;color:inherit;border-radius:var(--raio)}
+a.eu-lat.eu-perfil:hover{background:var(--linha)}
+a.eu-lat.eu-perfil[aria-current=page]{outline:1px solid var(--ouro);outline-offset:-1px}
+.nota-autor{display:flex;align-items:center;flex-wrap:wrap;gap:var(--esp-1) var(--esp-2)}
+.nota-autor>.av{width:20px;height:20px;font-size:var(--fs-1)}
+
+/* ---------- Perfil ---------- */
+.pf-par{align-items:stretch}
+.pf-foto-corpo{display:flex;align-items:center;gap:var(--esp-5);flex-wrap:wrap}
+.pf-foto-acoes{display:flex;flex-direction:column;align-items:flex-start;gap:var(--esp-2);min-width:0;flex:1 1 200px}
+.pf-foto-acoes .s{max-width:36ch}
+.pf-form .campos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--esp-3) var(--esp-4)}
+.pf-form .campo{display:flex;flex-direction:column;gap:var(--esp-1);min-width:0}
+.pf-form .campo.largo{grid-column:1/-1}
+.pf-form .campo:first-child{grid-column:1/-1}
+.pf-form input,.pf-form textarea,.pf-prefs select{min-height:var(--bt-h);padding:var(--esp-2) var(--esp-3);border:1px solid var(--borda2);border-radius:var(--raio);background:var(--campo);color:var(--tinta);font:inherit}
+.pf-form .ajuda{margin:0;font-size:var(--fs-2);color:var(--cinza)}
+.pf-prefs{display:flex;flex-direction:column;gap:var(--esp-3)}
+.pf-prefs .campo{display:flex;flex-direction:column;gap:var(--esp-1);max-width:320px}
+.pf-chave{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:var(--esp-1) var(--esp-3)}
+.pf-chave>.s{grid-column:2;margin:0}
+.pf-chave input{width:20px;height:20px;accent-color:var(--ouro3)}
+.pf-links{display:flex;flex-wrap:wrap;gap:var(--esp-2)}
+.pf-aviso{margin:0 0 var(--esp-4)}
+.pf-janela{width:min(420px,100%)}
+.pf-recorte-caixa{display:flex;justify-content:center;margin:var(--esp-3) 0}
+.pf-recorte{width:240px;height:240px;border-radius:50%;background:var(--borda3);cursor:grab;touch-action:none;box-shadow:0 0 0 1px var(--borda2)}
+.pf-recorte:active{cursor:grabbing}
+.pf-janela input[type=range]{width:100%}
+@media (max-width:760px){
+  .pf-form .campos{grid-template-columns:minmax(0,1fr)}
+  .pf-form input,.pf-form textarea,.pf-prefs select,.pf-links .bt,.pf-foto-acoes .bt{min-height:var(--alvo-toque)}
+  .pf-foto-corpo{justify-content:center;text-align:center}
+  .pf-foto-acoes{align-items:center}
+}
+
+/* ---------- Clientes: as duas partes do mesmo tamanho ---------- */
+/* Ficha (Dados | Casos): mesma largura (já era) e mesma altura sempre. O quadro de Casos não empurra a linha: fica da altura dos Dados
+   e rola por dentro quando tem muito caso (antes, 6 casos deixavam os Dados com meia tela em branco). Se um dos dois estiver
+   encolhido, cada um fica do próprio tamanho, alinhado em cima. No celular os dois ficam um embaixo do outro, como antes. */
+@media (min-width:761px){
+  .cli-par{align-items:stretch}
+  .cli-par>section.cartao{display:flex;flex-direction:column;min-width:0;margin:0}
+  .cli-par>section.cartao>header{min-height:44px;align-items:center}
+  .cli-par:not(:has(>.recolhido))>.cli-casos{contain:size;min-height:240px}
+  .cli-par:not(:has(>.recolhido))>.cli-casos>.lista{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;margin-right:calc(-1 * var(--esp-2));padding-right:var(--esp-2)}
+  .cli-par:has(>.recolhido)>section.cartao{align-self:start}
+  .cli-par .dl{grid-template-columns:minmax(96px,max-content) minmax(0,1fr)}
+}
+/* Lista de Clientes no celular: nome | "há N dias" e cidade | casos ativos nas mesmas duas colunas, com a coluna da direita da mesma
+   largura em todos os cartões (os selos ficam alinhados) e o toque marcando o cartão inteiro, não pedaços. */
+@media (max-width:760px){
+  table.tab.cartoes-clientes>tbody>tr{grid-template-columns:minmax(0,1fr) 7.5rem}
+  table.tab.cartoes-clientes>tbody>tr>td{background:none}
+  table.tab.cartoes-clientes>tbody>tr.clica:hover,table.tab.cartoes-clientes>tbody>tr.clica:active{background:var(--hover)}
+  table.tab.cartoes-clientes td:nth-child(5),table.tab.cartoes-clientes td:nth-child(4){justify-self:end}
+  table.tab.cartoes-clientes>tbody>tr{padding-inline:var(--esp-2);margin-inline:calc(-1 * var(--esp-2));border-radius:var(--raio-p)}
+}
+/* Cabeçalho de Clientes no celular: os três botões do mesmo tamanho (Importar ocupa a linha de cima inteira) */
+@media (max-width:560px){
+  .cab.cab-clientes>.acoes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--esp-2);width:100%}
+  .cab.cab-clientes>.acoes>:first-child{grid-column:1/-1}
+  .cab.cab-clientes>.acoes>.bt{width:100%;justify-content:center;text-align:center;min-height:var(--alvo-toque)}
+}

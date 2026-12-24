@@ -1,0 +1,12 @@
+/* ===================== Notificações no celular e no computador (v28, 24/12/2026, js/tela-push.js, sql/130) ===================== */
+.push-notif .push-estado{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:6px 0 10px}
+.push-notif .acoes{display:flex;flex-wrap:wrap;gap:8px}
+.push-notif .push-passos{margin:6px 0 10px;padding-left:1.4em;line-height:1.5}
+.push-notif .push-passos li{margin:2px 0}
+.push-notif .push-prefs{display:flex;flex-direction:column;margin-top:6px}
+.push-notif label.check{display:inline-flex;align-items:center;gap:10px;cursor:pointer;min-height:44px;min-width:0}
+.push-notif label.check input{width:20px;height:20px;flex:none;margin:0}
+.push-notif .push-silencio{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:6px 0}
+.push-notif .push-silencio input[type=time]{width:auto;min-width:7.5em}
+.push-notif h3{font-size:var(--fs-4);margin:16px 0 4px}
+@media (max-width:600px){.push-notif .acoes .bt{flex:1 1 100%}}

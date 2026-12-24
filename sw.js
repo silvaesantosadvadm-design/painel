@@ -1,8 +1,8 @@
 // Service worker do Painel: guarda as telas para abrir rápido e sem internet. Dados (Supabase) nunca ficam no cache.
-const VERSAO = "painel-2026-12-24-27";
+const VERSAO = "painel-2026-12-24-28";
 const TELAS = ["./", "index.html", "css/app.css", "css/painel.css", "css/fontes.css", "js/painel.js", "js/vendor/supabase-2.121.0.js", "img/logo-simbolo.webp", "img/logo-simbolo-180.webp", "img/favicon.png", "img/icone-192.png", "manifest.webmanifest", "honorarios.html", "js/honorarios-pacote.js", // v27: honorarios.html só redireciona para Indicadores > Honorários (o CSS do dashboard foi para o painel.css)
   // v24 (23/12): CSS novos das telas (cadastro por área, tabela da OAB), ícones da entrada e os geradores de PDF (relatório e documentos automáticos)
-  "img/google-g.svg", "img/apple-touch-icon.png",
+  "img/google-g.svg", "img/apple-touch-icon.png", "img/fundo-conversa.svg", /* v28: papel de parede da conversa (Atendimento) */
   // v26 (Lote U, item 12): o index.html usa um CSS só, css/painel.css (gerado pelo build.mjs a partir de css/painel-fonte.css). Ficam na lista
   // o app.css (o tabela-oab.css e o honorarios.css entram no painel.css desde a v27).
   // v26 (auditoria UX, "Fora do Lote U"): os geradores de PDF e do Word (relatorios-pdf 485 KB, documentos-pdf 450 KB, docx-libs 295 KB) saíram do
@@ -24,4 +24,36 @@ self.addEventListener("fetch", (e) => {
   const req = e.request.mode === "navigate" ? new Request(u.href, { cache: "no-cache", credentials: "same-origin" }) : new Request(e.request, { cache: "no-cache" });
   e.respondWith(fetch(req).then((r) => { if (e.request.mode === "navigate" && r.redirected) return Response.redirect(r.url, 302); if (r.ok) { const copia = r.clone(); caches.open(VERSAO).then((c) => c.put(e.request, copia)); } return r; })
     .catch(() => caches.match(e.request).then((r) => r || caches.match("index.html"))));
+});
+
+// ---------- Notificações (v28, sql/130 + Edge Function "push") ----------
+// O servidor manda só {t, c, u, g}: título, corpo, endereço "#/..." do app e etiqueta (mesma etiqueta substitui a anterior). Nada de
+// texto de mensagem, documento ou CPF. Não mexe no cache acima. Tocar na notificação abre (ou traz para frente) o app na tela certa.
+const ENDERECO_OK = /^#\/[A-Za-z0-9/_?=&.-]*$/;
+const enderecoDe = (d, tag) => {
+  if (d && typeof d.u === "string" && ENDERECO_OK.test(d.u)) return d.u;
+  const m = /^zap-([0-9a-f-]{36})$/i.exec(String(tag || "")); // aviso da aba aberta (tela-atendimento.js) usa a etiqueta zap-<conversa>
+  return m ? "#/atendimento/" + m[1] : "#/painel";
+};
+self.addEventListener("push", (e) => {
+  let d = {};
+  try { d = e.data ? e.data.json() : {}; } catch { d = {}; }
+  const tag = String(d.g || "painel").slice(0, 64);
+  e.waitUntil(self.registration.showNotification(String(d.t || "Silva & Santos").slice(0, 120), {
+    body: String(d.c || "").slice(0, 240), tag, renotify: true, lang: "pt-BR",
+    icon: "img/icone-192.png", badge: "img/favicon.png", data: { u: enderecoDe(d, tag) },
+  }));
+});
+self.addEventListener("notificationclick", (e) => {
+  e.notification.close();
+  const u = enderecoDe(e.notification.data, e.notification.tag);
+  const base = self.registration.scope; // termina em "/" (raiz do app ou /painel/)
+  e.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((lista) => {
+    const aberta = lista.find((c) => c.url.startsWith(base));
+    if (aberta) {
+      aberta.postMessage({ tipo: "painel-abrir", u }); // js/tela-push.js troca o endereço sem recarregar
+      return aberta.focus();
+    }
+    return self.clients.openWindow(base + u);
+  }));
 });

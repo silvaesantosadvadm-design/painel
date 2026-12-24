@@ -1,0 +1,88 @@
+/* v27.1 (24/12/2026): pedidos do sócio com os prints. Fica por último no painel-fonte.css (depois do v27-fluidez.css).
+   1. azul mais claro e suave (como o MindChat), mesma família da marca; dourado e logo iguais;
+   2. barra lateral do PC: só a logo no alto, recolhida por padrão com todos os ícones, abre por cima ao passar o mouse (js/lateral.js);
+   3. título dourado da barra de cima escondido (repetia o nome da tela), continua para o leitor de tela;
+   4. controles (botão, cartão, aba, chip, rótulo) não selecionam texto ao clicar ou arrastar; conteúdo continua selecionável;
+   5. topo do caso: Fase, Documentos e Editar dados na mesma linha, 44 px; grade de áreas de Modelos com cartões da mesma altura;
+   6. balões do Atendimento: os nossos em verde (como o WhatsApp), os do cliente em branco. */
+
+/* 1. Azul: uma escala só ("ardósia azulada", matiz 218°, menos saturada que o marinho antigo), como o cinza-azulado do MindChat
+   (#111827 e #1F2937), mas puxada para o azul da marca. Contrastes e antes/depois em scratchpad\v271-capturas\PALETA.md.
+   --ss-900 #141C2B · --ss-850 #182233 · --ss-800 #1E293B · --ss-750 #243045 · --ss-700 #2C3A52 · --ss-600 #3A4A66 */
+:root{--ss-900:#141C2B;--ss-850:#182233;--ss-800:#1E293B;--ss-750:#243045;--ss-700:#2C3A52;--ss-600:#3A4A66;
+  --noite:var(--ss-800);--azul:var(--ss-750);--azul2:var(--ss-700);--fundo-forte:var(--ss-900);--azul-tema:#33456A}
+.topo{background:color-mix(in srgb,var(--noite) 97%,transparent)}
+@media (max-width:760px){.baixo{background:color-mix(in srgb,var(--noite) 98%,transparent)}}
+dialog::backdrop{background:color-mix(in srgb,var(--ss-900) 60%,transparent)}
+/* tema escuro: fundo, cartão, campo e linhas um degrau mais claros, na mesma escala */
+html[data-tema=escuro]{--papel:var(--ss-900);--papel2:var(--ss-800);--branco:#1B2536;--campo:#172030;--hover:#1F2A3D;--hover2:var(--ss-750);
+  --borda:var(--ss-700);--borda2:var(--ss-600);--borda3:var(--ss-750);--noite:var(--ss-850);--azul:var(--ss-750);--fundo-forte:#10172A;
+  --fase-bg:#2A3A5A;--cinza-bg:#2A3447;--trilho:#263247;--trilho2:#29354B;--coluna:rgba(27,37,54,.9);--azul-tema:#33456A;--azul-borda:#3E5380;--ph:#8B94A7}
+
+/* 2. Barra lateral do PC */
+@media (min-width:1180px){
+  /* só a logo (o nome ficava embaixo da seta); o link continua com o nome para o leitor de tela (aria-label) */
+  .topo .logo>.logo-nome{display:none}
+  .topo .logo{justify-content:flex-start}
+  html[data-lateral=recolhida] .topo .logo{justify-content:center}
+  /* rolagem só se faltar altura, com barra fina e escondida até o mouse passar */
+  .topo .menu{scrollbar-width:none}
+  .topo .menu:hover{scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.22) transparent}
+  html[data-lateral=recolhida] .topo .menu{overflow-x:hidden;overflow-y:auto}
+  html[data-lateral=recolhida] .topo .menu a{flex:none}
+  /* aberta por cima (passar o mouse): a página não anda, a barra fica sobre o conteúdo */
+  html.lateral-flutua #app:has(> header.topo){padding-left:72px}
+  html .topo{background:var(--noite)} /* barra lateral sempre opaca (aberta por cima, o conteúdo não pode aparecer por baixo) */
+  html.lateral-flutua .topo{z-index:70;box-shadow:12px 0 32px rgba(10,15,27,.28)}
+}
+/* tela baixa (notebook 1366 x 657, zoom): itens um pouco mais baixos para caber sem rolar */
+@media (min-width:1180px) and (max-height:760px){
+  .topo .c{padding-top:10px;padding-bottom:8px;gap:4px}
+  .topo .bt-novo{margin:6px 0 4px;min-height:38px}
+  .topo .menu a{min-height:34px;padding-block:5px}
+  .topo :is(.quem,.hon-topo-acoes) button{min-height:32px;padding-block:5px}
+}
+
+/* 3. Título dourado da barra de cima: escondido à vista, lido pelo leitor de tela; a busca fica à direita */
+.barra-sec .titulo-sec{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (min-width:1180px){.barra-sec .c{justify-content:flex-end}}
+
+/* 4. Controles não selecionam texto (clique, toque duplo, arrastar) */
+.bt,button,[role=button],[role=tab],summary,.seg a,.abas-quadros .aba,.ind-abas a,.abas-hon a,.det-aba,.cfg-nav-bt,.chip-var,.selo,.conta-menu,
+.area-card,.cartao-cat,.cfg-bloco,.cx-card-bt,.cob-kpi,.ind-kpi,.ind-fig.clic,.funil-num,.cartao.num,.card,.conv,.rotulo-fase>span,
+.topo,.baixo,.barra-sec,.pre,.titulo-sec,.fab{-webkit-user-select:none;user-select:none}
+input,textarea,select,[contenteditable],[contenteditable] *{-webkit-user-select:text;user-select:text}
+
+/* 5a. Topo do caso: rótulo à esquerda do seletor, seletor e botões na mesma linha e na mesma altura */
+@media (min-width:761px){
+  .acoes:has(> .rotulo-fase){display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+  .acoes > .rotulo-fase{flex-direction:row;align-items:center;gap:10px;margin:0}
+  .acoes > .rotulo-fase select{height:44px;min-height:44px;padding-block:0}
+  .acoes:has(> .rotulo-fase) > :is(.bt,a.bt,button){min-height:44px;height:44px;display:inline-flex;align-items:center;margin:0}
+  .acoes:has(> .rotulo-fase) > :not(.rotulo-fase) .bt{min-height:44px}
+}
+/* 5b. Modelos: cartões de área da mesma altura, texto alinhado à esquerda e centrado na vertical */
+@media (min-width:761px){
+  .areas-modelos{grid-auto-rows:1fr}
+  .area-card{height:100%;align-items:center}
+  .area-card .area-txt{display:flex;flex-direction:column;justify-content:center;min-width:0;text-align:left}
+}
+
+/* 6. Balões da conversa: nossos em verde, do cliente em branco (notas internas e o selo "Automático" ficam como estão) */
+.bolha.minha:not(.so-figurinha){background:#D9FDD3;border-color:#C5EBBE;color:#111B21}
+.bolha.dele:not(.so-figurinha){background:#fff;border-color:var(--borda);color:#111B21}
+:where(html[data-tema=escuro]) .bolha.minha:not(.so-figurinha){background:#1F4D3A;border-color:#2A5E48;color:#E9EDEF}
+:where(html[data-tema=escuro]) .bolha.dele:not(.so-figurinha){background:#E8EBEF;border-color:transparent;color:#111B21;
+  color-scheme:light;--papel:#F6F2EA;--papel2:#EFE8DB;--branco:#fff;--campo:#fff;--tinta:#111B21;--tinta2:#3B4A54;--cinza:#54656F;--hover:#DDE2E6;--hover2:#E3E7EA;
+  --borda:#C9D0D6;--borda2:#BCC4CB;--borda3:#D5DBE0;--lido:#0B6AA8;--zap-tx:#177F45;--ph:#54656F;--ouro4:#7A5A2E;--ok:#177F45;--ok-bg:#DFF3E6;
+  --atencao:#8A4B00;--atencao-bg:#FBEBD0;--urgente:#B3261E;--urgente-bg:#FBE3E3;--cinza-bg:#E6E9EC;--cinza-tx:#3B4A54}
+/* dentro do balão do cliente no escuro, os botões (Ouvir, Guardar) seguem o claro */
+:where(html[data-tema=escuro]) .bolha.dele .bt.linha{background:#fff;color:#111B21;border-color:#BCC4CB}
+.cartao-login{background:color-mix(in srgb,var(--noite) 78%,transparent)}
+/* 7. Reduzir movimento: nada anima nem transiciona (o v27-fluidez deixava 1 ms, que ainda conta como animação) */
+@media (prefers-reduced-motion:reduce){*,*::before,*::after,::backdrop{animation:none!important;transition:none!important}}
+/* 3b. O rótulo dourado acima do título que só repete o nome da seção (.pre-repetido) some em todas as larguras; o título grande fica */
+.pre.pre-repetido{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;display:block}
+/* 8. Topo da conversa: o seletor da fase mede pelo nome da fase (até 260 px; reticências só além disso) e tem a altura dos botões do topo */
+.conv-cab .conv-etapa .etapa-sel{field-sizing:content;width:auto;min-width:0;max-width:min(260px,32vw);height:32px;min-height:32px;padding-block:0;text-overflow:ellipsis;white-space:nowrap}
+@media (max-width:980px){html.atend-conv-cel .conv-etapa .etapa-sel{max-width:calc(100vw - 110px);height:44px;min-height:44px}}
