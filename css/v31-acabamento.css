@@ -1,0 +1,36 @@
+/* v31.4 (25/12/2026, revisão geral): acabamento no celular. Fica por último no painel-fonte.css. PC igual.
+   1. barra de baixo opaca (a 98% o texto aparecia por trás dela);
+   2. fim do conteúdo livre: espaço = barra + "+" + folga + safe-area (antes 156 px fixos, a mesma conta);
+   3. o "+" some no Perfil e na Configuração quando a tela não tem ação principal (js/app.js: classe fab-sem-acao);
+   4. Financeiro: o período ("‹ Ano 2026 ›") numa linha inteira e o "Filtros" embaixo (a 360 px o seletor aparecia como "Anc");
+   5. alvos de toque de pelo menos 40 px sem mudar o desenho: área de toque maior por preenchimento (texto em linha) ou borda
+      transparente (chave do Perfil), sem mexer no tamanho visto. */
+@media (max-width:760px){
+  /* 1 */
+  .baixo{background:var(--noite)}
+  /* 2: barra 62 px + "+" 54 px a 76 px do fundo + 26 px de folga */
+  :root{--cel-baixo-h:62px;--cel-fab-h:54px;--cel-folga:40px}
+  main.c{padding-bottom:calc(var(--cel-baixo-h) + var(--cel-fab-h) + var(--cel-folga) + env(safe-area-inset-bottom))}
+  /* 3 */
+  .fab.fab-sem-acao:not([data-principal]){display:none}
+  /* 4 */
+  body.hon-corpo main.topo-cel .filtros-hon{flex-wrap:wrap}
+  body.hon-corpo main.topo-cel .filtros-hon>.periodo{flex:1 1 100%;flex-wrap:nowrap}
+  body.hon-corpo main.topo-cel .filtros-hon>.periodo>select{flex:1.2 1 0;min-width:6.5em}
+  body.hon-corpo main.topo-cel .filtros-hon>.periodo>input{flex:1 1 0;min-width:4.5em}
+  body.hon-corpo main.topo-cel .filtros-hon>.bt-hon-filtros-cel{flex:1 1 100%;justify-content:center}
+  /* 5. títulos dos gráficos do Início e nomes na tabela do Financeiro: link em linha, toque de ~41 px, a linha não muda */
+  #conteudo h3>a{padding-block:10px}
+  #conteudo td>a.t{padding-block:11px}
+  /* barras de Meus números (36 px) */
+  .mp-barras a{min-height:var(--alvo-toque)}
+  /* rodapé legal (40 px) */
+  .rodape-legal a{padding-block:12px}
+  /* volume do aviso: trilho igual, toque de 40 px */
+  .pf-volume{height:40px}
+  /* chave do Perfil: a regra dos checkbox de 22 px (v31-celular.css) a deixava uma bolinha no celular. Volta a 44 x 26 e a borda
+     transparente leva o toque a 58 x 40 sem mexer no lugar */
+  input.pf-switch,input.pf-switch:checked{box-sizing:content-box;width:44px;height:26px;border:7px solid transparent;background-clip:padding-box;margin:-7px;box-shadow:inset 0 0 0 1px var(--borda2)}
+  input.pf-switch:checked{box-shadow:inset 0 0 0 1px var(--ok)}
+  input.pf-switch::after{top:4px;left:4px} /* a borda de 1 px virou sombra interna: a bolinha fica centrada no mesmo 44 x 26 */
+}

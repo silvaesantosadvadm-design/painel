@@ -35,3 +35,4 @@
 @import "entrada-v31.css"; /* v31 (25/12/2026): entrada com e-mail ou celular, 6 caixas do código, cadastro pelo convite, celular e CPF no Perfil */
 @import "v31-celular.css"; /* v31 (25/12/2026): esqueleto da abertura e o app no celular (fica por último) */
 @import "topo-celular.css"; /* v31.1 (25/12/2026): topo das telas no celular (título de 26 px com o "⋯", ações no "⋯", "+" com a ação da tela, abas e filtros numa linha; depois do v31-celular, ganha dele no topo) */
+@import "v31-acabamento.css"; /* v31.4 (25/12/2026): acabamento no celular da revisão geral (barra opaca, "+", período do Financeiro, alvos de toque; fica por último) */
