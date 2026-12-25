@@ -11,7 +11,11 @@ html[data-tema=escuro]{
 }
 
 /* ---------- moldura da entrada ---------- */
-html[data-tema=claro] .entrada.entrada-v31{background:radial-gradient(ellipse at top,#fff,var(--papel) 72%)}
+/* v30.2 (pedido do sócio): a entrada, o "Confirme que é você" e o cadastro ficam SEMPRE no fundo azul da marca (como antes da v31),
+   com o cartão no padrão do tema escuro, nos dois temas do app. Os tokens --e-* escuros valem só aqui dentro. */
+.entrada.entrada-v31,html[data-tema] .entrada.entrada-v31{background:radial-gradient(ellipse at top,var(--azul2),var(--noite) 70%);color-scheme:dark;
+  --e-tx:var(--sobre-escuro); --e-tx2:var(--sobre-escuro2); --e-tx3:var(--sobre-escuro3); --e-campo:rgba(10,15,27,.55); --e-borda:rgba(201,162,101,.34);
+  --e-cartao:rgba(17,24,41,.86); --e-acento:var(--ouro2); --e-erro:#F2A6A0; --e-ok:#8FD6AE; --e-anel:rgba(230,201,142,.35)}
 .entrada-v31 .caixa{color:var(--e-tx2)}
 .entrada-v31 .caixa-login{width:min(420px,100%)}
 .entrada-v31 .caixa-cadastro{width:min(480px,100%)}
@@ -19,7 +23,7 @@ html[data-tema=claro] .entrada.entrada-v31{background:radial-gradient(ellipse at
 .entrada-v31 h1{color:var(--e-tx)}
 .entrada-v31 .sub{color:var(--e-acento);margin:4px 0 20px}
 .entrada-v31 .cartao-login{background:var(--e-cartao);border-color:var(--e-borda)}
-html[data-tema=claro] .entrada-v31 .cartao-login{box-shadow:0 1px 2px rgba(24,34,58,.06),0 12px 32px rgba(24,34,58,.08)}
+.entrada-v31 .cartao-login{box-shadow:0 1px 2px rgba(0,0,0,.25),0 18px 40px rgba(0,0,0,.35);backdrop-filter:blur(2px)}
 .entrada-v31 .tit-entrada,.entrada-v31 .convite-cadastro h2{font-family:var(--titulo);color:var(--e-tx);font-size:var(--fs-8);font-weight:600;line-height:1.15;margin:0 0 6px;text-align:left}
 .entrada-v31 .explica-login{color:var(--e-tx2)}
 .entrada-v31 .situacao-login,.entrada-v31 .nota{color:var(--e-tx3)}
@@ -64,7 +68,8 @@ html[data-tema=claro] .entrada-v31 .cartao-login{box-shadow:0 1px 2px rgba(24,34
 /* ---------- demonstração (só no modo de teste, nunca no ar) ---------- */
 .entrada-v31 .codigo-demo,.pf-janela .codigo-demo{color:var(--e-tx2)}
 .entrada-v31 .codigo-demo b,.pf-janela .codigo-demo b{color:var(--e-acento)}
-html[data-tema=claro] .entrada-v31 .codigo-demo,html[data-tema=claro] .pf-janela .codigo-demo{background:var(--ouro-50,#FBF8F3)}
+html[data-tema=claro] .pf-janela .codigo-demo{background:var(--ouro-50,#FBF8F3)}
+.entrada-v31 .codigo-demo{background:rgba(201,162,101,.10)}
 .demo-entrar{margin-top:18px;display:grid;gap:8px}
 .demo-entrar input{min-height:44px;padding:8px 12px;border-radius:var(--raio);border:1px solid var(--e-borda);background:var(--e-campo);color:var(--e-tx);font-size:var(--fs-3)}
 .demo-entrar .bt{margin-top:0}
@@ -99,3 +104,52 @@ html[data-tema=claro] .entrada-v31 .codigo-demo,html[data-tema=claro] .pf-janela
 @media (prefers-reduced-motion:reduce){
   .flut input,.flut select,.flut label,.codigo6-caixa{transition:none}
 }
+
+/* ---------- v30.2: senha, "Confirme que é você", medidor, rodapé e documentos legais ---------- */
+.flut.com-olho input{padding-right:52px}
+.flut-olho{position:absolute;right:4px;top:28px;transform:translateY(-50%);width:44px;height:44px;border:0;background:none;border-radius:var(--raio);
+  color:var(--e-tx3);display:grid;place-items:center;cursor:pointer}
+.flut-olho:hover,.flut-olho[aria-pressed=true]{color:var(--e-acento)}
+.flut-olho:focus-visible{outline:2px solid var(--ouro2);outline-offset:1px}
+.flut-olho .ico-contato{width:22px;height:22px;fill:currentColor}
+.linha-esqueci{display:flex;justify-content:flex-end;margin-top:8px}
+.linha-esqueci .link{min-height:40px;padding:0 2px;font-weight:700}
+.entrada-v302 .bt-continuar{margin-top:14px}
+.canais-codigo{display:grid;gap:10px;margin:14px 0 4px}
+.canal-op{display:flex;align-items:center;gap:12px;min-height:60px;padding:10px 14px;border:1px solid var(--e-borda);border-radius:var(--raio-g);
+  background:var(--e-campo);color:var(--e-tx);cursor:pointer;transition:border-color var(--dur-1) var(--curva)}
+.canal-op:has(input:checked){border-color:var(--ouro);box-shadow:0 0 0 3px var(--e-anel)}
+.canal-op input{width:20px;height:20px;accent-color:var(--ouro);flex:none;margin:0}
+.canal-ico{width:24px;height:24px;color:var(--e-acento);flex:none;display:grid;place-items:center}
+.canal-ico .ico-contato{width:24px;height:24px;fill:currentColor}
+.canal-tx{display:grid;gap:2px;line-height:1.3;min-width:0}
+.canal-tx b{color:var(--e-tx);font-size:var(--fs-4)}
+.canal-tx span{color:var(--e-tx2);font-size:var(--fs-3);overflow-wrap:anywhere}
+.canal-tx small{color:var(--e-tx3);font-size:var(--fs-2)}
+.aparelho-novo .selo-escudo{margin-bottom:6px}
+.aparelho-novo>.links-login{justify-content:center;margin-top:14px}
+.forca{display:flex;align-items:center;gap:10px;margin:8px 2px 0}
+.forca-barra{flex:0 0 96px;height:6px;border-radius:3px;background:rgba(255,255,255,.12);overflow:hidden}
+.forca-cheio{display:block;height:100%;width:0;border-radius:3px;background:var(--e-erro);transition:width var(--dur-2) var(--curva)}
+.forca[data-nivel="1"] .forca-cheio{width:25%;background:#E07A6F}
+.forca[data-nivel="2"] .forca-cheio{width:50%;background:#E3B25C}
+.forca[data-nivel="3"] .forca-cheio{width:75%;background:#9CCB7E}
+.forca[data-nivel="4"] .forca-cheio{width:100%;background:var(--e-ok)}
+.forca-tx{font-size:var(--fs-2);color:var(--e-tx3);line-height:1.4}
+.entrada-v31 .links-legais{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:2px 8px;margin-top:6px}
+.entrada-v31 .links-legais .link{min-height:36px;padding:0 2px;font-size:var(--fs-2);color:var(--e-tx2);text-decoration:underline;text-underline-offset:3px}
+.entrada-v31 .links-legais .link:hover{color:var(--e-acento)}
+.entrada-v31 .legal-sep{color:var(--e-tx3)}
+dialog.legal-janela{width:min(680px,calc(100vw - 24px));max-height:min(86vh,900px);padding:0;border:1px solid rgba(201,162,101,.34);border-radius:var(--raio-g);
+  background:var(--noite);color:var(--sobre-escuro2);color-scheme:dark}
+dialog.legal-janela::backdrop{background:rgba(5,8,15,.72)}
+.legal-janela-cab{position:sticky;top:0;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px;background:var(--noite);border-bottom:1px solid rgba(201,162,101,.24)}
+.legal-janela-cab h2{margin:0;font-family:var(--titulo);font-size:var(--fs-7);color:var(--sobre-escuro)}
+.legal-janela-corpo{padding:8px 18px 20px;overflow:auto;max-height:calc(min(86vh,900px) - 70px);line-height:1.6;font-size:var(--fs-3)}
+.legal-janela-corpo h3{color:var(--sobre-escuro);font-size:var(--fs-4);margin:18px 0 6px}
+.legal-janela-corpo .legal-versao{color:var(--sobre-escuro3);font-size:var(--fs-2)}
+.legal-janela-corpo ul{padding-left:20px}
+/* as opções de canal vencem o estilo antigo de ".entrada label" e ".entrada .form-login input" (app.css) */
+.entrada .form-login .canal-op{display:flex;flex-direction:row;align-items:center;gap:12px;margin-top:0;font-size:var(--fs-3);font-weight:400;color:var(--e-tx)}
+.entrada .form-login .canal-op input[type=radio]{width:20px;height:20px;min-height:0;padding:0;border:0;border-radius:50%;background:none;flex:none;margin:0;accent-color:var(--ouro)}
+.aparelho-novo .tit-entrada{text-align:center}@media (prefers-reduced-motion:reduce){ .forca-cheio,.canal-op{transition:none} }
