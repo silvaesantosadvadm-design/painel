@@ -158,3 +158,17 @@ dialog.legal-janela::backdrop{background:rgba(5,8,15,.72)}
 .flut input:focus+label,.flut input:not(:placeholder-shown)+label,.flut.flut-sel label{transform:translateY(-122%) scale(.84);letter-spacing:.03em}
 .entrada .flut input,.flut input{padding-top:24px;min-height:58px}
 .entrada-v31 form .flut + .flut,.entrada-v31 .flut + .flut-dica + .flut{margin-top:14px}
+
+/* v30.4 (25/12/2026, pedido do sócio, iPhone/Safari do iOS 26): o Safari pinta as barras de cima e de baixo com o fundo do html/body
+   (o theme-color não basta). O html fica sempre no azul-escuro da barra de cima do app; na entrada, no "Confirme que é você" e no
+   "Carregando o escritório..." o body também, de ponta a ponta (100dvh, viewport-fit=cover já está no index.html, folga das áreas seguras).
+   Dentro do app o body continua no tema (claro ou escuro) e cobre a tela inteira; o que aparece além dele (puxar a página) é o azul da barra. */
+html{background:var(--noite)}
+body{min-height:100vh;min-height:100dvh}
+body:has(> #app > .entrada),body:has(> #app > .carregando){background:var(--noite);color-scheme:dark}
+#app > .entrada{min-height:100vh;min-height:100dvh;
+  padding:max(24px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+#app > .carregando{min-height:100vh;min-height:100dvh;margin:0;padding:max(60px,calc(env(safe-area-inset-top) + 40px)) 24px 24px;
+  color:var(--sobre-escuro2);background:radial-gradient(ellipse at top,var(--azul2),var(--noite) 70%)}
+/* "Colar código" (v30.4) */
+.entrada-v31 .linha-colar{justify-content:center;margin-top:6px}
