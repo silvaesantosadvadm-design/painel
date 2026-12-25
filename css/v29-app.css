@@ -127,14 +127,30 @@ a.cfg-nav-bt{text-decoration:none}
 .pf-mais>summary:hover{color:var(--tinta)}
 .pf-mais>.cartao{margin:var(--esp-2) 0 0;box-shadow:none}
 .pf-nota{margin:var(--esp-3) 0 0;font-size:var(--fs-2)}
-/* Dados profissionais (recolhível) */
-details.pf-prof>summary{position:relative;display:flex;flex-direction:column;gap:2px;padding-right:36px;cursor:pointer;list-style:none}
-details.pf-prof>summary::-webkit-details-marker{display:none}
-details.pf-prof>summary::after{content:"";position:absolute;right:8px;top:50%;width:9px;height:9px;border-right:2px solid var(--tinta2);border-bottom:2px solid var(--tinta2);transform:translateY(-70%) rotate(45deg);transition:transform var(--dur-1,.12s)}
-details.pf-prof[open]>summary::after{transform:translateY(-30%) rotate(-135deg)}
-details.pf-prof>summary .s{margin:0}
-.pf-prof-tit{font-family:var(--titulo);font-size:var(--fs-6);font-weight:600;color:var(--tinta)}
-details.pf-prof[open]>summary{margin-bottom:var(--esp-4)}
+/* Dados profissionais (v31.2: seção com a mesma seta das outras; o resumo do cargo e da OAB continua à vista quando encolhida) */
+.pf-prof-cab h2{font-size:var(--fs-6)}
+.pf-prof-cab .s{margin:2px 0 0}
+.pf-pagina section.pf-prof.recolhido>header>div:first-child>p.s{display:block}
+/* Seções do Perfil que encolhem (v31.2, js/encolher.js dobravel): cabeçalho com a seta; o corpo encolhe a altura em 180 ms
+   (grade 1fr -> 0fr, sem salto: o cabeçalho tem a mesma altura aberto e encolhido); encolhido, o corpo sai do teclado (visibility). */
+.pf-pagina{--dobra-t:.18s}
+.dobravel>.dobra-cab{display:flex;align-items:center;gap:var(--esp-2);margin-bottom:0}
+.dobravel>.dobra-cab>:is(h2,h3,div:first-child){flex:1;min-width:0}
+.dobravel>.dobra-cab>.bt-encolher-quadro{margin-left:auto;order:9}
+.dobravel>.dobra-cab .seta-recolher{transition:transform var(--dobra-t) ease}
+.dobravel.recolhido>.dobra-cab .seta-recolher{transform:rotate(-45deg) translate(-1px,1px)}
+.dobravel:not(.recolhido)>.dobra-cab .seta-recolher{transform:rotate(45deg) translate(-2px,-2px)}
+.dobra{display:grid;grid-template-rows:1fr;transition:grid-template-rows var(--dobra-t) ease,visibility 0s}
+.dobra>.dobra-in{min-height:0;overflow:hidden}
+.dobravel:not(.recolhido)>.dobra>.dobra-in{overflow:visible;animation:dobra-corte var(--dobra-t)}
+@keyframes dobra-corte{from,to{overflow:hidden}}
+.pf-pagina .dobravel.recolhido>.dobra{display:grid!important;grid-template-rows:0fr;visibility:hidden;transition:grid-template-rows var(--dobra-t) ease,visibility 0s var(--dobra-t)}
+.pf-pagina section.dobravel>.dobra>.dobra-in::before{content:"";display:block;height:var(--esp-3)}
+.pf-grupo.dobravel>.dobra-cab>.pf-grupo-tit{margin:0}
+.pf-grupo.dobravel>.dobra>.dobra-in::before{content:"";display:block;height:var(--esp-1)}
+.pf-conta>.dobra>.dobra-in>.pf-grupo:first-child{border-top:0;padding-top:0}
+.pf-grupo.dobravel.recolhido{padding-bottom:var(--esp-2)}
+@media (prefers-reduced-motion:reduce){.pf-pagina{--dobra-t:0s}.dobravel:not(.recolhido)>.dobra>.dobra-in{animation:none}}
 @media (max-width:760px){
   .pf-info-corpo{flex-direction:column;text-align:center}
   .pf-nome-linha{justify-content:center}
