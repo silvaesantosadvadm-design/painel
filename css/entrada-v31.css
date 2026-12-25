@@ -24,7 +24,7 @@ html[data-tema=escuro]{
 .entrada-v31 .sub{color:var(--e-acento);margin:4px 0 20px}
 .entrada-v31 .cartao-login{background:var(--e-cartao);border-color:var(--e-borda)}
 .entrada-v31 .cartao-login{box-shadow:0 1px 2px rgba(0,0,0,.25),0 18px 40px rgba(0,0,0,.35);backdrop-filter:blur(2px)}
-.entrada-v31 .tit-entrada,.entrada-v31 .convite-cadastro h2{font-family:var(--titulo);color:var(--e-tx);font-size:var(--fs-8);font-weight:600;line-height:1.15;margin:0 0 6px;text-align:left}
+.entrada-v31 .tit-entrada,.entrada-v31 .convite-cadastro h2{font-family:var(--titulo);color:var(--e-tx);font-size:var(--fs-8);font-weight:600;line-height:1.15;margin:0 0 18px;text-align:center}
 .entrada-v31 .explica-login{color:var(--e-tx2)}
 .entrada-v31 .situacao-login,.entrada-v31 .nota{color:var(--e-tx3)}
 .entrada-v31 .link{color:var(--e-acento)}
@@ -153,3 +153,8 @@ dialog.legal-janela::backdrop{background:rgba(5,8,15,.72)}
 .entrada .form-login .canal-op{display:flex;flex-direction:row;align-items:center;gap:12px;margin-top:0;font-size:var(--fs-3);font-weight:400;color:var(--e-tx)}
 .entrada .form-login .canal-op input[type=radio]{width:20px;height:20px;min-height:0;padding:0;border:0;border-radius:50%;background:none;flex:none;margin:0;accent-color:var(--ouro)}
 .aparelho-novo .tit-entrada{text-align:center}@media (prefers-reduced-motion:reduce){ .forca-cheio,.canal-op{transition:none} }
+/* v30.3 (25/12, pedido do sócio): rótulo do campo com espaço entre as palavras e respiro; título centralizado */
+.entrada .flut label,.flut label{letter-spacing:.015em;word-spacing:.18em}
+.flut input:focus+label,.flut input:not(:placeholder-shown)+label,.flut.flut-sel label{transform:translateY(-122%) scale(.84);letter-spacing:.03em}
+.entrada .flut input,.flut input{padding-top:24px;min-height:58px}
+.entrada-v31 form .flut + .flut,.entrada-v31 .flut + .flut-dica + .flut{margin-top:14px}
