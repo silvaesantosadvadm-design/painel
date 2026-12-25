@@ -1,0 +1,117 @@
+/* v31.1 (25/12/2026): topo das telas no celular (até 760 px), pedido do sócio "só ajuste aquela parte superior no celular".
+   Peças de js/topo-celular.js: .cab-topo (cabeçalho), .cab-mais-bt ("⋯"), .cab-sub e .cab-sub-mais (descrição numa linha + "mais"),
+   .topo-vai (ação que foi para o "⋯"), .topo-principal (ação que o "+" faz), main.topo-cel (tela com o topo novo).
+   No PC (761 px ou mais) as peças novas não aparecem e o resto fica como estava. */
+.cab-mais-bt,.cab-sub-mais,.vista-cel,.bt-hon-filtros-cel{display:none}
+.hon-filtros-caixa{display:contents}
+
+@media (max-width:760px){
+  main.c.topo-cel{padding-top:14px}
+
+  /* ---------- cabeçalho: título de 26 px com o "⋯" ao lado ---------- */
+  .cab.cab-topo{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;column-gap:10px;row-gap:8px;margin-bottom:12px}
+  .cab-topo>div:first-child{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:6px;min-width:0}
+  .cab-topo>div:first-child>*{flex:1 1 100%;min-width:0}
+  .cab-topo .pre{margin:0 0 2px;font-size:.6875rem;line-height:1.3}
+  /* o rótulo pequeno de cima só fica no Início (a data); nas outras telas o título já diz onde se está */
+  main.topo-cel .cab-topo:not(.cab-inicio) .pre{display:none}
+  body.hon-corpo main.topo-cel .hon .cab-topo h1{font-size:1.625rem}
+  .cab-topo h1{font-size:1.625rem;line-height:1.15;margin:0;overflow-wrap:anywhere}
+  .cab-topo>div:first-child>.cab-sub{flex:1 1 0;margin-top:3px;font-size:var(--fs-3);line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .cab-topo.sub-aberta>div:first-child>.cab-sub{white-space:normal;overflow:visible}
+  .cab-topo.sub-corta .cab-sub-mais,.cab-topo.sub-aberta .cab-sub-mais{display:inline-flex;flex:none;align-items:center;min-height:44px;margin:-12px -6px -12px 0;padding:0 6px;border:0;background:none;color:var(--ouro4);font-weight:700;font-size:var(--fs-3);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+  .cab-topo .cab-mais-bt{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;margin-top:-2px;border:1px solid var(--borda2);border-radius:var(--raio-g);background:var(--campo);color:var(--tinta);cursor:pointer}
+  .cab-topo .cab-mais-bt .ico{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:3.4;stroke-linecap:round}
+  .cab-topo .cab-mais-bt[aria-expanded=true]{border-color:var(--ouro)}
+  .cab-topo>.acoes{grid-column:1/-1;margin:0}
+  .cab-topo>.acoes.topo-vazia,.cab-topo>.acoes.topo-so-principal,.cab-topo .acoes .topo-vai,.cab-topo .acoes .topo-principal{display:none!important}
+  /* "+ Novo quadro" e "Arquivados" ficam no "⋯" */
+  main.topo-cel .abas-quadros>.aba.topo-vai{display:none}
+
+  /* folha do "⋯": lista simples, alvo de 44 px ou mais */
+  dialog.folha-topo .opcoes{gap:6px;padding:16px 16px calc(16px + env(safe-area-inset-bottom))}
+  dialog.folha-topo h2{font-size:var(--fs-6);margin:0 0 6px}
+  dialog.folha-topo .opcao{min-height:48px;padding:11px 14px}
+  dialog.folha-topo .opcao[disabled]{opacity:.55;cursor:default}
+  dialog.folha-topo .bt.linha{min-height:44px;margin-top:4px}
+
+  /* ---------- abas da tela: uma linha que rola, segmentado compacto (44 px de toque), gruda abaixo da barra do app ---------- */
+  main.topo-cel>.abas-quadros,main.topo-cel>nav.seg.abas-modelos,main.topo-cel>.ind-abas.abas-modelos{position:sticky;top:58px;z-index:25;display:flex;flex-wrap:nowrap;grid-template-columns:none;gap:0;width:auto;max-width:none;
+    margin:0 -16px 12px;padding:6px 16px;border:0;border-radius:0;background:var(--papel);overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  main.topo-cel>.abas-quadros::-webkit-scrollbar,main.topo-cel>nav.seg.abas-modelos::-webkit-scrollbar{display:none}
+  main.topo-cel>.abas-quadros>.aba,main.topo-cel>nav.seg.abas-modelos>a{flex:none;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:6px 14px;margin:0;
+    border:1px solid var(--borda2);border-radius:0;background:var(--campo);font-size:var(--fs-2);font-weight:700;line-height:1.2;white-space:nowrap;text-align:center}
+  main.topo-cel>.abas-quadros>.aba+.aba,main.topo-cel>nav.seg.abas-modelos>a+a{margin-left:-1px;border-top:1px solid var(--borda2)}
+  main.topo-cel>.abas-quadros>.aba:first-child,main.topo-cel>nav.seg.abas-modelos>a:first-child{border-radius:var(--raio-g) 0 0 var(--raio-g)}
+  main.topo-cel>.abas-quadros>.aba:not(.topo-vai):nth-last-child(1 of :not(.topo-vai)),main.topo-cel>nav.seg.abas-modelos>a:last-child{border-radius:0 var(--raio-g) var(--raio-g) 0}
+  main.topo-cel>.abas-quadros>.aba[aria-current=page],main.topo-cel>nav.seg.abas-modelos>a[aria-current=page]{position:relative;z-index:1;background:var(--azul);border-color:var(--azul);color:var(--ouro2)}
+  html[data-tema=escuro] main.topo-cel>.abas-quadros>.aba[aria-current=page],html[data-tema=escuro] main.topo-cel>nav.seg.abas-modelos>a[aria-current=page]{background:var(--ouro);border-color:var(--ouro);color:var(--noite)}
+  /* abas de dentro (Honorários: Resumo | Cobrança | Tabela OAB): mesma linha compacta, sem grudar */
+  main.topo-cel .abas-hon{display:flex;flex-wrap:nowrap;gap:0;overflow-x:auto;scrollbar-width:none;margin:0 0 12px}
+  main.topo-cel .abas-hon>a{flex:none;white-space:nowrap;min-height:44px;padding-block:6px}
+  main.topo-cel .abas-hon::-webkit-scrollbar{display:none}
+
+  /* ---------- filtros: uma linha de chips que rola, com degradê na borda enquanto há mais ---------- */
+  .topo-rola{scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .topo-rola::-webkit-scrollbar{display:none}
+  .topo-rola.rola:not(.rola-fim){-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 36px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 36px),transparent)}
+  .topo-rola.rola.rola-ini:not(.rola-fim){-webkit-mask-image:linear-gradient(to right,transparent,#000 24px,#000 calc(100% - 36px),transparent);mask-image:linear-gradient(to right,transparent,#000 24px,#000 calc(100% - 36px),transparent)}
+  .topo-rola.rola.rola-ini.rola-fim{-webkit-mask-image:linear-gradient(to right,transparent,#000 24px);mask-image:linear-gradient(to right,transparent,#000 24px)}
+  main.topo-cel .seg button,main.topo-cel .ag-filtros .seg button{min-height:44px;padding:6px 13px;white-space:nowrap}
+
+  /* Agenda: a vista (Lista, Hoje, Semana, Mês) primeiro e o "de quem" na mesma linha */
+  main.topo-cel .ag-filtros{flex-wrap:nowrap;overflow-x:auto;gap:8px;margin:0 -16px 12px;padding:0 16px}
+  main.topo-cel .ag-filtros>.seg{flex:none}
+  main.topo-cel .ag-filtros>.ag-vista{order:-1}
+
+  /* Casos: chips das visões numa linha; busca, Filtros e Lista/Quadro (ícones) na mesma linha */
+  main.topo-cel .visoes-casos{margin:0 -16px 10px;padding:0 16px;-webkit-mask-image:none;mask-image:none}
+  main.topo-cel .visoes-casos .chip{min-height:44px;padding-block:6px}
+  main.topo-cel .filtros-casos{flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:12px}
+  main.topo-cel .filtros-casos>input[type=search]{order:0;flex:1 1 0;min-width:0;min-height:44px}
+  main.topo-cel .filtros-casos>.bt-filtros-cel{order:1;min-height:44px;padding-inline:12px}
+  main.topo-cel .filtros-casos>.vista-cel{order:2;display:inline-flex;flex:none}
+  main.topo-cel .filtros-casos>.filtros-cel-caixa{order:3}
+  main.topo-cel .filtros-casos>.filtros-acoes{order:4;flex:1 1 100%}
+  main.topo-cel .filtros-casos>.filtros-acoes:empty{display:none}
+  main.topo-cel .vista-cel button{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;padding:0 10px}
+  main.topo-cel .vista-cel .ico{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  main.topo-cel .vista-casos>.seg{display:none}
+  main.topo-cel .vista-casos:not(:has(.s)){display:none}
+
+  /* Tarefas e Radar: busca e seletores em menos linhas (seletor com rótulo longo continua na linha inteira, sem cortar) */
+  main.topo-cel .filtros-tarefas>input[type=search]{flex:1 1 100%}
+  main.topo-cel .filtros-tarefas>select{flex:1 1 calc(50% - 5px);width:auto}
+  main.topo-cel>.filtros.vista:not(.vista-casos){flex-wrap:nowrap;overflow-x:auto;margin:0 -16px 10px;padding:0 16px}
+  main.topo-cel>.filtros.vista:not(.vista-casos)>*{flex:none}
+  main.topo-cel>.filtros.vista:not(.vista-casos) .seg{display:inline-flex}
+  main.topo-cel>.filtros.vista:not(.vista-casos) .seg button{min-height:44px;line-height:1.2}
+
+  /* Indicadores e Meus números: período numa linha */
+  main.topo-cel .ind-filtros .seg{display:flex;flex-wrap:nowrap;width:auto;max-width:100%;overflow-x:auto}
+  main.topo-cel .ind-filtros .seg button{flex:none;min-height:44px}
+  main.topo-cel .mp-filtros{flex-wrap:nowrap;overflow-x:auto;gap:8px;margin:0 -16px 12px;padding:0 16px}
+  main.topo-cel .mp-filtros>*{flex:none}
+  main.topo-cel .mp-filtros .mp-atualizado{width:auto;margin:0;white-space:nowrap;align-self:center}
+
+  /* Modelos: abas numa linha (o cfg-enxuta.css punha em grade de 2) */
+  main.topo-cel>nav.seg.abas-modelos>a:nth-child(n+3){border-top:1px solid var(--borda2)}
+  main.topo-cel>nav.seg.abas-modelos>a:nth-child(odd){border-left:1px solid var(--borda2)}
+
+  /* Financeiro (Indicadores > Honorários): período à vista, o resto atrás do "Filtros" */
+  body.hon-corpo main.topo-cel .filtros-hon{align-items:center;padding:6px 8px;margin-bottom:8px}
+  body.hon-corpo main.topo-cel .hon .cab-topo{margin-bottom:10px}
+  body.hon-corpo main.topo-cel .abas-hon{margin-bottom:8px}
+  body.hon-corpo main.topo-cel .filtros-hon>.periodo{flex:1 1 0;min-width:0}
+  body.hon-corpo main.topo-cel .filtros-hon>.bt-hon-filtros-cel{display:inline-flex;flex:none;align-items:center;gap:6px;min-height:44px}
+  body.hon-corpo main.topo-cel .hon-filtros-caixa{display:none;flex:1 1 100%;flex-wrap:wrap;gap:8px}
+  body.hon-corpo main.topo-cel .hon-filtros-caixa.aberta{display:flex}
+  body.hon-corpo main.topo-cel .hon-filtros-caixa>select{flex:1 1 calc(50% - 8px);min-width:0}
+  body.hon-corpo main.topo-cel .hon-filtros-caixa>button{flex:1 1 100%}
+
+  /* Atendimento: conexão do WhatsApp numa pílula curta quando está tudo certo (desligado continua com o texto inteiro) */
+  main.topo-cel>.atend-ponte.ligada{display:inline-flex;align-items:center;gap:8px;margin:0 0 10px;padding:5px 12px;border-radius:var(--raio-pilula);font-size:var(--fs-2)}
+  main.topo-cel>.atend-ponte.ligada .atend-ponto{display:block;width:9px;height:9px;border-radius:50%;background:currentColor;flex:none}
+  main.topo-cel>.atend-ponte.ligada .atend-ponte-curto{display:inline;font-weight:700}
+  main.topo-cel>.atend-ponte.ligada .atend-ponte-txt{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+}

@@ -1,0 +1,131 @@
+/* v31 (25/12/2026): abertura rápida e o app bom no celular. Fica por último no painel-fonte.css. Só tokens (seção 48 do PADROES). */
+
+/* ---------- esqueleto da abertura (js/app.js esqueletoAbertura), no lugar de "Carregando o escritório..." ---------- */
+.abrindo-app{min-height:100dvh;display:flex;flex-direction:column;background:var(--papel)}
+.abrindo-topo{display:flex;align-items:center;gap:var(--esp-3);height:56px;padding:0 var(--esp-4);background:var(--noite);color:var(--sobre-escuro);font-family:var(--marca);font-size:var(--fs-3);letter-spacing:.08em}
+.abrindo-topo img{width:26px;height:37px}
+.abrindo-corpo{flex:1;width:100%;max-width:1180px;margin:0 auto;padding:var(--esp-5) var(--esp-4) 96px}
+.abrindo-passo{font-size:var(--fs-3);color:var(--tinta2);margin:0 0 var(--esp-2)}
+.abrindo-barra{height:3px;border-radius:var(--raio-pilula);background:var(--trilho);overflow:hidden;margin:0 0 var(--esp-5)}
+.abrindo-barra span{display:block;height:100%;width:40%;background:var(--foco);border-radius:inherit;animation:abrindo-anda 1.1s cubic-bezier(.4,0,.2,1) infinite}
+@keyframes abrindo-anda{from{transform:translateX(-100%)}to{transform:translateX(250%)}}
+.abrindo-app .esqueleto-bloco{margin:0 0 var(--esp-4);border-radius:var(--raio-g);background:linear-gradient(90deg,var(--hover) 0,var(--papel2) 50%,var(--hover) 100%);background-size:200% 100%;animation:abrindo-brilho 1.4s linear infinite}
+@keyframes abrindo-brilho{from{background-position:100% 0}to{background-position:-100% 0}}
+.abrindo-app .ab-titulo{height:64px;max-width:420px}
+.abrindo-app .ab-hoje{height:180px}
+.abrindo-app .ab-meio{height:150px}
+.abrindo-dupla{display:grid;grid-template-columns:1fr 1fr;gap:var(--esp-4)}
+.abrindo-baixo{display:none}
+@media (max-width:760px){
+  .abrindo-dupla{grid-template-columns:1fr;gap:0}
+  .abrindo-baixo{display:flex;justify-content:space-around;align-items:center;position:fixed;left:0;right:0;bottom:0;height:62px;padding-bottom:env(safe-area-inset-bottom);background:var(--noite)}
+  .abrindo-baixo span{width:28px;height:28px;border-radius:var(--raio-pilula);background:rgba(255,255,255,.12)}
+}
+@media (prefers-reduced-motion:reduce){.abrindo-barra span,.abrindo-app .esqueleto-bloco{animation:none}}
+
+/* ---------- gráficos e números: entrada curta só no primeiro desenho (js: svg.entra e main.tela-nova) ---------- */
+@media (prefers-reduced-motion:no-preference){
+  svg.entra .marca,svg.entra rect:not(.realce){transform-box:fill-box;transform-origin:50% 100%;animation:v31-sobe .5s cubic-bezier(.22,1,.36,1) both}
+  svg.entra .mes:nth-child(n+8) .marca{animation-delay:60ms}
+  main.tela-nova .barras .barra,main.tela-nova .barras-h .barra,main.tela-nova .mp-prog .barra{transform-origin:0 50%;animation:v31-estica .55s cubic-bezier(.22,1,.36,1) both}
+  main.tela-nova .mp-v,main.tela-nova .cartao.num b,main.tela-nova .ind-kpi .v{animation:v31-aparece .35s cubic-bezier(.22,1,.36,1) both}
+}
+@keyframes v31-sobe{from{transform:scaleY(0)}to{transform:none}}
+@keyframes v31-estica{from{transform:scaleX(0)}to{transform:none}}
+@keyframes v31-aparece{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* ---------- toque: resposta imediata, sem atraso e sem o realce azul do Android ---------- */
+a,button,[role=button],summary,label,select{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+@media (hover:none){
+  .bt:active,.baixo a:active,.baixo button:active,.chip:active,.seg button:active,.abas-modelos a:active{transform:scale(.97);transition:transform 60ms ease-out}
+  .lista li:active,.mp-bloco:active,.cartao.num:active,.atend-item:active,.cfg-bloco:active,.cx-card-bt:active{background:var(--hover2)}
+  .baixo a:active,.baixo button:active{color:var(--ouro2)}
+}
+
+@media (max-width:760px){
+  /* Meus números: no bloco Grande o nome crescia até 14rem e a barra ficava com 0 px (auditoria v31). No celular, nome em cima e barra
+     na largura toda; o valor (até "R$ 12.345,00") ao lado do nome, sem apertar a barra. Vale para as barras do Início também. */
+  .barras a,.mp-barras a,.mp-bloco[data-tam=G] .mp-barras a{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"rot q" "trilho trilho";gap:4px 10px}
+  .barras a>span:first-child,.mp-barras .mp-bar-rot{grid-area:rot;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .barras a>.trilho,.mp-barras .trilho{grid-area:trilho}
+  .barras a>.q,.mp-barras .q{grid-area:q}
+  .barras{gap:12px}
+  .mp-v{font-size:var(--fs-9)}
+  /* menu "..." da conversa (13 itens) passava da tela e o último ficava inalcançável */
+  .atend-mais-menu,.conv-mais-menu{max-height:calc(100dvh - 120px);overflow-y:auto;overscroll-behavior:contain}
+  /* Modelos a 360: "Adicionar em Requerimento administrativo (INSS)" não quebrava e empurrava a página para o lado */
+  .add-cat{white-space:normal;max-width:100%;height:auto;min-height:var(--alvo-toque);text-align:left}
+  /* abas de Indicadores: a última ficava fora da tela sem sinal de que a faixa rola */
+  .ind-abas{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);padding-right:28px}
+  /* alvos de toque de 44 px (auditoria: 28 a 37 px) */
+  .seg button,.atend-abas-lista button,.ag-vista button{min-height:var(--alvo-toque)}
+  .ag-mais-dia{height:var(--alvo-toque)}
+  input[type=checkbox],input[type=radio]{width:22px;height:22px;flex:none}
+  .cfg-enxuta input[type=time],.cartao input[type=time]{min-height:var(--alvo-toque)}
+  /* Atendimento: o "responder" virava um botão em linha própria embaixo de cada balão (a conversa ficava inchada); agora um ícone ao lado */
+  .bolha{position:relative}
+  .bolha .bt-responder{position:absolute;float:none;margin:0;padding:0;top:50%;right:-40px;left:auto;width:32px;height:32px;min-height:0;border-radius:50%;opacity:.7;transform:translateY(-50%)}
+  .bolha.minha .bt-responder{right:auto;left:-40px}
+  .bolha .bt-responder::before{content:"";position:absolute;inset:-6px}
+}
+
+/* ---------- versão nova: faixa discreta, sem recarregar sozinho (js/app.js faixaVersaoNova) ---------- */
+.faixa-versao{position:fixed;left:50%;transform:translateX(-50%);top:calc(8px + env(safe-area-inset-top));z-index:80;display:flex;align-items:center;gap:var(--esp-3);padding:var(--esp-2) var(--esp-2) var(--esp-2) var(--esp-4);background:var(--noite);color:var(--sobre-escuro);border-radius:var(--raio-pilula);box-shadow:var(--sombra-2);font-size:var(--fs-3);max-width:calc(100vw - 24px)}
+.faixa-versao .bt{background:transparent;color:var(--ouro2);border-color:rgba(255,255,255,.3);min-height:36px}
+@media (max-width:760px){.faixa-versao{top:auto;bottom:calc(72px + env(safe-area-inset-bottom))}}
+/* v31-app (25/12): a abertura dentro da moldura do app (js/app.js esqueletoAbertura): blocos cinza ou a cópia do Início da última visita */
+.abrindo-app.abrindo-moldura{min-height:0;display:block;background:none}
+.abrindo-faixa{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:0 0 var(--esp-4);padding:8px 12px;border-radius:var(--raio-pilula);background:var(--papel2);border:1px solid var(--borda);width:fit-content;max-width:100%}
+.abrindo-faixa .abrindo-passo{margin:0;font-size:var(--fs-2);color:var(--tinta)}
+.abrindo-faixa .s{font-size:var(--fs-1);color:var(--tinta3)}
+.abrindo-ponto{width:8px;height:8px;border-radius:50%;background:var(--foco);animation:abrindo-pisca 1s ease-in-out infinite alternate}
+@keyframes abrindo-pisca{from{opacity:.35}to{opacity:1}}
+.abrindo-moldura.com-foto > :not(.abrindo-faixa){transition:opacity .2s}
+.abrindo-moldura.com-foto span.bt{pointer-events:none;opacity:.75}
+@media (prefers-reduced-motion:reduce){.abrindo-ponto{animation:none}}
+.esqueleto-cartao .esq-linhas{display:grid;gap:10px;padding:6px 0 4px}
+.esqueleto-cartao .esq-linhas span{display:block;height:14px;border-radius:7px;background:linear-gradient(90deg,var(--hover) 0,var(--papel2) 50%,var(--hover) 100%);background-size:200% 100%;animation:abrindo-brilho 1.4s linear infinite}
+.esqueleto-cartao .esq-linhas span:nth-child(2){width:82%}.esqueleto-cartao .esq-linhas span:nth-child(3){width:64%}
+@media (prefers-reduced-motion:reduce){.esqueleto-cartao .esq-linhas span{animation:none}}
+.abrindo-moldura .esqueleto-bloco,.esqueleto-cartao .esq-linhas span{background:linear-gradient(90deg,rgba(110,116,128,.10) 0,rgba(110,116,128,.20) 50%,rgba(110,116,128,.10) 100%);background-size:200% 100%}
+
+/* ===== v31-app: painel de números e gráficos no topo do Início (js/tela-inicio-dash.js) =====
+   Cor por função, da marca: azul = quantidade e entradas; dourado = contratos e compromissos. Sem arco-íris.
+   Claro: azul #18223A e dourado #9A6E2C sobre branco (contraste 15,8 e 4,5 : 1). Escuro: #8FA6D9 e #E6C98E sobre #151D30 (6,9 e 10,4 : 1). */
+:root{--dash-1:#18223A;--dash-2:#9A6E2C;--dash-trilho:#EFE8DB;--dash-realce:rgba(24,34,58,.05)}
+html[data-tema=escuro]{--dash-1:#8FA6D9;--dash-2:#E6C98E;--dash-trilho:#232C42;--dash-realce:rgba(255,255,255,.05)}
+.dash-inicio{margin:2px 0 18px}
+.dash-titulo{display:flex;align-items:baseline;justify-content:space-between;gap:4px 12px;flex-wrap:wrap;margin:0 0 10px}
+.dash-titulo h2{font-size:1.02rem;margin:0;color:var(--tinta)}
+.dash-titulo .s{font-size:.8rem;color:var(--tinta2)}
+.dash-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:14px}
+.dash-kpi{display:flex;flex-direction:column;gap:3px;min-width:0;padding:12px 14px 11px;background:var(--branco);border:1px solid var(--borda);border-top:3px solid var(--ouro);border-radius:12px;color:var(--tinta);text-decoration:none;transition:border-color .15s,background .15s}
+.dash-kpi:hover{background:var(--hover);border-color:var(--borda2);border-top-color:var(--ouro)}
+.dash-kpi:focus-visible,.dash-area:focus-visible{outline:2px solid var(--ouro);outline-offset:2px}
+.dash-kpi-rot{font-size:.8rem;font-weight:600;color:var(--tinta2)}
+.dash-kpi-num{font-size:1.65rem;font-weight:700;line-height:1.1;color:var(--tinta);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dash-kpi-var{font-size:.76rem;line-height:1.3;color:var(--tinta2)}
+.dash-kpi-var.sobe{color:var(--ok)} .dash-kpi-var.desce,.dash-kpi-var.alerta{color:var(--urgente)}
+.dash-grade{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.dash-graf{margin:0;padding:14px 14px 10px;min-width:0}
+.dash-graf header{display:flex;justify-content:space-between;align-items:flex-start;gap:6px 10px;flex-wrap:wrap;margin-bottom:6px}
+.dash-graf h3{font-size:.95rem;margin:0} .dash-graf h3 a{color:var(--tinta);text-decoration:none} .dash-graf h3 a:hover{text-decoration:underline}
+.dash-graf header .s{font-size:.76rem;color:var(--tinta2);margin:2px 0 0}
+.dash-legenda{display:flex;gap:10px;list-style:none;margin:0;padding:0;font-size:.74rem;color:var(--tinta2)}
+.dash-legenda li{display:flex;align-items:center;gap:5px}
+.dash-cor{width:10px;height:10px;border-radius:2px;display:inline-block}
+.dash-cor.dash-s1{background:var(--dash-1)} .dash-cor.dash-s2{background:var(--dash-2)}
+.dash-area{position:relative;cursor:pointer;border-radius:8px;-webkit-tap-highlight-color:transparent}
+.dash-svg{display:block;width:100%;height:auto;overflow:visible}
+.dash-svg .dash-s1{fill:var(--dash-1)} .dash-svg .dash-s2{fill:var(--dash-2)} .dash-svg .dash-trilho{fill:var(--dash-trilho)}
+.dash-svg .dash-fundo-barra{fill:transparent} .dash-svg g:hover .dash-fundo-barra{fill:var(--dash-realce)}
+.dash-svg .dash-base{stroke:var(--borda2);stroke-width:1}
+.dash-svg text{font-family:inherit} .dash-svg .dash-valor{font-size:10.5px;font-weight:700;fill:var(--tinta)}
+.dash-svg .dash-eixo{font-size:10px;fill:var(--tinta2)} .dash-svg .dash-eixo.forte{font-weight:700;fill:var(--tinta)}
+.dash-svg .dash-rotulo{font-size:11px;fill:var(--tinta)}
+.dash-dica{position:absolute;z-index:3;max-width:240px;padding:6px 9px;border-radius:8px;background:var(--azul);color:#fff;font-size:.78rem;line-height:1.3;pointer-events:none;box-shadow:var(--sombra-2)}
+html[data-tema=escuro] .dash-dica{background:#E9EDF5;color:#151D30}
+.dash-copia .dash-area{pointer-events:none}
+@media (max-width:1100px){.dash-grade{grid-template-columns:repeat(2,minmax(0,1fr))} .dash-grade>:last-child{grid-column:1/-1}}
+@media (max-width:760px){.dash-kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px} .dash-grade{grid-template-columns:1fr;gap:12px} .dash-grade>:last-child{grid-column:auto} .dash-kpi-num{font-size:1.45rem} .dash-kpi{padding:10px 12px}}
+@media (prefers-reduced-motion:reduce){.dash-kpi{transition:none}}
