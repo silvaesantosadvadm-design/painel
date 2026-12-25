@@ -1,0 +1,45 @@
+/* v32b (26/12/2026): operação à prova de falha (js/tela-operacao.js). Leitura das publicações e prazo sem dono no Hoje,
+   "Como foi contado" do prazo, faixa do WhatsApp caído no Atendimento e os primeiros passos da Configuração. */
+
+/* linha "Publicações lidas às HH:MM" no quadro Hoje */
+.op-pub{display:flex;align-items:center;gap:8px;margin:2px 0 10px;font-size:var(--fs-2);color:var(--cinza-tx)}
+.op-pub .op-ponto{width:9px;height:9px;border-radius:50%;flex:0 0 9px;background:var(--cinza)}
+.op-pub.op-ok .op-ponto{background:var(--ok)}
+.op-pub.op-espera .op-ponto{background:var(--atencao)}
+.op-pub.op-urgente{color:var(--urgente);font-weight:700;background:var(--urgente-bg);border:1px solid currentColor;border-radius:var(--raio);padding:8px 10px}
+.op-pub.op-urgente .op-ponto{background:var(--urgente)}
+
+/* prazo sem responsável */
+.op-sem-dono{border:1px solid var(--urgente);background:var(--urgente-bg);border-radius:var(--raio);padding:10px 12px;margin:0 0 12px}
+.op-sem-dono-tit{margin:0 0 6px;color:var(--urgente)}
+.op-sem-dono .lista{margin:0}
+.op-sem-dono .lista li{background:transparent}
+
+/* "Como foi contado" */
+.op-conta-dl{display:grid;grid-template-columns:max-content 1fr;gap:6px 14px;margin:6px 0 4px}
+.op-conta-dl dt{font-weight:700;color:var(--cinza-tx)}
+.op-conta-dl dd{margin:0}
+.op-conta-dl dd.op-atencao{color:var(--urgente);font-weight:700}
+@media (max-width:520px){.op-conta-dl{grid-template-columns:1fr;gap:2px}.op-conta-dl dd{margin-bottom:6px}}
+.bt.op-bt-conta{white-space:nowrap}
+
+/* faixa do WhatsApp caído no Atendimento (herda .alerta-acesso) */
+.alerta-acesso.op-zap .op-zap-txt{flex:1 1 280px}
+.alerta-acesso.op-zap .op-zap-txt p{margin:0}
+.alerta-acesso.op-zap .op-zap-fila{font-weight:500;margin-top:2px}
+.op-reconectar .opcoes{max-width:560px}
+.op-reconectar .cartao{box-shadow:none;border:1px solid var(--borda);margin:0}
+
+/* primeiros passos */
+.op-passos-trilho{height:8px;border-radius:var(--raio-pilula);background:var(--cinza-bg);overflow:hidden;margin:8px 0 12px}
+.op-passos-barra{display:block;height:100%;background:var(--ok);border-radius:inherit;transition:width .3s}
+.op-passos-lista{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.op-passos-lista li{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 10px;border:1px solid var(--borda);border-radius:var(--raio)}
+.op-passos-lista li .cresce{display:flex;flex-direction:column;gap:2px;min-width:180px}
+.op-passos-lista li.feito{opacity:.72}
+.op-passos-lista li.feito b{text-decoration:line-through;text-decoration-thickness:1px}
+.op-passos-n{width:26px;height:26px;flex:0 0 26px;border-radius:50%;display:grid;place-items:center;font-weight:700;background:var(--atencao-bg);color:var(--atencao)}
+.op-passos-lista li.feito .op-passos-n{background:var(--ok-bg);color:var(--ok)}
+.op-passos-rever{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.op-passos-rever p{margin:0}
+@media (prefers-reduced-motion:reduce){.op-passos-barra{transition:none}}
