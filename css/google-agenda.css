@@ -10,3 +10,11 @@
 .ga-ajuda summary,.cx-mao summary{cursor:pointer;min-height:var(--alvo-toque);display:flex;align-items:center;color:var(--tinta2)}
 .ga-ajuda .cx-passos{margin:var(--esp-2) 0}
 @media (max-width:600px){.ga-botoes .bt{width:100%}}
+
+/* v31.3 (25/12/2026): Agenda > "Como a agenda chega ao seu Google" e Configuração > Conexões > "Sincronizações com o Google" */
+.ag-como-linha{display:flex;flex-wrap:wrap;gap:.35rem .5rem;align-items:baseline;margin:.35rem 0}
+.ag-como-linha .selo{flex:none}
+#sincronizacoes > header{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}
+#sincronizacoes > header h2{margin-right:auto}
+.sinc-lista .sinc-item{align-items:flex-start;gap:.6rem}
+.sinc-lista .sinc-item .selo{flex:none}
