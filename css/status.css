@@ -1,0 +1,17 @@
+/* v32a (25/12/2026): página pública Estado do sistema (status.html, js/status-app.js). Usa as variáveis e as classes do css/app.css. */
+.status-corpo{background:var(--papel);min-height:100vh}
+.st-topo{display:flex;align-items:center;gap:var(--esp-3);padding:var(--esp-4) var(--esp-5);background:var(--noite);color:var(--sobre-escuro);border-bottom:1px solid var(--linha)}
+.st-topo h1{margin:0;font-family:var(--titulo);font-size:var(--fs-7);color:var(--ouro2);font-weight:600}
+.st-marca{margin:0;font-family:var(--marca);font-size:var(--fs-1);letter-spacing:.12em;color:var(--sobre-escuro2)}
+.st-pagina{max-width:760px;margin:0 auto;padding:var(--esp-5) var(--esp-4) var(--esp-7);display:grid;gap:var(--esp-4)}
+.st-geral{display:grid;grid-template-columns:auto 1fr;align-items:center;column-gap:var(--esp-3)}
+.st-geral .s{grid-column:1/-1;margin:var(--esp-2) 0 0}
+.st-frase{margin:0;font-size:var(--fs-6);font-weight:700;color:var(--tinta)}
+.st-ponto{width:12px;height:12px;border-radius:50%;flex:none;background:var(--cinza)}
+.st-ponto.ok{background:var(--ok)}.st-ponto.atencao{background:#C98A1B}.st-ponto.urgente{background:var(--urgente)}.st-ponto.cinza{background:var(--cinza)}
+.st-geral .st-ponto{width:16px;height:16px}
+.st-partes li,.st-incidentes li{align-items:center}
+.st-incidentes .data{min-width:9.5em}
+.st-rodape{text-align:center;color:var(--cinza);font-size:var(--fs-3);padding:0 var(--esp-4) var(--esp-6)}
+.st-rodape a{color:var(--tinta)}
+@media (max-width:520px){.st-incidentes li{flex-wrap:wrap}.st-incidentes .data{min-width:0;width:100%}}

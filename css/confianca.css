@@ -1,0 +1,38 @@
+/* v32a (25/12/2026): Levar meus dados, A IA no app, Preciso de ajuda, O que mudou e o selo de IA (js/tela-confianca.js) */
+.selo-ia{display:inline-flex;align-items:center;gap:4px;padding:1px 8px;border-radius:var(--raio-pilula);font-size:var(--fs-1);font-weight:700;line-height:1.55;white-space:nowrap;
+  background:var(--etq-roxo-bg,#EEE5F8);color:var(--etq-roxo-tx,#5B2D91);border:1px solid transparent;vertical-align:middle}
+.selo-ia::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;opacity:.75}
+.nota-fio-cab .selo-ia{order:9}
+.transcricao .selo-ia{margin:0 6px 0 4px}
+header .selo-ia{margin-left:8px}
+
+.lv-itens{margin:var(--esp-2) 0 var(--esp-3);padding-left:1.2em;display:grid;gap:4px;font-size:var(--fs-3);color:var(--tinta2)}
+.lv-regras{border-left:3px solid var(--ouro);padding-left:var(--esp-3)}
+.lv-saida:empty{display:none}
+.lv-saida{margin-top:var(--esp-3)}
+.lv-esperando{animation:lv-pulso 1.4s ease-in-out infinite}
+@keyframes lv-pulso{50%{opacity:.55}}
+.lv-links{flex-wrap:wrap}
+.lv-hist-tit{margin-top:var(--esp-4)}
+.ia-cartao .bloco-tit{margin-top:var(--esp-3)}
+
+.aj-texto{white-space:pre-wrap;overflow-wrap:anywhere;margin:4px 0;color:var(--tinta)}
+.aj-resposta{margin:6px 0;padding:var(--esp-2) var(--esp-3);border-radius:var(--raio);background:var(--ok-bg);color:var(--tinta);white-space:pre-wrap;overflow-wrap:anywhere;font-size:var(--fs-3)}
+.aj-item .acoes{margin-top:6px}
+.aj-junto{margin-top:var(--esp-2)}
+.aj-print-dlg img{display:block;max-width:min(90vw,900px);max-height:75vh;height:auto;margin:0 auto var(--esp-3)}
+
+.nov-cartao{position:fixed;right:20px;bottom:24px;z-index:70;width:min(360px,calc(100vw - 32px));background:var(--azul);color:var(--sobre-escuro);border:1px solid var(--linha);
+  border-radius:var(--raio-g);box-shadow:var(--sombra-2);padding:var(--esp-3) var(--esp-4);font-size:var(--fs-3);animation:nov-entra .2s ease-out}
+.nov-cartao.saindo{opacity:0;transform:translateY(8px);transition:opacity .18s,transform .18s}
+.nov-cab{display:flex;align-items:center;gap:var(--esp-2)}
+.nov-cab b{color:var(--ouro2);font-size:var(--fs-4)}
+.nov-cab .s{color:var(--sobre-escuro2)}
+.nov-cab .bt-fechar{margin-left:auto;background:none;border:0;color:var(--sobre-escuro2);font-size:1.4rem;line-height:1;min-width:44px;min-height:44px;cursor:pointer}
+.nov-cartao ul{margin:var(--esp-2) 0;padding-left:1.1em;display:grid;gap:4px}
+.nov-ver{color:var(--ouro2);font-weight:700}
+@keyframes nov-entra{from{opacity:0;transform:translateY(8px)}}
+@media (max-width:760px){.nov-cartao{left:16px;right:16px;width:auto;bottom:calc(76px + env(safe-area-inset-bottom))}}
+.nov-cartao.em-linha{position:static;width:auto;margin:0 0 var(--esp-3);box-shadow:none}
+.nov-versao.atual{border-color:var(--ouro)}
+@media (prefers-reduced-motion:reduce){.nov-cartao,.lv-esperando{animation:none}.nov-cartao.saindo{transition:none}}

@@ -1,0 +1,21 @@
+/* v31.6 (25/12/2026): trava do aparelho com PIN ou digital/Face ID (js/tela-trava.js). A tela "App travado" usa a moldura da entrada
+   (css/entrada-v31.css); aqui só o que é dela, a faixa da oferta de 1 toque e as linhas do Perfil > Segurança. */
+.entrada-trava .form-trava{margin-top:4px}
+.entrada-trava .form-trava[hidden]{display:none}
+.entrada-trava .bt-digital{margin-top:12px;min-height:var(--alvo-toque,44px)}
+.entrada-trava .bt-digital[hidden]{display:none}
+.entrada-trava #trava-pin{letter-spacing:.35em;font-variant-numeric:tabular-nums}
+.trava-oferta{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:60;
+  width:min(560px,calc(100vw - 24px));display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;
+  background:var(--cartao-fundo,#fff);color:var(--corpo,inherit);border:1px solid var(--card-borda,var(--borda,#d9d9de));border-radius:var(--bloco-raio,10px);
+  padding:12px 14px;box-shadow:var(--bloco-sombra-hover,0 10px 15px -3px rgba(24,34,58,.1))}
+.trava-oferta p{margin:0;flex:1 1 260px;font-size:.95rem;line-height:1.4}
+.trava-oferta-acoes{display:flex;gap:8px;flex-wrap:wrap}
+.trava-oferta-acoes .bt{min-height:var(--alvo-toque,44px)}
+@media (max-width:760px){.trava-oferta{bottom:calc(76px + env(safe-area-inset-bottom,0px))}}
+.trava-janela .campos{grid-template-columns:1fr}
+.trava-janela input[type=password]{letter-spacing:.35em;font-variant-numeric:tabular-nums}
+.pf-trava[hidden]{display:none}
+@media (prefers-reduced-motion:no-preference){.trava-oferta{animation:trava-entra var(--dur-3,220ms) var(--curva,ease) both}}
+@keyframes trava-entra{from{opacity:0;transform:translate(-50%,8px)}to{opacity:1;transform:translate(-50%,0)}}
+.pf-trava>.pf-linha{border-top:1px solid var(--borda3)} /* o PIN e a digital ficam numa caixa própria: a linha de cima continua igual às outras */
