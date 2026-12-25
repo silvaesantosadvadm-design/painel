@@ -21,11 +21,13 @@
 <meta property="og:image" content="img/icone-512.png">
 <link rel="stylesheet" href="css/fontes.css">
 <link rel="stylesheet" href="css/painel.css">
+<!-- v31: o app (js/painel.js) baixa em baixa prioridade enquanto a entrada (js/abertura.js) já mostra o login -->
+<link rel="preload" href="js/painel.js" as="script" fetchpriority="low">
 </head>
 <body>
 <div id="app"><div class="entrada"><main class="caixa caixa-login"><img src="img/logo-simbolo-180.webp" alt=""><h1>SILVA &amp; SANTOS</h1><p class="carregando">Preparando o app...</p></main></div></div>
 <noscript><p class="carregando">O app precisa de JavaScript ligado.</p></noscript>
 <script src="js/vendor/supabase-2.121.0.js"></script>
-<script src="js/painel.js"></script>
+<script src="js/abertura.js"></script>
 </body>
 </html>

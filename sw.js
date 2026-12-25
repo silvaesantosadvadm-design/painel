@@ -1,29 +1,47 @@
-// Service worker do Painel: guarda as telas para abrir rápido e sem internet. Dados (Supabase) nunca ficam no cache.
-const VERSAO = "painel-2026-12-25-304c";
-const TELAS = ["./", "index.html", "css/app.css", "css/painel.css", "css/fontes.css", "js/painel.js", "js/vendor/supabase-2.121.0.js", "img/logo-simbolo.webp", "img/logo-simbolo-180.webp", "img/favicon.png", "img/icone-192.png", "manifest.webmanifest", "honorarios.html", "js/honorarios-pacote.js", // v27: honorarios.html só redireciona para Indicadores > Honorários (o CSS do dashboard foi para o painel.css)
-  // v24 (23/12): CSS novos das telas (cadastro por área, tabela da OAB), ícones da entrada e os geradores de PDF (relatório e documentos automáticos)
+// Service worker do app: guarda as partes do app para abrir rápido e sem internet. Dados (Supabase) nunca ficam no cache.
+const VERSAO = "painel-2026-12-25-31";
+const ID_DAS_PARTES = "my3d868hgp9n"; // trocado pelo build.mjs a cada build: qualquer build novo muda este arquivo e o navegador instala a versão nova
+const TELAS = ["./", "index.html", "css/app.css", "css/painel.css", "css/fontes.css", "js/abertura.js", "js/painel.js", "js/vendor/supabase-2.121.0.js", "img/logo-simbolo.webp", "img/logo-simbolo-180.webp", "img/favicon.png", "img/icone-192.png", "manifest.webmanifest", "honorarios.html", "js/honorarios-pacote.js", // v27: honorarios.html só redireciona para Indicadores > Honorários
   "img/google-g.svg", "img/apple-touch-icon.png", "img/fundo-conversa.svg", /* v28: papel de parede da conversa (Atendimento) */
-  // v26 (Lote U, item 12): o index.html usa um CSS só, css/painel.css (gerado pelo build.mjs a partir de css/painel-fonte.css). Ficam na lista
-  // o app.css (o tabela-oab.css e o honorarios.css entram no painel.css desde a v27).
-  // v26 (auditoria UX, "Fora do Lote U"): os geradores de PDF e do Word (relatorios-pdf 485 KB, documentos-pdf 450 KB, docx-libs 295 KB) saíram do
-  // pré-cache: o fetch abaixo guarda cada um no primeiro uso. Sem internet, só funcionam depois de usados uma vez com internet.
-  // O leitor de documentos (js/vendor/ocr e js/vendor/pdf, ~7 MB) também não entra: baixado só na primeira leitura.
+  "fonts/manrope-400-normal-latin.woff2", "fonts/cinzel-400-normal-latin.woff2", "fonts/cormorant-garamond-600-normal-latin.woff2", "fonts/cormorant-garamond-500-italic-latin.woff2", // v31: as fontes do css/fontes.css (latin; a latin-ext no primeiro uso)
+  // v26: os geradores de PDF e do Word e o leitor de documentos (js/vendor/ocr e js/vendor/pdf, ~7 MB) não entram: guardados no primeiro uso.
 ];
-// Guarda cada tela sem o redirecionamento (o Cloudflare manda /x.html para /x): resposta redirecionada não serve para abrir a página sem internet.
+// v31 (25/12/2026, "demora de aparecer a parte inicial"): antes tudo ia à rede a cada abertura (no-cache: index, CSS e os 2,7 MB do app
+// conferidos no servidor) e só usava o guardado sem internet. Agora:
+// - abertura (navegação para o app): na hora, do cache desta versão; a versão nova chega pelo próprio sw.js (o build muda ID_DAS_PARTES),
+//   que instala as partes novas TODAS juntas; o app recarrega sozinho quando dá (js/app.js, controllerchange). As partes de duas versões
+//   nunca se misturam (index de uma com o app de outra);
+// - partes do app: do cache desta versão; o que não está na lista (geradores de PDF, leitor de documentos) vai à rede e fica guardado;
+// - sem internet: o que houver em qualquer versão guardada.
 const limpa = (r) => (r.redirected ? new Response(r.body, { status: r.status, statusText: r.statusText, headers: r.headers }) : r);
-self.addEventListener("install", (e) => { e.waitUntil(caches.open(VERSAO).then((c) => Promise.all(TELAS.map((t) => fetch(t, { cache: "no-cache" }).then((r) => { if (!r.ok) throw new Error("falhou " + t); return c.put(t, limpa(r)); })))).then(() => self.skipWaiting())); });
-self.addEventListener("activate", (e) => { e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== VERSAO).map((k) => caches.delete(k)))).then(() => self.clients.claim())); });
+self.addEventListener("install", (e) => { e.waitUntil(caches.open(VERSAO + "-" + ID_DAS_PARTES).then((c) => Promise.all(TELAS.map((t) => fetch(t, { cache: "no-cache" }).then((r) => { if (!r.ok) throw new Error("falhou " + t); return c.put(t, limpa(r)); })))).then(() => self.skipWaiting())); });
+// guarda a versão atual e a anterior (uma aba aberta antes da troca ainda acha as partes dela sem internet); apaga as mais velhas
+self.addEventListener("activate", (e) => { e.waitUntil(caches.keys().then((ks) => { const atual = VERSAO + "-" + ID_DAS_PARTES, outras = ks.filter((k) => k !== atual); return Promise.all(outras.slice(0, -1).map((k) => caches.delete(k))); }).then(() => self.clients.claim())); });
+const ATUAL = () => caches.open(VERSAO + "-" + ID_DAS_PARTES);
+const ehAbertura = (u) => u.pathname === new URL("./", self.registration.scope).pathname || u.pathname.endsWith("/index.html");
 self.addEventListener("fetch", (e) => {
   const u = new URL(e.request.url);
   if (e.request.method !== "GET" || u.origin !== location.origin) return; // Supabase e Google passam direto
   // Portal do cliente: sempre direto da rede, nunca no cache (o link do cliente leva token e a página não pode ficar velha)
   if (/\/portal(\.html)?$|portal-pacote\.js$|portal\.css$/.test(u.pathname)) return;
-  // Endereço limpo: o Cloudflare Pages tira o ".html" (308). Navegação não aceita resposta redirecionada vinda do service worker,
-  // então o redirecionamento vira um redirect de verdade para o navegador seguir.
-  // no-cache: confere com o servidor a cada abertura (o GitHub Pages manda guardar 10 min, e o celular ficava com a versão velha)
-  const req = e.request.mode === "navigate" ? new Request(u.href, { cache: "no-cache", credentials: "same-origin" }) : new Request(e.request, { cache: "no-cache" });
-  e.respondWith(fetch(req).then((r) => { if (e.request.mode === "navigate" && r.redirected) return Response.redirect(r.url, 302); if (r.ok) { const copia = r.clone(); caches.open(VERSAO).then((c) => c.put(e.request, copia)); } return r; })
-    .catch(() => caches.match(e.request).then((r) => r || caches.match("index.html"))));
+  if (e.request.mode === "navigate") {
+    // Endereço limpo: o Cloudflare Pages tira o ".html" (308); navegação não aceita resposta redirecionada vinda do service worker.
+    const daRede = () => fetch(new Request(u.href, { cache: "no-cache", credentials: "same-origin" })).then((r) => (r.redirected ? Response.redirect(r.url, 302) : r));
+    e.respondWith((async () => {
+      if (ehAbertura(u)) { const c = await (await ATUAL()).match("index.html"); if (c) return c; }
+      try { return await daRede(); } catch { return (await caches.match(e.request, { ignoreSearch: true })) || caches.match("index.html"); }
+    })());
+    return;
+  }
+  e.respondWith((async () => {
+    const c = await ATUAL(), guardada = await c.match(e.request);
+    if (guardada) return guardada;
+    try {
+      const r = await fetch(new Request(e.request, { cache: "no-cache" }));
+      if (r.ok && !r.redirected) c.put(e.request, r.clone()).catch(() => {});
+      return r;
+    } catch (err) { const velha = await caches.match(e.request); if (velha) return velha; throw err; }
+  })());
 });
 
 // ---------- Notificações (v28, sql/130 + Edge Function "push") ----------

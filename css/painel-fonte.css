@@ -33,3 +33,4 @@
 @import "v30-app.css"; /* v30 (24/12/2026): marca e movimento da lateral, Agenda Hoje e novo compromisso, foto nítida, notas mais suaves, documentos da ficha por categoria */
 
 @import "entrada-v31.css"; /* v31 (25/12/2026): entrada com e-mail ou celular, 6 caixas do código, cadastro pelo convite, celular e CPF no Perfil */
+@import "v31-celular.css"; /* v31 (25/12/2026): esqueleto da abertura e o app no celular (fica por último) */
