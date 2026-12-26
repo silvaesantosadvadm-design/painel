@@ -1,6 +1,6 @@
 // Service worker do app: guarda as partes do app para abrir rápido e sem internet. Dados (Supabase) nunca ficam no cache.
-const VERSAO = "painel-2026-12-26-33c";
-const ID_DAS_PARTES = "my3pvj03fi14"; // trocado pelo build.mjs a cada build: qualquer build novo muda este arquivo e o navegador instala a versão nova
+const VERSAO = "painel-2026-12-26-33d";
+const ID_DAS_PARTES = "my3q0a3z8d9v"; // trocado pelo build.mjs a cada build: qualquer build novo muda este arquivo e o navegador instala a versão nova
 const TELAS = ["./", "index.html", "css/app.css", "css/painel.css", "css/fontes.css", "js/abertura.js", "js/painel.js", "js/vendor/supabase-2.121.0.js", "img/logo-simbolo.webp", "img/logo-simbolo-180.webp", "img/favicon.png", "img/icone-192.png", "img/kasofy-icone.svg", "img/kasofy-logo-escuro.svg", "img/kasofy-logo-claro.svg", "img/kasofy-k.svg", "img/kasofy-icone-32.png", "img/kasofy-icone-192.png", "manifest.webmanifest", "honorarios.html", "js/honorarios-pacote.js", // v27: honorarios.html só redireciona para Indicadores > Honorários
   "img/google-g.svg", "img/apple-touch-icon.png", "img/fundo-conversa.svg", /* v28: papel de parede da conversa (Atendimento) */
   "fonts/manrope-400-normal-latin.woff2", "fonts/cinzel-400-normal-latin.woff2", "fonts/cormorant-garamond-600-normal-latin.woff2", "fonts/cormorant-garamond-500-italic-latin.woff2", // v31: as fontes do css/fontes.css (latin; a latin-ext no primeiro uso)

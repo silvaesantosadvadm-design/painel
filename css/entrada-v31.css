@@ -19,7 +19,7 @@ html[data-tema=escuro]{
 .entrada-v31 .caixa{color:var(--e-tx2)}
 .entrada-v31 .caixa-login{width:min(420px,100%)}
 .entrada-v31 .caixa-cadastro{width:min(480px,100%)}
-.entrada-v31 .caixa>img.logo-entrada{width:72px;height:72px;margin:0 auto 12px}
+.entrada-v31 .caixa>.logo-entrada{width:72px;height:72px;margin:0 auto 12px}
 .entrada-v31 h1{color:var(--e-tx)}
 .entrada-v31 .sub{color:var(--e-acento);margin:4px 0 20px}
 .entrada-v31 .cartao-login{background:var(--e-cartao);border-color:var(--e-borda)}
