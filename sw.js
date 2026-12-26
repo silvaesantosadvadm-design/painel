@@ -1,7 +1,7 @@
 // Service worker do app: guarda as partes do app para abrir rápido e sem internet. Dados (Supabase) nunca ficam no cache.
-const VERSAO = "painel-2026-12-26-33";
-const ID_DAS_PARTES = "my3otxjymvdv"; // trocado pelo build.mjs a cada build: qualquer build novo muda este arquivo e o navegador instala a versão nova
-const TELAS = ["./", "index.html", "css/app.css", "css/painel.css", "css/fontes.css", "js/abertura.js", "js/painel.js", "js/vendor/supabase-2.121.0.js", "img/logo-simbolo.webp", "img/logo-simbolo-180.webp", "img/favicon.png", "img/icone-192.png", "manifest.webmanifest", "honorarios.html", "js/honorarios-pacote.js", // v27: honorarios.html só redireciona para Indicadores > Honorários
+const VERSAO = "painel-2026-12-26-33b";
+const ID_DAS_PARTES = "my3pk44jtnc2"; // trocado pelo build.mjs a cada build: qualquer build novo muda este arquivo e o navegador instala a versão nova
+const TELAS = ["./", "index.html", "css/app.css", "css/painel.css", "css/fontes.css", "js/abertura.js", "js/painel.js", "js/vendor/supabase-2.121.0.js", "img/logo-simbolo.webp", "img/logo-simbolo-180.webp", "img/favicon.png", "img/icone-192.png", "img/kasofy-icone.svg", "img/kasofy-logo-escuro.svg", "img/kasofy-logo-claro.svg", "img/kasofy-k.svg", "img/kasofy-icone-32.png", "img/kasofy-icone-192.png", "manifest.webmanifest", "honorarios.html", "js/honorarios-pacote.js", // v27: honorarios.html só redireciona para Indicadores > Honorários
   "img/google-g.svg", "img/apple-touch-icon.png", "img/fundo-conversa.svg", /* v28: papel de parede da conversa (Atendimento) */
   "fonts/manrope-400-normal-latin.woff2", "fonts/cinzel-400-normal-latin.woff2", "fonts/cormorant-garamond-600-normal-latin.woff2", "fonts/cormorant-garamond-500-italic-latin.woff2", // v31: as fontes do css/fontes.css (latin; a latin-ext no primeiro uso)
   // v26: os geradores de PDF e do Word e o leitor de documentos (js/vendor/ocr e js/vendor/pdf, ~7 MB) não entram: guardados no primeiro uso.
@@ -59,9 +59,9 @@ self.addEventListener("push", (e) => {
   let d = {};
   try { d = e.data ? e.data.json() : {}; } catch { d = {}; }
   const tag = String(d.g || "painel").slice(0, 64);
-  e.waitUntil(self.registration.showNotification(String(d.t || "Silva & Santos").slice(0, 120), {
+  e.waitUntil(self.registration.showNotification(String(d.t || "Kasofy").slice(0, 120), {
     body: String(d.c || "").slice(0, 240), tag, renotify: true, lang: "pt-BR",
-    icon: "img/icone-192.png", badge: "img/favicon.png", data: { u: enderecoDe(d, tag) },
+    icon: "img/kasofy-icone-192.png", badge: "img/kasofy-icone-32.png", data: { u: enderecoDe(d, tag) },
   }));
 });
 self.addEventListener("notificationclick", (e) => {

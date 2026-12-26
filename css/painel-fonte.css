@@ -40,3 +40,4 @@
 @import "v31-acabamento.css"; /* v31.4 (25/12/2026): acabamento no celular da revisão geral (barra opaca, "+", período do Financeiro, alvos de toque; fica por último) */
 @import "trava.css"; /* v31.6 (25/12/2026): trava do aparelho com PIN ou digital/Face ID (tela travada, oferta de 1 toque, Perfil > Segurança) */
 @import "v33-app.css"; /* v33 (26/12/2026): menu agrupado Atendimento, alfinete de fixar o menu e o CRM novo (fica por último) */
+@import "marca-kasofy.css"; /* v33b (26/12/2026): marca Kasofy na casca e o bloco do escritório (js/marca.js) */
